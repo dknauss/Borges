@@ -1381,7 +1381,7 @@ Ginsberg, J. P. (2009). The war comes home: Washington's battle against America'
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				medium: 'ProQuest (13865986)',
 				author: [
