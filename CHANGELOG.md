@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **No more PHP 8.5 deprecation notices from formatting.** On PHP 8.5 (WordPress Playground now runs 8.5), each `/format` request logged thousands of notices for `ReflectionProperty::setAccessible()` and `SplObjectStorage::attach()`/`contains()` from the reusable citeproc-php renderer. It no longer calls `setAccessible()`, a no-op since PHP 8.1, and uses `offsetSet()`/`offsetExists()`. Four notices remain, once per request, from citeproc-php 2.7.1 itself ([pkp/citeproc-php#203](https://github.com/pkp/citeproc-php/issues/203)); see `docs/external-eccentricities.md`. The runtime matrix adds Apache with PHP 8.5 and latest WordPress.
 
+- **A dissertation's genre keeps its period.** "PhD diss., University of Chicago" was stored as `PhD diss` and printed as "PhD diss, University of Chicago" in every style. A genre ending in an abbreviation ("diss.", "Ph.D.") now keeps its period; other genres are trimmed as before. ([#307](https://github.com/dknauss/Borges/issues/307))
+
+- **CSL-JSON pasted among other citations imports as CSL-JSON.** A CSL-JSON item or array separated from other citations by blank lines was read as free text, so the JSON itself became a title. It now imports the same way as when it is pasted alone, and JSON that is not CSL-JSON gets the same notice and stays in the form. ([#309](https://github.com/dknauss/Borges/issues/309))
+
 ## [1.21.0] - 2026-11-09
 
 ### Added

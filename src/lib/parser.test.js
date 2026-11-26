@@ -2576,6 +2576,50 @@ describe( 'CSL-JSON paste', () => {
 		expect( result.remainingInput ).toBe( input );
 	} );
 
+	it( 'imports a CSL-JSON item pasted between other citations (#309)', async () => {
+		const book =
+			'Borges, Jorge Luis. Labyrinths: Selected Stories and Other Writings. New York: New Directions, 1962.';
+		const result = await parsePastedInput(
+			`${ book }\n\n${ JSON.stringify( paper ) }\n\n${ JSON.stringify( [
+				webpage,
+			] ) }`
+		);
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.remainingInput ).toBe( '' );
+		expect(
+			result.entries
+				.map(
+					( entry ) => `${ entry.inputFormat }:${ entry.csl.type }`
+				)
+				.sort()
+		).toEqual( [
+			'csl-json:paper-conference',
+			'csl-json:webpage',
+			'freetext:book',
+		] );
+		expect(
+			result.entries.some( ( entry ) =>
+				/"type"|\{/u.test( entry.csl.title || '' )
+			)
+		).toBe( false );
+	} );
+
+	it( 'keeps JSON that is not CSL-JSON out of a mixed paste and says why', async () => {
+		const book =
+			'Borges, Jorge Luis. Labyrinths: Selected Stories and Other Writings. New York: New Directions, 1962.';
+		const notCsl = '{ "name": "package", "version": "1.0.0" }';
+		const result = await parsePastedInput( `${ book }\n\n${ notCsl }` );
+
+		expect( result.entries.map( ( entry ) => entry.inputFormat ) ).toEqual(
+			[ 'freetext' ]
+		);
+		expect( result.errors ).toEqual( [
+			'This JSON is not CSL-JSON. Paste a CSL-JSON array, such as a reference manager’s CSL JSON export, or use BibTeX or manual entry.',
+		] );
+		expect( result.remainingInput ).toBe( notCsl );
+	} );
+
 	it( 'skips items whose DOI is already in the bibliography', async () => {
 		const result = await parsePastedInput(
 			JSON.stringify( [ webpage, paper ] ),
