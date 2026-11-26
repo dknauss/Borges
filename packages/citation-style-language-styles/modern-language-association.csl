@@ -124,6 +124,27 @@
     </choose>
   </macro>
 
+  <!-- MLA 9: a review names the work it reviews after its own
+       title, "Review of Title, by Author." -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text value="Review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", "/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
   <macro name="container">
     <group delimiter=", ">
       <choose>
@@ -242,6 +263,11 @@
       <group delimiter=" " suffix=".">
         <text macro="creators" suffix="."/>
         <text macro="title" suffix="."/>
+        <choose>
+          <if type="review review-book" match="any">
+            <text macro="reviewed-work" suffix="."/>
+          </if>
+        </choose>
         <text macro="container" suffix="."/>
         <choose>
           <if variable="issued" match="none">

@@ -420,7 +420,13 @@ const CONTAINER_TITLE_TYPES = [
 	'review-book',
 ];
 
-function getItalicizedFields( citation ) {
+// Review types, which also print the title of the work they review.
+const REVIEW_TYPES = [ 'review', 'review-book' ];
+
+function getItalicizedFields(
+	citation,
+	{ reviewedTitleItalics = false } = {}
+) {
 	const type = citation.csl.type;
 
 	if (
@@ -455,6 +461,13 @@ function getItalicizedFields( citation ) {
 		].includes( type )
 	) {
 		return [ citation.csl.title ];
+	}
+
+	if ( reviewedTitleItalics && REVIEW_TYPES.includes( type ) ) {
+		return [
+			citation.csl[ 'container-title' ],
+			citation.csl[ 'reviewed-title' ],
+		];
 	}
 
 	if ( CONTAINER_TITLE_TYPES.includes( type ) ) {
@@ -524,6 +537,10 @@ function getShortContainerTitle( citation ) {
  * IEEE print titles in sentence case (see includes/sentence-case.php); without it, the
  * shape save() had through 1.17.0.
  *
+ * With `reviewedTitleItalics`, a review's `reviewed-title`, which every
+ * style prints after the review's own title, is italicized as a book title;
+ * without it, the shape save() had through 1.21.0, when no style printed it.
+ *
  * With `romanTitles`, no title is italicized; only inline `<i>`/`<em>` in the
  * text is. OSCOLA's table of cases uses it: case names there are not
  * italicised (OSCOLA 5 §1.6.2).
@@ -540,6 +557,8 @@ function getShortContainerTitle( citation ) {
  *                                                  abbreviation.
  * @param {boolean} [options.caseFoldedItalics]     Match a title without
  *                                                  regard to case.
+ * @param {boolean} [options.reviewedTitleItalics]  Italicize a review's
+ *                                                  reviewed title.
  * @param {boolean} [options.romanTitles]           Leave titles roman.
  * @return {DisplaySegment[]} Array of text segments with italic flags.
  *
@@ -554,6 +573,7 @@ export function getDisplaySegments(
 		quoteFoldedItalics = false,
 		shortContainerItalics = false,
 		caseFoldedItalics = false,
+		reviewedTitleItalics = false,
 		romanTitles = false,
 	} = {}
 ) {
@@ -576,7 +596,9 @@ export function getDisplaySegments(
 		? foldCase( searchText ?? displayText )
 		: null;
 
-	for ( const value of romanTitles ? [] : getItalicizedFields( citation ) ) {
+	for ( const value of romanTitles
+		? []
+		: getItalicizedFields( citation, { reviewedTitleItalics } ) ) {
 		const needle =
 			inlineMarkup && value ? stripInlineMarkup( value ) : value;
 		const found = titleRanges.length;

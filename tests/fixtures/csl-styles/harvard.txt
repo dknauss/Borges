@@ -22,3 +22,6 @@ regulation	‘Air Navigation Order 2016’ (2016) SI 2016/765.
 software-undated-online	WordPress.org (no date) Migrate to WordPress.com (Version 1.0) [Computer program]. Available at: https://wordpress.org/plugins/wpcom-migration/ (Accessed: 24 November 2026).
 software-dated	MacFarlane, J. (2024) Pandoc (Version 3.1.11) [Computer program]. GitHub, Pandoc. Available at: https://github.com/jgm/pandoc (Accessed: 24 November 2026).
 software-undated-offline	Corporation for Digital Scholarship (no date) Zotero [Computer program]. Corporation for Digital Scholarship.
+review-book-newspaper	Jacobs, A. (2023) ‘The muchness of madonna’, review of Madonna: a rebel life, by M. Gabriel, New York Times, 8 October.
+review-book-journal	Okafor, N. (2023) ‘Reading the borderlands’, review of Borders and belonging: a history, by E. Martín, Journal of Modern History, 95(2), pp. 410–412.
+review-no-reviewed-author	Brody, R. (2023) ‘A bomb in the desert’, review of Oppenheimer, The New Yorker, 21 July.

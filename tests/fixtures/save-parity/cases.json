@@ -3653,6 +3653,58 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "reviewed-titles",
+			"note": "A review italicizes the title of the work it reviews, found in the text as APA sentence-cased it, and its periodical; a newspaper article with a stray reviewed-title does not (#308).",
+			"attributes": {
+				"citationStyle": "apa-7",
+				"citations": [
+					{
+						"id": "jacobs",
+						"csl": {
+							"id": "jacobs",
+							"type": "review-book",
+							"title": "The Muchness of Madonna",
+							"reviewed-title": "Madonna: A Rebel Life",
+							"reviewed-author": [ { "family": "Gabriel", "given": "Mary" } ],
+							"container-title": "New York Times",
+							"author": [ { "family": "Jacobs", "given": "Alexandra" } ],
+							"issued": { "date-parts": [ [ 2023, 10, 8 ] ] }
+						},
+						"formattedText": "Jacobs, A. (2023, October 8). The muchness of madonna [Review of the book Madonna: A rebel life, by M. Gabriel]. New York Times.",
+						"displayOverride": null
+					},
+					{
+						"id": "brody",
+						"csl": {
+							"id": "brody",
+							"type": "review",
+							"title": "A Bomb in the Desert",
+							"reviewed-title": "Oppenheimer",
+							"container-title": "The New Yorker",
+							"author": [ { "family": "Brody", "given": "Richard" } ],
+							"issued": { "date-parts": [ [ 2023, 7, 21 ] ] }
+						},
+						"formattedText": "Brody, R. (2023, July 21). A bomb in the desert [Review of Oppenheimer]. The New Yorker.",
+						"displayOverride": null
+					},
+					{
+						"id": "usman",
+						"csl": {
+							"id": "usman",
+							"type": "article-newspaper",
+							"title": "Oppenheimer Opens",
+							"reviewed-title": "Oppenheimer",
+							"container-title": "The Daily Courier",
+							"author": [ { "family": "Usman", "given": "Bola" } ],
+							"issued": { "date-parts": [ [ 2023, 7, 22 ] ] }
+						},
+						"formattedText": "Usman, B. (2023, July 22). Oppenheimer opens. The Daily Courier.",
+						"displayOverride": null
+					}
+				]
+			}
 		}
 	]
 }

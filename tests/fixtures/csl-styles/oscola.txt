@@ -22,3 +22,6 @@ regulation	Air Navigation Order 2016, SI 2016/765
 software-undated-online	WordPress.org, Migrate to WordPress.com (version 1.0) https://wordpress.org/plugins/wpcom-migration/ accessed 24 November 2026
 software-dated	MacFarlane J, Pandoc (version 3.1.11, Pandoc 2024) https://github.com/jgm/pandoc accessed 24 November 2026
 software-undated-offline	Corporation for Digital Scholarship, Zotero (Corporation for Digital Scholarship)
+review-book-newspaper	Jacobs A, ‘The Muchness of Madonna’ (review of Madonna: A Rebel Life, by Mary Gabriel) New York Times (8 October 2023)
+review-book-journal	Okafor N, ‘Reading the Borderlands’ (review of Borders and Belonging: A History, by Elena Martín) (2023) 95 Journal of Modern History 410
+review-no-reviewed-author	Brody R, ‘A Bomb in the Desert’ (review of Oppenheimer) The New Yorker (21 July 2023)

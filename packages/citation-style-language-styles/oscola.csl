@@ -127,6 +127,31 @@
     </group>
   </macro>
 
+  <!-- OSCOLA 5 gives no review form of its own, so a review names the work
+       it reviews in plain words after its own title. OSCOLA uses no full
+       stops, so the words are bracketed to keep them apart from the journal
+       or newspaper: "(review of Title, by Author)". A review in a journal,
+       with a volume or issue, takes the journal form; any other review takes
+       the newspaper form, with its full date. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", " prefix="(" suffix=")">
+          <group delimiter=" ">
+            <text value="review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", " delimiter-precedes-last="never"/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
   <!-- Sort keys for the PHP/JS sort-coordination tests. Output order is not
        used by the block (it sorts entries itself), and these macros share no
        elements with the display macros, whose name state they would disturb. -->
@@ -178,7 +203,7 @@
             <text variable="number"/>
           </group>
         </else-if>
-        <else-if type="article-journal review review-book" match="any">
+        <else-if type="article-journal">
           <group delimiter=" ">
             <group delimiter=", ">
               <text macro="creators"/>
@@ -188,6 +213,32 @@
             <text variable="volume"/>
             <text variable="container-title"/>
             <text variable="page-first"/>
+          </group>
+        </else-if>
+        <else-if type="review review-book" match="any">
+          <group delimiter=" ">
+            <group delimiter=", ">
+              <text macro="creators"/>
+              <text variable="title" quotes="true"/>
+            </group>
+            <text macro="reviewed-work"/>
+            <choose>
+              <if variable="volume issue" match="any">
+                <group delimiter=" ">
+                  <text macro="year" prefix="(" suffix=")"/>
+                  <text variable="volume"/>
+                  <text variable="container-title"/>
+                  <text variable="page-first"/>
+                </group>
+              </if>
+              <else>
+                <group delimiter=" ">
+                  <text variable="container-title"/>
+                  <text macro="full-date" prefix="(" suffix=")"/>
+                  <text macro="online"/>
+                </group>
+              </else>
+            </choose>
           </group>
         </else-if>
         <else-if type="article-magazine article-newspaper" match="any">

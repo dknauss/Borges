@@ -262,6 +262,15 @@ function bibliography_builder_save_italic_fields( $csl ) {
 		return array( bibliography_builder_csl_field( $csl, 'title' ) );
 	}
 
+	// `reviewedTitleItalics`: a review also prints the title of the work it
+	// reviews, italicized as a book title (#308).
+	if ( in_array( $type, array( 'review', 'review-book' ), true ) ) {
+		return array(
+			bibliography_builder_csl_field( $csl, 'container-title' ),
+			bibliography_builder_csl_field( $csl, 'reviewed-title' ),
+		);
+	}
+
 	if ( in_array( $type, $container_types, true ) ) {
 		return array( bibliography_builder_csl_field( $csl, 'container-title' ) );
 	}

@@ -33,6 +33,7 @@ export default function save( { attributes } ) {
 		quoteFoldedItalics: true,
 		shortContainerItalics: true,
 		caseFoldedItalics: true,
+		reviewedTitleItalics: true,
 		particleAwareSort: true,
 		localeArticles: true,
 		notesAuthorChains: true,
