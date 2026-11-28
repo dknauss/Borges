@@ -977,48 +977,6 @@ Track the following as non-blocking cleanup / maintainability work:
     cases if future UX testing shows they improve clarity without weakening
     block-local validation feedback
 
-### Bibliographic interoperability, semantic markup, and accessibility (to consider)
-
-Evaluate how Borges could exchange and expose bibliographic records across
-reference managers, scholarly indexes, and accessible reading systems. This is
-research and architecture evaluation only; it does not commit to implementing
-any format or metadata layer.
-
-Questions to investigate:
-
--   **JATS XML:** What import and export use cases do scholarly publishers and
-    repositories need, and which JATS article and reference elements can be
-    mapped reliably to Borges records?
--   **CSL-JSON:** How should existing CSL-JSON exports and imports fit into a
-    broader interchange model, including validation and round-trip fidelity?
--   **Canonical data model:** Evaluate a canonical bibliographic model that
-    preserves the citation's original text alongside normalized metadata and
-    distinguishes works, editions, translations, and versions. How should
-    identifiers and relationships survive imports, edits, and exports?
--   **Semantic HTML and accessibility:** Should rendered entries use semantic
-    HTML5 elements, and where are native HTML semantics sufficient? Evaluate
-    WAI-ARIA and DPUB-ARIA, including `doc-bibliography` for the bibliography
-    and `doc-biblioref` for links to cited works, without adding roles where
-    native semantics already express the relationship.
--   **Discovery metadata:** What use cases justify Schema.org structured data
-    and COinS, and how should their coverage and precedence relate to the
-    canonical record and visible citation?
--   **Identifiers and registries:** Assess DOI, PMID, PMCID, ISBN, and ISSN
-    handling across import, resolution, validation, and export. Evaluate
-    Crossref and DataCite as metadata sources, including coverage, field
-    quality, licensing, and identifier-to-record matching.
--   **Biomedical interoperability:** What citation metadata and exchange paths
-    should be evaluated for PubMed and PubMed Central, including existing PMID
-    and PMCID support, batch workflows, and NBIB / MEDLINE interchange?
-
-Compare the candidate formats and metadata sources for fidelity, accessibility,
-maintenance cost, and fit with Borges's static saved-output architecture.
-Record recommendations and unresolved questions before proposing any
-implementation work.
-
-Status: further research and architecture evaluation only; no implementation
-commitment.
-
 ### Metadata output progress
 
 Completed:
