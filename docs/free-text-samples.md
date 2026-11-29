@@ -238,6 +238,116 @@ Expected:
 - type: `webpage`
 - issued `2026-10-25`; accessed `2026-10-27`
 
+## Supported ABNT samples
+
+Read by `parseAbntCitation()` (`src/lib/free-text-abnt.js`), first in an ABNT
+bibliography, first in any bibliography for a citation that starts with a
+surname in capitals (`FREIRE, Paulo`), and after the other patterns
+elsewhere. Surnames and organizations come back in name case. A work with no
+author must carry one of ABNT's own marks (`[s. d.]`, `Disponível em:`,
+`Acesso em:`, or a Portuguese month English does not share).
+
+### ABNT book
+
+```text
+FREIRE, Paulo. Pedagogia do oprimido. 17. ed. Rio de Janeiro: Paz e Terra, 1987.
+```
+
+Expected:
+
+- type: `book`
+- author: family `Freire`, given `Paulo`
+- edition: `17`; publisher-place: `Rio de Janeiro`; publisher: `Paz e Terra`
+
+### ABNT article
+
+```text
+GREEN, Samuel. Metadata Drift in Institutional Repositories. Journal of Library Systems, v. 27, n. 2, p. 97-111, abr. 2020. DOI: https://doi.org/10.1234/jls.2020.0027.
+```
+
+Expected:
+
+- type: `article-journal`
+- volume `27`, issue `2`, page `97-111`; issued `2020-04`
+- DOI: `10.1234/jls.2020.0027`
+
+### ABNT chapter
+
+```text
+DUBOIS, Claire. Indexing the Infinite. In: OKAFOR, Chidi; LINDQVIST, Anna (org.). Essays on Classification. Oxford: Delta Academic, 2018. p. 45-67.
+```
+
+Expected:
+
+- type: `chapter`
+- container-title: `Essays on Classification`; two editors
+- page: `45-67`
+
+### ABNT web page
+
+```text
+About the Collection. Museum of Printed Books, [s. d.]. Disponível em: https://example.org/about. Acesso em: 14 fev. 2025.
+```
+
+Expected:
+
+- type: `webpage`
+- no author, no issued date; accessed `2025-02-14`
+
+## Supported OSCOLA samples
+
+Read by `parseOscolaCitation()` (`src/lib/free-text-oscola.js`), first in an
+OSCOLA bibliography and after the other patterns elsewhere. Secondary sources
+only: cases, legislation, and treaties are declined. Names may be in the
+bibliography's form (`Hart HLA`) or the footnote's (`HLA Hart`). In an OSCOLA
+bibliography, a multi-line paste whose lines end in a page number or an
+access date is split into one entry per line.
+
+### OSCOLA book
+
+```text
+Alvarez MI, The Architecture of Small Libraries (3rd edn, Northfield University Press 2019)
+```
+
+Expected:
+
+- type: `book`
+- author: family `Alvarez`, given `MI`
+- edition: `3`; publisher: `Northfield University Press`
+
+### OSCOLA article
+
+```text
+Endicott TAO, ‘The Impossibility of the Rule of Law’ (1999) 19 Oxford Journal of Legal Studies 1
+```
+
+Expected:
+
+- type: `article-journal`
+- volume `19`, page `1`; issued `1999`
+
+### OSCOLA chapter
+
+```text
+Dubois C, ‘Indexing the Infinite’ in Chidi Okafor and Anna Lindqvist (eds), Essays on Classification (Delta Academic 2018)
+```
+
+Expected:
+
+- type: `chapter`
+- editors read given name first
+
+### OSCOLA web page
+
+```text
+Open Research Alliance, ‘Guide to Persistent Identifiers’ (Open Research Alliance, 10 January 2024) <https://example.org/guides/pids> accessed 3 June 2025
+```
+
+Expected:
+
+- type: `webpage`
+- author: `Open Research Alliance`; issued `2024-01-10`; accessed `2025-06-03`
+
 ## Supported embedded-identifier samples
 
 When a citation carries an inline DOI (`10.\d{4,}/…`) or a labeled PMID, the
