@@ -35,7 +35,7 @@ import { useCitationUpdates } from './hooks/use-citation-updates';
 import { CitationEntryBody } from './components/citation-entry-body';
 import { RepeatedAuthorMarkControl } from './components/repeated-author-mark-control';
 import { HeadingAlignControl } from './components/heading-align-control';
-import { useBlockNotices } from './hooks/use-block-notices';
+import { SNACKBAR_NOTICE_ID, useBlockNotices } from './hooks/use-block-notices';
 import { useCitationEditorState } from './hooks/use-citation-editor-state';
 import { useEntryFocus } from './hooks/use-entry-focus';
 import { useEntryScrollAnchor } from './hooks/use-entry-scroll-anchor';
@@ -220,7 +220,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 	} );
 
 	const { getPlan, updateCitations } = useCitationUpdates( clientId );
-	const { createNotice } = useDispatch( noticesStore );
+	const { createNotice, removeNotice } = useDispatch( noticesStore );
 
 	// After a style change, offer to bring the post's citations along.
 	const handleStyleSelect = useCallback(
@@ -233,6 +233,10 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 				return;
 			}
 
+			// This snackbar says the style changed too, so it replaces the
+			// block's "Style changed to …" confirmation rather than stacking
+			// a second snackbar under it.
+			removeNotice( SNACKBAR_NOTICE_ID );
 			createNotice(
 				'info',
 				sprintf(
@@ -265,6 +269,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			createNotice,
 			getPlan,
 			handleCitationStyleChange,
+			removeNotice,
 			updateCitations,
 		]
 	);

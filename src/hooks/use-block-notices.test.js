@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom';
 import React from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useBlockNotices } from './use-block-notices';
+import { SNACKBAR_NOTICE_ID, useBlockNotices } from './use-block-notices';
 
 jest.useFakeTimers();
 
@@ -87,7 +87,7 @@ describe( 'useBlockNotices', () => {
 		expect( screen.getByText( 'Info notice' ) ).toBeInTheDocument();
 	} );
 
-	it( 'auto-dismisses snackbar notices after five seconds', () => {
+	it( 'sends snackbar notices to the editor snackbar list, not the block', () => {
 		render( <NoticeHarness /> );
 
 		act( () => {
@@ -95,14 +95,41 @@ describe( 'useBlockNotices', () => {
 				screen.getByRole( 'button', { name: 'Show success snackbar' } )
 			);
 		} );
-		expect( screen.getByText( 'Success notice' ) ).toBeInTheDocument();
+
+		// Not the block's current notice, so nothing renders inside the block
+		// (or disappears from it on a timer).
+		expect(
+			screen.queryByText( 'Success notice' )
+		).not.toBeInTheDocument();
+		expect( require( '@wordpress/data' ).__unstableGetNotices() ).toEqual( [
+			expect.objectContaining( {
+				id: SNACKBAR_NOTICE_ID,
+				context: 'global',
+				type: 'snackbar',
+				status: 'success',
+				content: 'Success notice',
+			} ),
+		] );
+	} );
+
+	it( 'replaces the block notice when a snackbar is sent', () => {
+		render( <NoticeHarness /> );
 
 		act( () => {
-			jest.advanceTimersByTime( 5000 );
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Show warning' } )
+			);
+		} );
+		expect( screen.getByText( 'Warning notice' ) ).toBeInTheDocument();
+
+		act( () => {
+			fireEvent.click(
+				screen.getByRole( 'button', { name: 'Show success snackbar' } )
+			);
 		} );
 
 		expect(
-			screen.queryByText( 'Success notice' )
+			screen.queryByText( 'Warning notice' )
 		).not.toBeInTheDocument();
 	} );
 

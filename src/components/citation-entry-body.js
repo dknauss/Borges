@@ -50,6 +50,15 @@ export function CitationEntryBody( {
 				onFieldChange={ handleStructuredFieldChange }
 				onSave={ handleStructuredEditSave }
 				onCancel={ handleStructuredEditCancel }
+				label={ sprintf(
+					/* translators: %s: citation label. */
+					__( 'Edit fields: %s', 'borges-bibliography-builder' ),
+					getEntryLabel( citation )
+				) }
+				description={ __(
+					'Review the fields, then save to reformat the citation.',
+					'borges-bibliography-builder'
+				) }
 			/>
 		);
 	}
@@ -77,8 +86,18 @@ export function CitationEntryBody( {
 					}
 					onKeyDown={ handleEditKeyDown }
 					onBlur={ handleEditConfirm }
+					aria-describedby={ `bibliography-builder-edit-${ citation.id }-help` }
 					autoFocus // eslint-disable-line jsx-a11y/no-autofocus
 				/>
+				<p
+					id={ `bibliography-builder-edit-${ citation.id }-help` }
+					className="bibliography-builder-edit-help"
+				>
+					{ __(
+						'Press Enter to save or Escape to cancel.',
+						'borges-bibliography-builder'
+					) }
+				</p>
 			</>
 		);
 	}

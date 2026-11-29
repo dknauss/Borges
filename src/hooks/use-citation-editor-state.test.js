@@ -130,10 +130,9 @@ describe( 'handleEditStart / handleEditConfirm / handleEditCancel', () => {
 
 		expect( result.current.editingId ).toBe( 'cit-1' );
 		expect( result.current.editText ).toBe( 'Smith. A Book. 2024.' );
-		expect( args.announce ).toHaveBeenCalledWith(
-			'info',
-			'Editing citation. Press Escape to cancel.'
-		);
+		// The edit field's help text gives the keys; a notice above the list
+		// would push the list down while editing.
+		expect( args.announce ).not.toHaveBeenCalled();
 	} );
 
 	it( 'does nothing when handleEditStart is called with an unknown id', () => {

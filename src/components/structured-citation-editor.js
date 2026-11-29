@@ -66,8 +66,17 @@ export const STRUCTURED_FIELD_DEFINITIONS = [
 	ANNOTATION_FIELD_DEFINITION,
 ];
 
+// Field-by-field citation form, for editing an entry or for Manual Entry.
+//
+// Besides the fields and their handlers, it takes an optional `label`, the
+// form's accessible name as a group, and an optional `description`, a short
+// visible instruction shown above the fields and read as the group's
+// description. The description takes the place of a notice above the list,
+// which moved the list when it came and went.
 export function StructuredCitationEditor( {
 	citation = { id: 'manual-entry' },
+	description,
+	label: groupLabel,
 	fields,
 	fieldDefinitions = STRUCTURED_FIELD_DEFINITIONS,
 	getStructuredFieldId,
@@ -82,6 +91,7 @@ export function StructuredCitationEditor( {
 	onTypeChange,
 } ) {
 	const firstInteractiveFieldRef = useRef( null );
+	const descriptionId = getStructuredFieldId( citation.id, 'description' );
 	// Type-specific fields follow the type being entered, else the citation's.
 	const entryType = showTypeSelector ? fields.type : citation.csl?.type;
 
@@ -116,7 +126,18 @@ export function StructuredCitationEditor( {
 		<div
 			className="bibliography-builder-structured-edit"
 			onKeyDownCapture={ handleKeyDown }
+			role={ groupLabel ? 'group' : undefined }
+			aria-label={ groupLabel || undefined }
+			aria-describedby={ description ? descriptionId : undefined }
 		>
+			{ description && (
+				<p
+					id={ descriptionId }
+					className="bibliography-builder-structured-edit-description"
+				>
+					{ description }
+				</p>
+			) }
 			{ showTypeSelector && (
 				<div className="bibliography-builder-structured-field">
 					<label

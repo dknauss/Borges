@@ -145,7 +145,16 @@ async function createPostWithBibliographyBlock( page ) {
 	return insertBibliographyBlock( page );
 }
 
-async function importCitations( editorFrame, inputValue, expectedCount ) {
+/**
+ * Paste input, add it, and check the result and its confirmation.
+ *
+ * @param {import('@playwright/test').Page} page          Page (the editor's snackbar list is here, outside the canvas).
+ * @param {Object}                          editorFrame   Editor canvas.
+ * @param {string}                          inputValue    Text to paste.
+ * @param {number}                          expectedCount Entries expected afterwards.
+ * @return {Promise<Object>} Entry text locator.
+ */
+async function importCitations( page, editorFrame, inputValue, expectedCount ) {
 	const textarea = editorFrame
 		.locator( '#bibliography-builder-paste-input' )
 		.first();
@@ -158,10 +167,12 @@ async function importCitations( editorFrame, inputValue, expectedCount ) {
 	await expect( entries.first() ).toBeVisible( { timeout: 45_000 } );
 	await expect( entries ).toHaveCount( expectedCount, { timeout: 45_000 } );
 
-	const notice = editorFrame
-		.locator(
-			'.bibliography-builder-inline-snackbar, .bibliography-builder-inline-notice'
-		)
+	// A clean import is confirmed in the editor's snackbar list, outside the
+	// canvas; one with warnings in the block's own notice, next to the form.
+	const notice = page
+		.locator( '.components-snackbar' )
+		.filter( { hasText: /^Added / } )
+		.or( editorFrame.locator( '.bibliography-builder-inline-notice' ) )
 		.first();
 	await expect( notice ).toBeVisible( { timeout: 20_000 } );
 	await expect( notice ).toContainText(
@@ -235,7 +246,12 @@ test( 'bibliography block imports a DOI in the Playground editor', async ( {
 	test.setTimeout( 90_000 );
 
 	const editorFrame = await createPostWithBibliographyBlock( page );
-	const entries = await importCitations( editorFrame, DOI_SAMPLES[ 1 ], 1 );
+	const entries = await importCitations(
+		page,
+		editorFrame,
+		DOI_SAMPLES[ 1 ],
+		1
+	);
 
 	await expect
 		.poll(
@@ -254,7 +270,7 @@ test( 'bibliography block imports two pasted DOIs together', async ( {
 
 	const editorFrame = await createPostWithBibliographyBlock( page );
 
-	await importCitations( editorFrame, DOI_SAMPLES.join( '\n\n' ), 2 );
+	await importCitations( page, editorFrame, DOI_SAMPLES.join( '\n\n' ), 2 );
 } );
 
 test( 'bibliography block imports the demo DOI, PMID, and BibTeX content', async ( {
@@ -264,7 +280,7 @@ test( 'bibliography block imports the demo DOI, PMID, and BibTeX content', async
 
 	const editorFrame = await createPostWithBibliographyBlock( page );
 
-	await importCitations( editorFrame, DEMO_IMPORT_INPUT, 4 );
+	await importCitations( page, editorFrame, DEMO_IMPORT_INPUT, 4 );
 } );
 
 // Live check of the PMCID proxy against NCBI's PMC citation exporter. Kept
@@ -301,7 +317,7 @@ test( 'bibliography block imports a PubMed Central PMCID', async ( {
 	).toBe( true );
 	expect( typeof proxyResult.title ).toBe( 'string' );
 
-	await importCitations( editorFrame, 'PMCID: PMC3531190', 1 );
+	await importCitations( page, editorFrame, 'PMCID: PMC3531190', 1 );
 } );
 
 // Live check that CrossRef (through the DOI) and PubMed (through the PMID
@@ -316,6 +332,7 @@ test( 'imported DOI and PMID records keep the journal abbreviation', async ( {
 	const editorFrame = await createPostWithBibliographyBlock( page );
 
 	await importCitations(
+		page,
 		editorFrame,
 		`${ DOI_SAMPLES[ 1 ] }\n\nPMID:26673779`,
 		2
@@ -388,7 +405,7 @@ test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
 	expect( proxyResult.title ).toMatch( /Attention/i );
 	expect( proxyResult.doi ).toBe( '10.48550/arXiv.1706.03762' );
 
-	await importCitations( editorFrame, 'arXiv:1706.03762', 1 );
+	await importCitations( page, editorFrame, 'arXiv:1706.03762', 1 );
 } );
 
 // Live check of the read-only Abilities API integration (WordPress 6.9+).
@@ -522,5 +539,5 @@ test( 'bibliography block imports a book by ISBN', async ( { page } ) => {
 	expect( proxyResult.type ).toBe( 'book' );
 	expect( proxyResult.title ).toMatch( /Fantastic Mr\.? Fox/i );
 
-	await importCitations( editorFrame, 'ISBN 978-0-14-032872-1', 1 );
+	await importCitations( page, editorFrame, 'ISBN 978-0-14-032872-1', 1 );
 } );

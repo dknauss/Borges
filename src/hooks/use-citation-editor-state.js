@@ -173,16 +173,12 @@ export function useCitationEditorState( {
 
 			isEscapingEditRef.current = false;
 			setEditingId( id );
+			// The edit field's own help text says how to save or cancel. A
+			// notice above the list for it pushed the list down, then up
+			// again when it was cleared.
 			setEditText( getDisplayText( entry ) );
-			announce(
-				'info',
-				__(
-					'Editing citation. Press Escape to cancel.',
-					'borges-bibliography-builder'
-				)
-			);
 		},
-		[ announce, citationsRef ]
+		[ citationsRef ]
 	);
 
 	const resetEditingState = useCallback( () => {
@@ -301,16 +297,11 @@ export function useCitationEditorState( {
 			structuredEditingIdRef.current = id;
 			structuredInitialFieldsRef.current = fields;
 			setStructuredEditingId( id );
+			// The form describes itself (StructuredCitationEditor's
+			// `description`), so no notice is shown above the list.
 			setStructuredFields( fields );
-			announce(
-				'info',
-				__(
-					'Editing fields. Review and save to reformat.',
-					'borges-bibliography-builder'
-				)
-			);
 		},
-		[ announce, citationsRef ]
+		[ citationsRef ]
 	);
 
 	const handleStructuredFieldChange = useCallback( ( field, value ) => {

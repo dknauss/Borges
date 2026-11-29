@@ -5,15 +5,33 @@ between sites** (a common "did this change?" question — it didn't).
 
 ## How notices are rendered
 
-- Notices go through the Gutenberg **`core/notices`** store, but are kept
-  **block-local** — shown inside the block, next to the add-citations form —
-  via a dedicated context key, rather than WordPress's global bottom-left
-  snackbar region. Rationale (see `src/hooks/use-block-notices.js`): a message
-  is more meaningful next to the active form than in a global snackbar.
-- Rendering lives in `src/components/editor-canvas-notices.js` and uses two
-  **native `@wordpress/components`** components:
-  - `<Snackbar>` — transient success messages (`type: 'snackbar'`).
-  - `<Notice>` — errors, warnings, and instructional text.
+All notices go through the Gutenberg **`core/notices`** store, in two places:
+
+- **Short confirmations** ("Added 3 citations.", "Moved … to position 2 of
+  5.", "Copied citation.", "Fields saved.", "Style changed to APA 7.") are
+  sent with `type: 'snackbar'` to the editor's own snackbar list (the
+  `global` context), which WordPress renders fixed at the bottom of the
+  editor, outside the canvas. They share one ID
+  (`SNACKBAR_NOTICE_ID`), so a new one replaces the last, and core times them
+  out and announces them to screen readers.
+- **Warnings, errors, and instructions** (mixed import results, validation,
+  copy or download failures) stay **block-local**, via the
+  `bibliography/editor` context, as a `<Notice>` next to the add-citations
+  form (`src/components/editor-canvas-notices.js`). They need reading, focus
+  can move to them, and they stay until dismissed or replaced; nothing removes
+  them on a timer.
+
+Until 1.22.0 confirmations were also shown inside the block, as a
+`<Snackbar>` above the list that the block removed after five seconds. A
+person working further down the list never saw it, and when it went the list
+moved up by its height, so the scroll jumped. Keep anything that comes and
+goes on a timer out of the block's layout. For the same reason, the hints
+shown when an edit starts are help text in the edit form ("Press Enter to
+save or Escape to cancel." under the edit field, a one-line description on
+the field-by-field form), not notices above the list.
+
+The logic is `src/hooks/use-block-notices.js` (`announce( status, message,
+{ type } )`).
 
 ## Why the look varies (and why it's not our bug)
 
@@ -40,4 +58,4 @@ rounded/square difference is purely upstream component styling.
 Notice appearance differing between environments (or from memory) is **expected
 and not a regression**. If verifying visual consistency, note which
 `@wordpress/components` source is active (Gutenberg plugin vs core WordPress)
-before flagging a difference. The notice code has been stable since `v1.3.4`.
+before flagging a difference. Confirmations moved to the editor snackbar list after 1.22.0 (see above).

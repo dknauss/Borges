@@ -41,12 +41,3 @@ export const Error = {
 		},
 	},
 };
-
-export const Snackbar = {
-	args: {
-		currentNotice: {
-			type: 'snackbar',
-			message: 'Citation copied.',
-		},
-	},
-};

@@ -266,6 +266,22 @@
 		text-indent: 0;
 	}
 
+	// "Press Enter to save or Escape to cancel." under the edit field, and
+	// the structured form's one-line description: help text, in place of the
+	// notices above the list that moved it.
+	.bibliography-builder-edit-help,
+	.bibliography-builder-structured-edit-description {
+		margin: 0.25em 0 0;
+		font-size: 12px;
+		line-height: 1.4;
+		color: #757575;
+		text-indent: 0;
+	}
+
+	.bibliography-builder-structured-edit-description {
+		margin: 0;
+	}
+
 	.bibliography-builder-structured-edit {
 		cursor: default;
 		display: grid;

@@ -1,32 +1,21 @@
-import { Notice, Snackbar } from '@wordpress/components';
+import { Notice } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+/**
+ * The block's own notice area, next to the add-citations form.
+ *
+ * Only warnings, errors, and instructions are shown here; they stay until
+ * dismissed or replaced, so nothing in the block moves on a timer. Short
+ * confirmations go to the editor's snackbar list instead (see
+ * `useBlockNotices()`).
+ *
+ * @param {Object}      props               Component props.
+ * @param {Object|null} props.currentNotice Notice from `useBlockNotices()`, or null.
+ * @param {Object}      props.noticeRef     Ref for the region, so focus can move to it.
+ * @param {Function}    props.onDismiss     Called when the notice is dismissed.
+ * @return {Element} Notice region.
+ */
 export function EditorCanvasNotices( { currentNotice, noticeRef, onDismiss } ) {
-	let noticeContent = null;
-
-	if ( currentNotice?.type === 'snackbar' ) {
-		noticeContent = (
-			<Snackbar
-				onRemove={ onDismiss }
-				className="bibliography-builder-inline-snackbar"
-			>
-				{ currentNotice.message }
-			</Snackbar>
-		);
-	} else if ( currentNotice ) {
-		noticeContent = (
-			<Notice
-				status={ currentNotice.status }
-				onRemove={ onDismiss }
-				className="bibliography-builder-inline-notice"
-				isDismissible
-				politeness="polite"
-			>
-				<p>{ currentNotice.message }</p>
-			</Notice>
-		);
-	}
-
 	return (
 		<div
 			ref={ noticeRef }
@@ -41,7 +30,17 @@ export function EditorCanvasNotices( { currentNotice, noticeRef, onDismiss } ) {
 					: undefined
 			}
 		>
-			{ noticeContent }
+			{ currentNotice ? (
+				<Notice
+					status={ currentNotice.status }
+					onRemove={ onDismiss }
+					className="bibliography-builder-inline-notice"
+					isDismissible
+					politeness="polite"
+				>
+					<p>{ currentNotice.message }</p>
+				</Notice>
+			) : null }
 		</div>
 	);
 }

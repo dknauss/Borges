@@ -27,8 +27,10 @@ jest.mock( '../lib/wp-icons', () => {
 		ReactLocal.createElement( 'span', { 'aria-hidden': 'true' } );
 
 	return {
+		CancelIcon: MockIcon,
 		ChevronDownIcon: MockIcon,
 		ChevronUpIcon: MockIcon,
+		ConfirmIcon: MockIcon,
 		CopyIcon: MockIcon,
 		DeleteIcon: MockIcon,
 		EditIcon: MockIcon,
@@ -60,9 +62,9 @@ function renderEntry( overrides = {} ) {
 			citation={ citation }
 			citationWarnings={ overrides.citationWarnings || [] }
 			editText=""
-			editingId={ null }
+			editingId={ overrides.editingId ?? null }
 			getEntryLabel={ () => 'Alpha 2024' }
-			getStructuredFieldId={ () => 'field-id' }
+			getStructuredFieldId={ ( id, key ) => `field-${ id }-${ key }` }
 			handleDelete={ jest.fn() }
 			handleEntryActivate={ jest.fn() }
 			handleEditConfirm={ jest.fn() }
@@ -76,7 +78,7 @@ function renderEntry( overrides = {} ) {
 			handleStructuredFieldChange={ jest.fn() }
 			onEditTextChange={ jest.fn() }
 			showAnnotations={ overrides.showAnnotations }
-			structuredEditingId={ null }
+			structuredEditingId={ overrides.structuredEditingId ?? null }
 			structuredFields={ {} }
 		/>
 	);
@@ -123,5 +125,27 @@ describe( 'CitationEntryBody', () => {
 		);
 		// Inside the row's button, so phrasing content only.
 		expect( paragraphs[ 0 ].tagName ).toBe( 'SPAN' );
+	} );
+
+	// The edit hints used to be notices above the list, which pushed the list
+	// down when an edit started and let it jump back when cleared.
+	it( 'describes the edit field with its keys instead of a notice', () => {
+		renderEntry( { editingId: 'entry-alpha' } );
+
+		expect(
+			screen.getByLabelText( 'Editing: Alpha 2024' )
+		).toHaveAccessibleDescription(
+			'Press Enter to save or Escape to cancel.'
+		);
+	} );
+
+	it( 'names and describes the field-by-field form', () => {
+		renderEntry( { structuredEditingId: 'entry-alpha' } );
+
+		expect(
+			screen.getByRole( 'group', { name: 'Edit fields: Alpha 2024' } )
+		).toHaveAccessibleDescription(
+			'Review the fields, then save to reformat the citation.'
+		);
 	} );
 } );

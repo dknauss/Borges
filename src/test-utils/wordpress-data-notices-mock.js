@@ -84,5 +84,6 @@ export function createWordpressDataNoticesMock() {
 			emit();
 		},
 		__unstableGetRemoveAllCalls: () => removeAllCalls,
+		__unstableGetNotices: () => notices,
 	};
 }
