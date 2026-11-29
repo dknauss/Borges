@@ -91,7 +91,25 @@ const IDENTIFIER_FORMATS = [
 	'archive',
 ];
 
-function looksLikeStandaloneCitationLine( line ) {
+/**
+ * Styles whose citations can end in a digit with no full stop: an OSCOLA
+ * article ends in its first page ("… (2020) 27 Journal of Library Systems
+ * 97") and a web page in its access date ("… accessed 3 June 2025").
+ */
+const STYLES_ENDING_IN_DIGITS = [ 'oscola' ];
+
+/**
+ * Whether one line of a multi-line chunk reads as a whole citation, so the
+ * chunk is split into one entry per line rather than joined into one.
+ *
+ * @param {string} line               Line of pasted text.
+ * @param {Object} [options]          Options.
+ * @param {string} [options.styleKey] The block's citation style key; for
+ *                                    OSCOLA a line ending in a digit is
+ *                                    whole too.
+ * @return {boolean} True when the line looks like a citation on its own.
+ */
+function looksLikeStandaloneCitationLine( line, { styleKey } = {} ) {
 	const normalizedLine = line.trim();
 
 	if ( ! normalizedLine ) {
@@ -104,10 +122,28 @@ function looksLikeStandaloneCitationLine( line ) {
 		return true;
 	}
 
+	if (
+		STYLES_ENDING_IN_DIGITS.includes( styleKey ) &&
+		/\d$/u.test( normalizedLine )
+	) {
+		return true;
+	}
+
 	return /(?:\.|[)!?]|https?:\/\/\S+)$/u.test( normalizedLine );
 }
 
-export function splitChunkIntoDetectedItems( chunk ) {
+/**
+ * Split one blank-line-separated chunk of pasted text into detected items:
+ * BibTeX entries, one identifier or citation per line when every line reads
+ * as one, or else the whole chunk as one entry.
+ *
+ * @param {string} chunk              Pasted text with no blank lines.
+ * @param {Object} [options]          Options.
+ * @param {string} [options.styleKey] The block's citation style key, passed
+ *                                    to `looksLikeStandaloneCitationLine()`.
+ * @return {Array<Object>} Detected items.
+ */
+export function splitChunkIntoDetectedItems( chunk, { styleKey } = {} ) {
 	if ( BIBTEX_REGEX.test( chunk ) ) {
 		return chunk
 			.split( /(?=@\w+\{)/ )
@@ -139,7 +175,10 @@ export function splitChunkIntoDetectedItems( chunk ) {
 	}
 
 	const allLinesLookStandalone =
-		lines.length > 1 && lines.every( looksLikeStandaloneCitationLine );
+		lines.length > 1 &&
+		lines.every( ( line ) =>
+			looksLikeStandaloneCitationLine( line, { styleKey } )
+		);
 
 	if ( allLinesLookStandalone ) {
 		return lines.map( ( line ) => {

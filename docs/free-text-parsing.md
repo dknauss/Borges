@@ -57,8 +57,9 @@ Details recovered (title, authors, year, container, DOI, ISBN, pages,
 publisher), with the number of entries Borges's parser accepted at all. The
 Borges parser figures are from 2026-11-09, after Phases 0 to 2 of
 [`planning/free-text-styles-plan.md`](planning/free-text-styles-plan.md)
-(the plan has the figures from before), with each page's style passed as the
-hint the editor passes:
+(the plan has the figures from before), and from 2026-11-29 for OSCOLA and
+ABNT, after Phases 3 and 4, with each page's style passed as the hint the
+editor passes:
 
 | Style | 12 works: printed (of 67) | AnyStyle | Borges parser | 36 works: printed (of 130) | AnyStyle | Borges parser |
 |---|---|---|---|---|---|---|
@@ -69,8 +70,8 @@ hint the editor passes:
 | Harvard | 59 | 51 | 59 (12 of 12) | 113 | 82 | 108 (36 of 36) |
 | IEEE | 64 | 59 | 64 (12 of 12) | 120 | 95 | 107 (33 of 36) |
 | Vancouver | 58 | 46 | 63 (12 of 12) | 123 | 76 | 124 (36 of 36) |
-| OSCOLA | 48 | 23 | 0 (0 of 12) | 121 | 55 | 0 (0 of 36) |
-| ABNT | 59 | 53 | 1 (1 of 12) | 124 | 82 | 29 (8 of 36) |
+| OSCOLA | 48 | 23 | 48 (12 of 12) | 121 | 55 | 120 (36 of 36) |
+| ABNT | 59 | 53 | 59 (12 of 12) | 124 | 82 | 123 (36 of 36) |
 
 ```mermaid
 xychart-beta
@@ -79,7 +80,7 @@ xychart-beta
     y-axis "Details" 0 --> 67
     bar [64, 64, 65, 58, 59, 64, 58, 48, 59]
     bar [58, 58, 56, 53, 51, 59, 46, 23, 53]
-    bar [40, 18, 38, 13, 59, 64, 63, 0, 1]
+    bar [40, 18, 38, 13, 59, 64, 63, 48, 59]
 ```
 
 Bars, left to right in each group: printed by the style, AnyStyle, Borges's
@@ -87,16 +88,16 @@ parser.
 
 What this shows:
 
-- **Borges's parser reads Chicago, APA, Harvard, IEEE, and Vancouver.** It
-  recognizes the patterns
+- **Borges's parser reads Chicago, APA, Harvard, IEEE, Vancouver, ABNT, and
+  OSCOLA.** It recognizes the patterns
   [`supported-input-style-matrix.md`](supported-input-style-matrix.md)
-  declares and declines the rest. Harvard, IEEE, and Vancouver, added for
-  [#231](https://github.com/dknauss/Borges/issues/231), recover nearly
-  everything their styles print (Vancouver's count passes "printed" because
-  its shortened page ranges, "357-62", are written out to match). It accepts
+  declares and declines the rest. Harvard, IEEE, Vancouver, ABNT, and OSCOLA,
+  added for [#231](https://github.com/dknauss/Borges/issues/231), recover
+  nearly everything their styles print (Vancouver's count passes "printed"
+  because its shortened page ranges, "357-62", are written out to match; in
+  the small test, ABNT and OSCOLA recover every printed detail). It accepts
   all twelve Chicago notes-bibliography entries in the small test and 20 of
-  36 in the larger one, most of APA's twelve, and almost nothing in OSCOLA or
-  ABNT.
+  36 in the larger one, and most of APA's twelve.
 - **Declining is the intended failure.** An entry the parser doesn't accept
   gets a notice in the editor, not a wrong record, so the zeros are entries
   turned away, not entries mangled. IEEE and ABNT were the exception when these
@@ -144,9 +145,9 @@ notes-bibliography suits footnotes.
 
 ## What could improve the parser
 
-- **Add the styles Borges formats.** Harvard, IEEE, Vancouver, OSCOLA, and
-  ABNT are all output styles but not parser inputs. The test corpora give a
-  ground truth for each.
+- **Add the styles Borges formats.** Done for Harvard, IEEE, Vancouver, ABNT,
+  and OSCOLA's secondary sources; MLA's labelled articles and OSCOLA's cases
+  and legislation are still declined.
 - **Use AnyStyle as a yardstick, not a dependency.** `npm run sweep` now
   reports both parsers side by side; a parser change can be measured against
   AnyStyle on the same entries.

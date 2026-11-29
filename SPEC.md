@@ -42,6 +42,7 @@ A standalone WordPress block plugin that transforms pasted scholarly citations (
 | ------------------- | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | `citation-js` (npm) | BibTeX parsing and fallback DOI support | Free, no API key. Pinned package versions keep parser behavior stable. |
 | CrossRef API        | Primary DOI metadata provider through the CORS-friendly CSL transform endpoint; `citation-js` remains available as a fallback where direct browser fetch is unavailable | Free, public, no key required |
+| DataCite content negotiation | DOI fallback when CrossRef answers 404 (datasets, software, Zenodo/figshare/Dryad deposits), through the editor-only `GET /bibliography/v1/datacite?doi=` proxy to `api.datacite.org` | Free, public, no key required |
 | `citeproc-php` (Composer) | Local CSL-JSON → plain-text bibliography formatting using plugin-owned GPL-compatible styles/locales | Runs locally in WordPress; no external service |
 | AnyStyle (Ruby gem) | ML-based free-text citation parsing                                      | Free to self-host; no public API. **Not needed for MVP.**                                                       |
 
@@ -53,7 +54,7 @@ A standalone WordPress block plugin that transforms pasted scholarly citations (
 
 ### Supported Input Formats
 
-1. **DOI** — one or more per paste, one per line. Detected by `10.\d{4,}/` pattern. Resolved to CSL-JSON through CrossRef's CORS-friendly CSL transform endpoint, with sequential browser fetches and a `citation-js` fallback when direct fetch is unavailable.
+1. **DOI** — one or more per paste, one per line. Detected by `10.\d{4,}/` pattern. Resolved to CSL-JSON through CrossRef's CORS-friendly CSL transform endpoint, with sequential browser fetches and a `citation-js` fallback when direct fetch is unavailable. When CrossRef answers 404, the DOI is tried once more through the plugin's DataCite route (`GET /bibliography/v1/datacite?doi=`), which covers the DOIs of datasets, software, and repository deposits; any other CrossRef failure is reported as it is.
 2. **PubMed/PMID** — one or more `PMID:<number>` entries per paste. Resolved through the authenticated WordPress REST proxy to a fixed NCBI/PMC CSL endpoint; PMID input is validated as numeric before any outbound request.
 3. **PubMed Central/PMCID** — one or more `PMC<number>` entries per paste, with or without a `PMCID:` label. Resolved through the same authenticated proxy pattern to NCBI's fixed PMC citation-exporter endpoint; the ID is reduced to its digits before any outbound request and sent upstream as bare digits (the exporter answers `id=PMC<digits>` with HTTP 400). Free-text citations carrying `PMC<4+ digits>` are routed here when they have no DOI or labeled PMID.
 4. **arXiv** — `arXiv:<id>`, arxiv.org `/abs/` or `/pdf/` URLs, or arXiv DataCite DOIs (`10.48550/arXiv.<id>`), in modern (`2301.00001`) or legacy (`hep-th/9901001`) form with an optional version. Resolved through `GET /bibliography/v1/arxiv?id=<id>`, which queries the fixed `export.arxiv.org` API and maps the Atom response to a CSL `article` preprint (publisher `arXiv`, number `arXiv:<id>`, the arXiv DOI, and the abstract URL). A bare number is not treated as an arXiv ID. arXiv lookups run one at a time in the editor to respect arXiv's request-rate guidance.
@@ -604,7 +605,7 @@ Formatted bibliography strings are generated locally through `citeproc-php` usin
 
 ### Parse Failures
 
--   **Unresolvable DOI** (CrossRef returns 404): skip the entry, include it in the failure count, surface the raw input in the error message so the user can correct and retry.
+-   **Unresolvable DOI** (CrossRef returns 404 and DataCite has no record either): skip the entry, include it in the failure count, surface the raw input in the error message so the user can correct and retry.
 -   **Malformed BibTeX**: `citation-js` throws on invalid syntax. Catch, skip, and report.
 -   **Network failure** (DOI resolution requires fetch): surface a "Could not connect to CrossRef. Check your internet connection." notice. Allow retry.
 
@@ -1058,7 +1059,7 @@ PMID support shipped in 1.2; PMCID, arXiv, and ISBN in 1.6.0; library catalog nu
 
 ### Future: In-Text Citation Integration
 
-The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Still to do:
+The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Note citations (full and short notes in core footnotes, for Chicago Notes-Bibliography and OSCOLA) are planned in `docs/planning/note-citations-plan.md` ([#243](https://github.com/dknauss/Borges/issues/243)). Still to do:
 
 -   **Back-links.** A link from each bibliography entry back to its first (or every) in-text citation. It needs an `id` on each citation link, unique per occurrence, which the format does not write; a render-time filter could add both without changing `save()`.
 -   **Editor navigation.** Selecting a citation in the editor could scroll to and highlight its entry in the bibliography block.

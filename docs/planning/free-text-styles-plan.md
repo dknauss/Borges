@@ -8,9 +8,9 @@ read back. Proposed 2026-11-09.
 **Status:** On 2026-11-09 Dan chose Phase 0 first, then Phases 1 and 2, with
 ABNT and OSCOLA waiting for demand. The other open questions take the
 recommended answers unless he says otherwise. Phase 0 is merged (#267),
-Phase 1 is merged (#274), and Phase 2 is built (see each section for the
-measured result). That is the stop-or-go point: Phases 3 and 4 wait for
-demand.
+Phase 1 is merged (#274), and Phase 2 is merged (#276) (see each section
+for the measured result). That was the stop-or-go point; on 2026-11-29 Dan
+asked for Phases 3 and 4, which are built (see their sections).
 
 The issue already lays out the per-style patterns, the size estimate, and the
 collision risk. This plan adds what a closer look at the current code turned
@@ -279,6 +279,40 @@ title then container, `v.`, `n.`, `p.`, `Disponível em:` / `Acesso em:`,
 Portuguese month abbreviations (`jan.`, `fev.`, … `dez.`), and `In:` for
 chapters. About 200 to 300 lines.
 
+**Built 2026-11-29** as `free-text-abnt.js` (`parseAbntCitation()`), about
+940 lines with its comments. It runs first in an ABNT bibliography, and first
+in any bibliography when the citation starts with a surname in capitals
+(`ABNT_NAME_START` in `free-text-parser.js`), since no other style prints one
+and a Chicago book pattern would otherwise claim "FREIRE, Paulo. Pedagogia do
+oprimido. 17. ed. Rio de Janeiro: Paz e Terra, 1987." with "17. ed. Rio de
+Janeiro: Paz e Terra" as its publisher. Elsewhere it runs last.
+
+- Names: `SURNAME, Given` joined by `;`, with `et al.`, an editor role
+  (`(org.)`, `(ed.)`, `(coord.)`, `(comp.)`), compound surnames (`GARCÍA
+  MÁRQUEZ`), and particles (`SILVA, José da`). After an initial, a capitalized
+  word belongs to the name only when it closes it (`FENSHAM, F. Charles.`),
+  so `SMITH, J. The Title` keeps its title. An organization in capitals
+  (`OPEN RESEARCH ALLIANCE.`) is read when every word has two capitals in a
+  row, so initials (`M. C. Speer`) are not. All come back in name case;
+  acronyms of up to three letters keep their capitals in an organization.
+- Forms: books (`3. ed.`, `Tradução de`, `Versão` for software, `[S. l.]`,
+  `[s. n.]`, `[s. d.]`, a page count, a series or report number in
+  parentheses, `ISBN`), chapters and conference papers (`In:`, editors or
+  `______.`), articles (`v.`, `n.`, `p.`, a place after the journal, a
+  journal abbreviated with full stops kept whole), theses (`Tese (Doutorado
+  em …) – Universidade, Cidade, 2017`), preprints (`arXiv, 2024.
+  Preprint.`), magazine articles (a month and no access date), and web
+  pages (`Disponível em:`, `Acesso em:`). Portuguese month abbreviations,
+  month ranges (`set./dez.`), and year letters (`1962a`) are read.
+- An authorless work must carry an ABNT-only mark (`[s. d.]`, `Disponível
+  em:`, `Acesso em:`, or a Portuguese month that English does not share),
+  and its title must hold no names. The first build accepted 76 more of
+  AnyStyle's references with 51 wrong titles, nearly all IEEE and geology
+  lists whose `v. 1` or `p. 3` passed as ABNT marks or whose initials passed
+  as an organization; both rules came from them.
+- Not read: reviews (`Resenha da obra de:`), legal documents, and
+  hierarchical organizations (`BRASIL. Ministério da Saúde.`).
+
 ### Phase 4: OSCOLA secondary sources
 
 - First fix segmentation: `looksLikeStandaloneCitationLine()` requires a line
@@ -295,6 +329,54 @@ About 250 to 350 lines. **Out of scope:** cases, legislation, and treaties.
 They are their own grammar (`R v Smith [2001] UKHL 1`, `Human Rights Act 1998,
 s 3`) and map to `legal_case`, `legislation`, and `treaty`; they belong in a
 separate issue, if anyone asks.
+
+**Built 2026-11-29** as `free-text-oscola.js` (`parseOscolaCitation()`),
+about 650 lines with its comments, run first in an OSCOLA bibliography and
+last elsewhere. `looksLikeStandaloneCitationLine()` in `parser-segment.js`
+takes the block's style, and for OSCOLA a line ending in a digit counts as a
+whole entry, so a pasted list of articles splits into one entry per line.
+
+- Names: the bibliography's `Surname AB` (Phase 2's
+  `parseVancouverNames()`, with `and` and `and others`), an organization
+  (`National Library Council`, by a word such as Council or University, or
+  one word that cannot be a surname, `WordPress.org`; any one word only for
+  a work with a link, `Mozilla`), or the footnote's given-name-first form
+  (`HLA Hart`). Chapter editors are read the same way.
+- Forms: books (`(3rd edn, Helen Wright tr, OUP 2019)`, a pinpoint after the
+  parentheses ignored), articles (`(2020) 27 Journal 97`, `[2004] PL 123`,
+  `27(2)`), chapters (`in Editor (eds), Book (Publisher Year) 45`),
+  newspaper articles (`Paper (2 November 2022)`), encyclopedia entries
+  (`‘Isnād’ Encyclopaedia Britannica`), theses, preprints, conference
+  papers, software (`(version 1.0)`), and web pages (`(Site, 10 January
+  2024) <URL> accessed 3 June 2025`, with or without angle brackets). A
+  `doi.org` link also sets `DOI`.
+- What keeps it off other styles: parentheses holding a colon (`(London:
+  Boyars, 1997)`) or a comma before the year are Chicago's; a book title
+  holding a full stop, `, in`, or a number before a bare year (`…, Eng
+  Manag J, 25 (2013)`) is another style's article or chapter; a quoted
+  title ending in `.` or `,` inside the quotation marks is Chicago's, MLA's,
+  or IEEE's; a publisher holding digits or full stops (`(JIF 4.3)`) is a
+  note. The first build accepted 97 of AnyStyle's references with 78 wrong
+  titles, almost all from reading one surname ("Seton, M., …") as an
+  organization; each rule above removed some of them.
+- Reviews (`(review of …)`) are declined.
+
+Details recovered, before and after (both phases):
+
+| Corpus | ABNT | OSCOLA | Every other style |
+|---|---|---|---|
+| 12 works | 1 → 59 of 67 (59 printed; AnyStyle 53), 12 of 12 accepted | 0 → 48 of 67 (48 printed; AnyStyle 23), 12 of 12 | unchanged |
+| 36 works | 29 → 123 of 130 (124 printed; AnyStyle 82), 36 of 36 | 0 → 120 of 130 (121 printed; AnyStyle 55), 36 of 36 | unchanged |
+
+What both still miss is what neither style prints in full: authors after the
+first (`et al.`, `and others`) and, in OSCOLA, last pages.
+
+On AnyStyle's labelled references, with no hint: 2,636 accepted with 184
+wrong titles (7.0%) before, 2,666 with 183 (6.9%) after; wrong years 43 and
+43. The ABNT-like subset reads 87 of 287 (was 72) with 6 wrong titles (was
+7): sending a capitalized surname to the ABNT reader first fixed one that an
+older pattern had misread. The OSCOLA reader claims 4 references (AnyStyle
+has almost no OSCOLA), all with the right title.
 
 ## Test corpus
 

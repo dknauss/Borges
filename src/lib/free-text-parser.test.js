@@ -1085,10 +1085,6 @@ describe( 'parseFreeTextCitation', () => {
 	describe( 'labelled articles in styles the parser does not read', () => {
 		it.each( [
 			[
-				'ABNT',
-				'SMITH, João. Estudo das coisas. Revista de Coisas, v. 12, n. 3, p. 34-43, 2001.',
-			],
-			[
 				'MLA',
 				'Hayes, Tom. “William Blake’s Androgynous Ego-Ideal.” ELH, vol. 71, no. 1, 2004, pp. 141-65.',
 			],
@@ -1110,6 +1106,21 @@ describe( 'parseFreeTextCitation', () => {
 				expect( parseFreeTextCitation( input ) ).toBeNull();
 			}
 		);
+
+		it( 'reads the ABNT one with the ABNT pattern, not as a book', () => {
+			expect(
+				parseFreeTextCitation(
+					'SMITH, João. Estudo das coisas. Revista de Coisas, v. 12, n. 3, p. 34-43, 2001.'
+				)?.csl
+			).toMatchObject( {
+				type: 'article-journal',
+				title: 'Estudo das coisas',
+				'container-title': 'Revista de Coisas',
+				volume: '12',
+				issue: '3',
+				page: '34-43',
+			} );
+		} );
 
 		it( 'reads the IEEE ones with the IEEE pattern, not as books', () => {
 			expect(

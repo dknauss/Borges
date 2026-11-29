@@ -184,6 +184,8 @@ The free-text parser currently supports a growing set of formatted citations for
 - reviews
 - theses and dissertations
 
+in Chicago, APA, Harvard, IEEE, Vancouver, ABNT, and OSCOLA (secondary sources) forms. The block's style is tried first.
+
 Support is heuristic rather than universal. Unsupported inputs fail closed with a block-local inline Gutenberg notice. Manual entry is now available as a fallback for unsupported formats. A link pasted on its own, such as a PDF or a web page with no DOI in its address, opens Manual Entry with the link filled in, since a link alone has no title, author, or date to cite; Borges does not fetch it.
 
 ## REST API
@@ -295,6 +297,12 @@ DOI input connects to the [CrossRef REST API](https://api.crossref.org/) to reso
 - [CrossRef REST API documentation](https://api.crossref.org/swagger-ui/index.html)
 - [CrossRef privacy policy](https://www.crossref.org/privacy/)
 - [CrossRef terms of service](https://www.crossref.org/terms/)
+
+When Crossref has no record for a DOI, as for most datasets, software releases, and repository deposits (Zenodo, figshare, Dryad), the DOI is looked up through the plugin's authenticated WordPress REST proxy in [DataCite's content negotiation service](https://support.datacite.org/docs/datacite-content-resolver) (`api.datacite.org/dois/`). The proxy uses a fixed upstream host and validates the DOI before making the outbound request. Only the DOI is sent.
+
+- [DataCite content negotiation](https://support.datacite.org/docs/datacite-content-resolver)
+- [DataCite privacy policy](https://datacite.org/privacy-policy/)
+- [DataCite terms and conditions](https://datacite.org/terms-and-conditions/)
 
 ### PubMed/PMID and PubMed Central/PMCID metadata
 
