@@ -232,6 +232,23 @@ function bibliography_builder_rest_archive_permissions_check() {
 }
 
 /**
+ * Permission callback for editor-only DataCite DOI resolver requests.
+ *
+ * @return true|WP_Error
+ */
+function bibliography_builder_rest_datacite_permissions_check() {
+	if ( current_user_can( 'edit_posts' ) ) {
+		return true;
+	}
+
+	return new WP_Error(
+		'bibliography_builder_datacite_forbidden',
+		__( 'Sorry, you are not allowed to resolve DataCite DOIs.', 'borges-bibliography-builder' ),
+		array( 'status' => 403 )
+	);
+}
+
+/**
  * Register REST routes.
  *
  * @return void
@@ -591,6 +608,38 @@ function bibliography_builder_register_rest_routes() {
 						 */
 						static function ( $value ) {
 							return '' !== bibliography_builder_normalize_archive_id( $value );
+						},
+				),
+			),
+		)
+	);
+
+	// DataCite DOI resolver: the editor's fallback when Crossref has no record
+	// for a DOI. Registered after the others so their route indices stay stable.
+	register_rest_route(
+		'bibliography/v1',
+		'/datacite',
+		array(
+			'methods'             => WP_REST_Server::READABLE,
+			'callback'            => 'bibliography_builder_rest_resolve_datacite',
+			'permission_callback' => 'bibliography_builder_rest_datacite_permissions_check',
+			'args'                => array(
+				'doi' => array(
+					'description'       => __(
+						'DOI registered with DataCite to resolve to CSL-JSON.',
+						'borges-bibliography-builder'
+					),
+					'type'              => 'string',
+					'required'          => true,
+					'validate_callback' =>
+						/**
+						 * Validates the DOI parameter.
+						 *
+						 * @param mixed $value Value to check.
+						 * @return bool
+						 */
+						static function ( $value ) {
+							return '' !== bibliography_builder_normalize_doi( $value );
 						},
 				),
 			),

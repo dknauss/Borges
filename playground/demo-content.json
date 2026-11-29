@@ -4,11 +4,13 @@
 	"sampleGroups": [
 		{
 			"title": "DOIs",
-			"description": "A bare DOI, a <code>doi:</code> prefix, or a doi.org link. Metadata comes from Crossref.",
+			"description": "A bare DOI, a <code>doi:</code> prefix, or a doi.org link. Metadata comes from Crossref, and from DataCite for the DOIs Crossref does not hold: datasets, software, and repository deposits, such as the Dryad dataset and the Zenodo software release here (DataCite DOIs need Borges 1.23.0 or later).",
 			"samples": [
 				{ "format": "doi", "input": "10.1038/s41586-020-2649-2" },
 				{ "format": "doi", "input": "doi:10.1038/nature14539" },
-				{ "format": "doi", "input": "https://doi.org/10.1145/3368089.3409742" }
+				{ "format": "doi", "input": "https://doi.org/10.1145/3368089.3409742" },
+				{ "format": "doi", "input": "10.5061/dryad.8515" },
+				{ "format": "doi", "input": "https://doi.org/10.5281/zenodo.3509134" }
 			]
 		},
 		{
