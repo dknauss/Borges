@@ -220,6 +220,26 @@ function bibliography_builder_save_container_title_types() {
 }
 
 /**
+ * `getReviewedTitle()`: the title of the work a review discusses, without
+ * inline markup, or '' when the item is not a review or names none.
+ *
+ * @param array $csl CSL-JSON item.
+ * @return string
+ */
+function bibliography_builder_save_reviewed_title( $csl ) {
+	$type  = bibliography_builder_csl_field( $csl, 'type' );
+	$value = bibliography_builder_csl_field( $csl, 'reviewed-title' );
+
+	$is_review = in_array( $type, array( 'review', 'review-book' ), true );
+
+	if ( ! $is_review || ! is_string( $value ) || '' === trim( $value ) ) {
+		return '';
+	}
+
+	return bibliography_builder_save_strip_inline_markup( $value );
+}
+
+/**
  * `getItalicizedFields()`.
  *
  * @param array $csl CSL-JSON item.
@@ -593,6 +613,19 @@ function bibliography_builder_save_display_segments( $citation, $roman_titles = 
 		if ( null !== $range ) {
 			$title_ranges[] = $range;
 		}
+	}
+
+	// The reviewed work (JS `reviewedTitleItalics`) is looked for after the
+	// container title, so the abbreviation fallback above is unchanged. It is
+	// matched as stored, since only Chicago prints it, in the stored case.
+	$csl      = bibliography_builder_citation_csl( $citation );
+	$reviewed = $roman_titles ? '' : bibliography_builder_save_reviewed_title( $csl );
+	$range    = '' === $reviewed
+		? null
+		: bibliography_builder_save_find_last_range( $text, $reviewed, $title_ranges, $url_ranges );
+
+	if ( null !== $range ) {
+		$title_ranges[] = $range;
 	}
 
 	$ranges = bibliography_builder_save_merge_ranges( array_merge( $title_ranges, $markup_ranges ) );

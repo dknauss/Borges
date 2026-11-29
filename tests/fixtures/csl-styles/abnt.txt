@@ -9,6 +9,8 @@ article-eight-authors	KIM, Ji-woo et al. A Shared Corpus of Reference Metadata. 
 article-twenty-two-authors	ABBOTT, A. et al. Large Collaborations and Author Lists. Physical Review Letters, v. 130, n. 5, p. 051801, 2023. DOI: https://doi.org/10.1103/example.130.051801.
 article-magazine	TANAKA, Emi. The Return of the Card Catalogue. The Atlantic Review, 15 mar. 2021. Disponível em: https://example.com/magazine/card-catalogue.
 article-newspaper	USMAN, Bola. City Library Opens New Wing. The Daily Courier, 2 nov. 2022.
+review-book-newspaper	JACOBS, Alexandra. The Muchness of Madonna. New York Times, out. 2023.
+review-book-journal	MOREAU, Lucie. Catalogues Without End. Library Quarterly, v. 65, n. 2, p. 211-213, abr. 1995.
 webpage-organization	OPEN RESEARCH ALLIANCE. Guide to Persistent Identifiers. Open Research Alliance, 10 jan. 2024. Disponível em: https://example.org/guides/pids. Acesso em: 3 jun. 2025.
 webpage-no-date	About the Collection. Museum of Printed Books, [s. d.]. Disponível em: https://example.org/about. Acesso em: 14 fev. 2025.
 thesis	VARGA, Dóra. Authority Control in Multilingual Catalogues. 2017. PhD diss. – University of Toronto, Toronto, 2017.

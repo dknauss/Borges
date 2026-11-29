@@ -3653,6 +3653,47 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "chicago-book-review",
+			"note": "Chicago's review form names the reviewed work, which is italicized after the newspaper's name (#308); the article title stays in quotes.",
+			"attributes": {
+				"citationStyle": "chicago-notes-bibliography",
+				"headingText": "Bibliography",
+				"citations": [
+					{
+						"id": "jacobs",
+						"csl": {
+							"type": "review-book",
+							"title": "The Muchness of Madonna",
+							"author": [
+								{
+									"family": "Jacobs",
+									"given": "Alexandra"
+								}
+							],
+							"reviewed-title": "Madonna: A Rebel Life",
+							"reviewed-author": [
+								{
+									"family": "Gabriel",
+									"given": "Mary"
+								}
+							],
+							"container-title": "New York Times",
+							"issued": {
+								"date-parts": [
+									[
+										2023,
+										10,
+										8
+									]
+								]
+							}
+						},
+						"formattedText": "Jacobs, Alexandra. “The Muchness of Madonna.” Review of Madonna: A Rebel Life, by Mary Gabriel. New York Times, October 8, 2023."
+					}
+				]
+			}
 		}
 	]
 }

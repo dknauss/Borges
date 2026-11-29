@@ -334,6 +334,27 @@ describe( 'parseFreeTextCitation', () => {
 		} );
 	} );
 
+	// #307: the abbreviation keeps its period, so Chicago prints
+	// "PhD diss., University of Chicago" rather than "PhD diss, University".
+	it.each( [
+		[ 'PhD diss.', 'PhD diss.' ],
+		[ 'Ph.D. diss.', 'Ph.D. diss.' ],
+		[ 'PhD dissert.', 'PhD dissert.' ],
+		[ 'Ph.D.', 'Ph.D.' ],
+		[ 'PhD dissertation', 'PhD dissertation' ],
+		[ 'Master’s thesis', 'Master’s thesis' ],
+	] )( 'keeps the thesis genre %p as %p', ( genreText, genre ) => {
+		const citation = parseFreeTextCitation(
+			`Blajer de la Garza, Yuna. “A House Is Not a Home.” ${ genreText }, University of Chicago, 2019.`
+		);
+
+		expect( citation.csl ).toMatchObject( {
+			type: 'thesis',
+			genre,
+			publisher: 'University of Chicago',
+		} );
+	} );
+
 	it( 'parses Chicago-style dissertation citations with institutional and database tails', () => {
 		const citation = parseFreeTextCitation(
 			'Blajer de la Garza, Yuna. “A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies.” PhD diss., University of Chicago, 2019. ProQuest (13865986).'
@@ -343,7 +364,7 @@ describe( 'parseFreeTextCitation', () => {
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				issued: {
 					'date-parts': [ [ 2019 ] ],

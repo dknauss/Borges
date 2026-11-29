@@ -140,6 +140,31 @@ const FIXTURE_ATTRIBUTES = {
  * so its fixture is one; under FIXTURE_ATTRIBUTES it would match v00 exactly.
  */
 const FIXTURE_ATTRIBUTES_BY_VERSION = {
+	// v21 froze save() from before a review's reviewed work was italicized
+	// (#308). Only a review whose text names its `reviewed-title` changes, so
+	// its fixture is a Chicago book review; under FIXTURE_ATTRIBUTES it would
+	// match v00 exactly.
+	21: {
+		...FIXTURE_ATTRIBUTES,
+		citations: [
+			{
+				id: 'jacobs2023',
+				csl: {
+					id: 'jacobs2023',
+					type: 'review-book',
+					title: 'The Muchness of Madonna',
+					'reviewed-title': 'Madonna: A Rebel Life',
+					'reviewed-author': [ { family: 'Gabriel', given: 'Mary' } ],
+					'container-title': 'New York Times',
+					author: [ { family: 'Jacobs', given: 'Alexandra' } ],
+					issued: { 'date-parts': [ [ 2023, 10, 8 ] ] },
+				},
+				formattedText:
+					'Jacobs, Alexandra. “The Muchness of Madonna.” Review of Madonna: A Rebel Life, by Mary Gabriel. New York Times, October 8, 2023.',
+				displayOverride: null,
+			},
+		],
+	},
 	// v19 froze save() from before OSCOLA's tables of legislation and of
 	// treaties left their titles roman (#246). Only an OSCOLA list holding a
 	// statute, a statutory instrument, or a treaty changes, so its fixture is

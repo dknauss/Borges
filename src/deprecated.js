@@ -133,6 +133,46 @@ function migrateSortedAttributes( attributes ) {
 
 export const deprecated = [
 	{
+		// Freezes the save() shape of 1.21.0: a review's reviewed work
+		// (`reviewed-title`) was not italicized, since no style printed it
+		// until Chicago's review form (#308).
+		attributes: deprecatedAttributes,
+		save: ( { attributes } ) =>
+			renderBibliographySave( attributes, {
+				sortEntries: true,
+				headingTag: getHeadingTag( attributes.headingLevel ),
+				headingAlignClass: getHeadingAlignClass(
+					attributes.headingAlign
+				),
+				entryTag: 'span',
+				includeCiteExport: attributes.outputCiteExport ?? false,
+				repeatedAuthors: true,
+				repeatedAuthorMarkSetting: true,
+				inlineMarkup: true,
+				quoteAwareItalics: true,
+				urlAwareItalics: true,
+				quoteFoldedItalics: true,
+				shortContainerItalics: true,
+				caseFoldedItalics: true,
+				particleAwareSort: true,
+				localeArticles: true,
+				notesAuthorChains: true,
+				sourceGroups: true,
+				chronologicalAuthors: true,
+				undatedTitles: true,
+				firstAuthorDash: true,
+				citeExportData: true,
+				risJournalAbbreviation: true,
+				canonicalDoiUrl: true,
+				jsonLdItemList: true,
+				citationLinkRel: 'noopener',
+				headingLabelledBy: true,
+				annotations: true,
+				inlineListStyle: true,
+				labels: LOCALE_INDEPENDENT_SAVE_LABELS,
+			} ),
+	},
+	{
 		// Freezes the save() shape of 1.20.0: unordered lists carried no
 		// inline style, so an email built from the saved post without the
 		// block's stylesheet (WordPress.com and Jetpack newsletters) showed

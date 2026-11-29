@@ -9,6 +9,8 @@ article-eight-authors	J.-W. Kim et al., “A shared corpus of reference metadata
 article-twenty-two-authors	A. Abbott et al., “Large collaborations and author lists,” Physical Review Letters, vol. 130, no. 5, p. 051801, 2023, doi: 10.1103/example.130.051801.
 article-magazine	E. Tanaka, “The return of the card catalogue,” The Atlantic Review, Mar. 15, 2021. [Online]. Available: https://example.com/magazine/card-catalogue
 article-newspaper	B. Usman, “City library opens new wing,” The Daily Courier, Nov. 2, 2022.
+review-book-newspaper	A. Jacobs, “The muchness of madonna,” New York Times, Oct. 2023.
+review-book-journal	L. Moreau, “Catalogues without end,” Library Quarterly, vol. 65, no. 2, pp. 211–213, Apr. 1995.
 webpage-organization	Open Research Alliance. “Guide to Persistent Identifiers.” Open Research Alliance. Accessed: June 3, 2025. [Online]. Available: https://example.org/guides/pids
 webpage-no-date	“About the Collection.” Museum of Printed Books. Accessed: Feb. 14, 2025. [Online]. Available: https://example.org/about
 thesis	D. Varga, “Authority Control in Multilingual Catalogues,” PhD diss., University of Toronto, Toronto, 2017.

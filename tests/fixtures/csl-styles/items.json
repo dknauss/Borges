@@ -159,6 +159,32 @@
 		"issued": { "date-parts": [[2022, 11, 2]] }
 	},
 	{
+		"id": "review-book-newspaper",
+		"type": "review-book",
+		"title": "The Muchness of Madonna",
+		"author": [{ "family": "Jacobs", "given": "Alexandra" }],
+		"reviewed-title": "Madonna: A Rebel Life",
+		"reviewed-author": [{ "family": "Gabriel", "given": "Mary" }],
+		"container-title": "New York Times",
+		"issued": { "date-parts": [[2023, 10, 8]] }
+	},
+	{
+		"id": "review-book-journal",
+		"type": "review-book",
+		"title": "Catalogues Without End",
+		"author": [{ "family": "Moreau", "given": "Lucie" }],
+		"reviewed-title": "The Order of Books",
+		"reviewed-author": [
+			{ "family": "Chartier", "given": "Roger" },
+			{ "family": "Cochrane", "given": "Lydia G." }
+		],
+		"container-title": "Library Quarterly",
+		"volume": "65",
+		"issue": "2",
+		"page": "211-213",
+		"issued": { "date-parts": [[1995, 4]] }
+	},
+	{
 		"id": "webpage-organization",
 		"type": "webpage",
 		"title": "Guide to Persistent Identifiers",

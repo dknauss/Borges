@@ -1381,7 +1381,7 @@ Ginsberg, J. P. (2009). The war comes home: Washington's battle against America'
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				medium: 'ProQuest (13865986)',
 				author: [
@@ -2604,6 +2604,73 @@ describe( 'CSL-JSON paste', () => {
 		);
 
 		expect( result.entries[ 0 ].formattedText ).toBe( 'Formatted.' );
+	} );
+
+	// #309: a CSL-JSON object pasted between other citations, separated
+	// by blank lines, used to be read as free text.
+	it( 'imports a CSL-JSON object pasted beside other citations', async () => {
+		const software = {
+			type: 'software',
+			title: 'Migrate to WordPress.com',
+			author: [ { literal: 'WordPress.org' } ],
+			version: '1.0',
+			URL: 'https://wordpress.org/plugins/wpcom-migration/',
+			accessed: { 'date-parts': [ [ 2026, 11, 24 ] ] },
+		};
+		const result = await parsePastedInput(
+			[
+				'Borges, Jorge Luis. Labyrinths. New York: New Directions, 1962.',
+				JSON.stringify( software ),
+				JSON.stringify( [ webpage ], null, 2 ),
+			].join( '\n\n' )
+		);
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.remainingInput ).toBe( '' );
+		expect(
+			result.entries.map( ( entry ) => [
+				entry.inputFormat,
+				entry.csl.type,
+				entry.csl.title,
+			] )
+		).toEqual( [
+			[ 'freetext', 'book', 'Labyrinths' ],
+			[ 'csl-json', 'software', 'Migrate to WordPress.com' ],
+			[ 'csl-json', 'webpage', webpage.title ],
+		] );
+		expect( result.entries[ 1 ].csl.version ).toBe( '1.0' );
+		expect( result.entries[ 1 ].parseWarnings ).toEqual( [] );
+	} );
+
+	it( 'reports a JSON chunk in a mixed paste that is not CSL-JSON', async () => {
+		const json = '{ "name": "package", "version": "1.0.0" }';
+		const result = await parsePastedInput(
+			`${ JSON.stringify( paper ) }\n\n${ json }`
+		);
+
+		expect( result.entries.map( ( entry ) => entry.csl.title ) ).toEqual( [
+			'A Paper',
+		] );
+		expect( result.errors ).toEqual( [
+			'This JSON is not CSL-JSON. Paste a CSL-JSON array, such as a reference manager’s CSL JSON export, or use BibTeX or manual entry.',
+		] );
+		expect( result.remainingInput ).toBe( json );
+	} );
+
+	it( 'shares the per-paste limit with CSL-JSON in a mixed paste', async () => {
+		const items = Array.from( { length: 50 }, ( _, index ) => ( {
+			...webpage,
+			title: `Page ${ index + 1 }`,
+		} ) );
+		const result = await parsePastedInput(
+			`${ JSON.stringify( paper ) }\n\n${ JSON.stringify( items ) }`
+		);
+
+		expect( result.entries ).toHaveLength( 50 );
+		expect( result.truncated ).toBe( true );
+		expect(
+			JSON.parse( result.remainingInput ).map( ( item ) => item.title )
+		).toEqual( [ 'Page 50' ] );
 	} );
 
 	it( 'keeps items over the per-paste limit to retry', async () => {

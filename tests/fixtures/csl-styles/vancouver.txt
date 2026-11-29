@@ -9,6 +9,8 @@ article-eight-authors	Kim J-W, Lopez A, Moreau P, Novak P, Osei K, Park M, et al
 article-twenty-two-authors	Abbott A, Baker B, Clark C, Davis D, Evans E, Foster F, et al. Large collaborations and author lists. Physical Review Letters. 2023;130(5):051801. doi:10.1103/example.130.051801
 article-magazine	Tanaka E. The return of the card catalogue. The Atlantic Review [Internet]. 2021 Mar 15. Available from: https://example.com/magazine/card-catalogue
 article-newspaper	Usman B. City library opens new wing. The Daily Courier. 2022 Nov 2.
+review-book-newspaper	Jacobs A. The muchness of madonna. New York Times. 2023 Oct 8.
+review-book-journal	Moreau L. Catalogues without end. Library Quarterly. 1995 Apr;65(2):211-3.
 webpage-organization	Open Research Alliance. Guide to persistent identifiers [Internet]. Open Research Alliance; 2024 Jan 10 [cited 2025 Jun 3]. Available from: https://example.org/guides/pids
 webpage-no-date	About the collection [Internet]. Museum of Printed Books [cited 2025 Feb 14]. Available from: https://example.org/about
 thesis	Varga D. Authority control in multilingual catalogues [PhD diss.]. Toronto: University of Toronto; 2017.

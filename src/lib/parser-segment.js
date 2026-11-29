@@ -18,6 +18,7 @@ import {
 	getCatalogKey,
 	getStandaloneIsbn,
 } from './parser-identifiers';
+import { parseJsonDocument } from './parser-csl-json';
 
 /**
  * Detect the format of a single chunk of text.
@@ -108,6 +109,14 @@ function looksLikeStandaloneCitationLine( line ) {
 }
 
 export function splitChunkIntoDetectedItems( chunk ) {
+	// A blank-line-separated chunk that is a whole JSON object or array is
+	// CSL-JSON, as a whole-paste JSON document is (#309). Joined into one
+	// line, it would otherwise reach the free-text parser and become a
+	// citation whose title is the JSON itself.
+	if ( parseJsonDocument( chunk ) ) {
+		return [ createDetectedItem( 'csl-json', chunk.trim(), chunk.trim() ) ];
+	}
+
 	if ( BIBTEX_REGEX.test( chunk ) ) {
 		return chunk
 			.split( /(?=@\w+\{)/ )

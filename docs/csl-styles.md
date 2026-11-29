@@ -90,6 +90,7 @@ The corpus covers:
 - a chapter;
 - journal articles with 1, 3, 8 and 22 authors;
 - a magazine and a newspaper article;
+- book reviews in a newspaper and in a journal (only the Chicago styles print the reviewed work so far);
 - webpages with and without a date;
 - a thesis, a report, a conference paper and a preprint;
 - an entry with no author and no date;

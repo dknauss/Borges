@@ -37,6 +37,17 @@ export function parseJsonDocument( input ) {
 	}
 }
 
+/**
+ * The items of a parsed CSL-JSON document: an array's members, or the one
+ * object.
+ *
+ * @param {Object|Array} document Parsed JSON.
+ * @return {Array} Items, in order.
+ */
+export function cslJsonDocumentItems( document ) {
+	return Array.isArray( document ) ? document : [ document ];
+}
+
 function formatNotCslJsonError() {
 	return __(
 		'This JSON is not CSL-JSON. Paste a CSL-JSON array, such as a reference manager’s CSL JSON export, or use BibTeX or manual entry.',
@@ -71,16 +82,24 @@ function formatInvalidCslJsonItemsError( positions ) {
  * @param {Set<string>}  existingDoiSet Normalized DOIs already in the block.
  * @param {string}       input          The paste, kept whole when nothing in
  *                                      it is CSL-JSON.
+ * @param {number}       [limit]        Most items to import. A CSL-JSON
+ *                                      chunk in a mixed paste gets what the
+ *                                      per-paste limit leaves (#309).
  * @return {Object} parsePastedInput() result.
  */
-export function readCslJsonDocument( document, existingDoiSet, input ) {
-	const items = Array.isArray( document ) ? document : [ document ];
+export function readCslJsonDocument(
+	document,
+	existingDoiSet,
+	input,
+	limit = MAX_ENTRIES_PER_PASTE
+) {
+	const items = cslJsonDocumentItems( document );
 	const entries = [];
 	const invalidPositions = [];
-	const remainingItems = items.slice( MAX_ENTRIES_PER_PASTE );
+	const remainingItems = items.slice( limit );
 	let skippedDuplicateCount = 0;
 
-	items.slice( 0, MAX_ENTRIES_PER_PASTE ).forEach( ( item, index ) => {
+	items.slice( 0, limit ).forEach( ( item, index ) => {
 		let csl;
 
 		try {
@@ -124,7 +143,7 @@ export function readCslJsonDocument( document, existingDoiSet, input ) {
 		errors: invalidPositions.length
 			? [ formatInvalidCslJsonItemsError( invalidPositions ) ]
 			: [],
-		truncated: items.length > MAX_ENTRIES_PER_PASTE,
+		truncated: items.length > limit,
 		remainingInput: remainingItems.length
 			? JSON.stringify( remainingItems, null, 2 )
 			: '',

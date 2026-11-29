@@ -141,6 +141,47 @@
     </choose>
   </macro>
 
+  <!-- A journal's name, volume, issue, date, and pages. Reviews in a
+       journal use it after the reviewed work; one in a newspaper or magazine
+       takes the full date instead (14.102). -->
+  <macro name="journal-container">
+    <group delimiter=": ">
+      <group delimiter=" ">
+        <text variable="container-title"/>
+        <group delimiter=", ">
+          <text variable="volume"/>
+          <group delimiter=" ">
+            <text term="issue" form="short"/>
+            <text variable="issue"/>
+          </group>
+        </group>
+        <text macro="journal-date" prefix="(" suffix=")"/>
+      </group>
+      <text variable="page"/>
+    </group>
+  </macro>
+
+  <!-- Chicago 18th ed. 14.102: "Review of *Title*, by Author." Printed only
+       when the record names the reviewed work. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text value="Review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text value="by"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", "/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
   <macro name="accessed">
     <group delimiter=" ">
       <text term="accessed" text-case="capitalize-first"/>
@@ -200,22 +241,23 @@
         <text macro="creators" suffix="."/>
         <text macro="title" suffix="."/>
         <choose>
-          <if type="article-journal review review-book" match="any">
-            <group delimiter=": " suffix=".">
-              <group delimiter=" ">
-                <text variable="container-title"/>
-                <group delimiter=", ">
-                  <text variable="volume"/>
-                  <group delimiter=" ">
-                    <text term="issue" form="short"/>
-                    <text variable="issue"/>
-                  </group>
+          <if type="review review-book" match="any">
+            <text macro="reviewed-work" suffix="."/>
+            <choose>
+              <if variable="volume issue page" match="any">
+                <text macro="journal-container" suffix="."/>
+              </if>
+              <else>
+                <group delimiter=", " suffix=".">
+                  <text variable="container-title"/>
+                  <text macro="full-date"/>
                 </group>
-                <text macro="journal-date" prefix="(" suffix=")"/>
-              </group>
-              <text variable="page"/>
-            </group>
+              </else>
+            </choose>
           </if>
+          <else-if type="article-journal">
+            <text macro="journal-container" suffix="."/>
+          </else-if>
           <else-if type="article-magazine article-newspaper" match="any">
             <group delimiter=", " suffix=".">
               <text variable="container-title"/>

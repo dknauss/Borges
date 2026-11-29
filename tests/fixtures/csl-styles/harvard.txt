@@ -9,6 +9,8 @@ article-eight-authors	Kim, J.-W. et al. (2023) ‘A shared corpus of reference m
 article-twenty-two-authors	Abbott, A. et al. (2023) ‘Large collaborations and author lists’, Physical Review Letters, 130(5), p. 051801. Available at: https://doi.org/10.1103/example.130.051801.
 article-magazine	Tanaka, E. (2021) ‘The return of the card catalogue’, The Atlantic Review, 15 March. Available at: https://example.com/magazine/card-catalogue.
 article-newspaper	Usman, B. (2022) ‘City library opens new wing’, The Daily Courier, 2 November.
+review-book-newspaper	Jacobs, A. (2023) ‘The muchness of madonna’, New York Times.
+review-book-journal	Moreau, L. (1995) ‘Catalogues without end’, Library Quarterly, 65(2), pp. 211–213.
 webpage-organization	Open Research Alliance (2024) Guide to persistent identifiers. Available at: https://example.org/guides/pids (Accessed: 3 June 2025).
 webpage-no-date	About the collection (no date) Available at: https://example.org/about (Accessed: 14 February 2025).
 thesis	Varga, D. (2017) Authority control in multilingual catalogues. PhD diss. University of Toronto.

@@ -27,7 +27,11 @@ import { __ } from '@wordpress/i18n';
 import '@citation-js/plugin-doi';
 import '@citation-js/plugin-bibtex';
 import '@citation-js/plugin-ris';
-import { parseJsonDocument, readCslJsonDocument } from './parser-csl-json';
+import {
+	cslJsonDocumentItems,
+	parseJsonDocument,
+	readCslJsonDocument,
+} from './parser-csl-json';
 import {
 	OPEN_LIBRARY_WORK_ERROR,
 	OPEN_LIBRARY_WORK_REGEX,
@@ -536,6 +540,29 @@ export async function parsePastedInput(
 		return true;
 	} );
 
+	// Share the per-paste limit between CSL-JSON chunks and the rest: every
+	// other item may add one entry, and each CSL-JSON chunk, in paste order,
+	// gets what is left. A chunk that gets nothing waits in the paste box.
+	let cslJsonBudget =
+		MAX_ENTRIES_PER_PASTE -
+		detected.filter( ( item ) => item.format !== 'csl-json' ).length;
+
+	detected = detected.map( ( item ) => {
+		if ( item.format !== 'csl-json' ) {
+			return item;
+		}
+
+		const document = JSON.parse( item.value );
+		const limit = Math.max( 0, cslJsonBudget );
+
+		cslJsonBudget -= Math.min(
+			cslJsonDocumentItems( document ).length,
+			limit
+		);
+
+		return { ...item, document, limit };
+	} );
+
 	const entries = [];
 	const remainingSegments = overflowItems.map( ( item ) => item.rawValue );
 
@@ -569,6 +596,32 @@ export async function parsePastedInput(
 		detected,
 		PARSE_CONCURRENCY,
 		async ( item ) => {
+			// A CSL-JSON object or array pasted beside other citations is
+			// read exactly as a whole-paste CSL-JSON document is: validated
+			// item by item, with the same DOI duplicate check and messages,
+			// and without the title-case normalization applied to records
+			// that resolvers fetch (#309).
+			if ( item.format === 'csl-json' ) {
+				return {
+					item,
+					cslJson:
+						item.limit > 0
+							? readCslJsonDocument(
+									item.document,
+									existingDoiSet,
+									item.rawValue,
+									item.limit
+								)
+							: {
+									entries: [],
+									errors: [],
+									truncated: true,
+									remainingInput: item.rawValue,
+									skippedDuplicateCount: 0,
+								},
+				};
+			}
+
 			try {
 				const { cslItems, parseWarnings } = await PARSER_BACKENDS[
 					item.format
@@ -630,6 +683,20 @@ export async function parsePastedInput(
 	const unreadableLinks = [];
 
 	for ( const resolvedItem of resolvedItems ) {
+		if ( resolvedItem.cslJson ) {
+			const { cslJson } = resolvedItem;
+
+			entries.push( ...cslJson.entries );
+			errors.push( ...cslJson.errors );
+			skippedDuplicateCount += cslJson.skippedDuplicateCount;
+			truncated = truncated || cslJson.truncated;
+
+			if ( cslJson.remainingInput ) {
+				remainingSegments.push( cslJson.remainingInput );
+			}
+			continue;
+		}
+
 		if ( resolvedItem.error ) {
 			errors.push( resolvedItem.error );
 			remainingSegments.push( resolvedItem.item.rawValue );

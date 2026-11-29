@@ -9,6 +9,8 @@ article-eight-authors	Kim, Ji-woo, Ana Lopez, Paul Moreau, et al. 2023. “A Sha
 article-twenty-two-authors	Abbott, A., B. Baker, C. Clark, et al. 2023. “Large Collaborations and Author Lists.” Physical Review Letters 130 (5): 051801. https://doi.org/10.1103/example.130.051801.
 article-magazine	Tanaka, Emi. 2021. “The Return of the Card Catalogue.” The Atlantic Review, March 15, 2021. https://example.com/magazine/card-catalogue.
 article-newspaper	Usman, Bola. 2022. “City Library Opens New Wing.” The Daily Courier, November 2, 2022.
+review-book-newspaper	Jacobs, Alexandra. 2023. “The Muchness of Madonna.” Review of Madonna: A Rebel Life, by Mary Gabriel. New York Times, October 8, 2023.
+review-book-journal	Moreau, Lucie. 1995. “Catalogues Without End.” Review of The Order of Books, by Roger Chartier and Lydia G. Cochrane. Library Quarterly 65 (2): 211–213.
 webpage-organization	Open Research Alliance. 2024. “Guide to Persistent Identifiers.” Open Research Alliance. January 10, 2024. https://example.org/guides/pids.
 webpage-no-date	“About the Collection.” n.d. Museum of Printed Books. Accessed February 14, 2025. https://example.org/about.
 thesis	Varga, Dóra. 2017. “Authority Control in Multilingual Catalogues.” PhD diss., University of Toronto.

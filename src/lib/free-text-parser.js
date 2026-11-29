@@ -364,6 +364,33 @@ function parseSentencePlaceYearBookCitation( input ) {
 	};
 }
 
+/**
+ * Clean up the degree phrase of a thesis citation, keeping an abbreviation's
+ * period.
+ *
+ * `normalizeTrailingSentence()` strips every trailing period, which turns
+ * Chicago's "PhD diss." into "PhD diss" (#307). The style prints the genre
+ * as stored, before ", University", so the period has to stay in the data.
+ * It is kept when the last word is an abbreviation: "diss.", "dissert.",
+ * "thes.", or a dotted degree such as "Ph.D." or "M.A.". A whole word such
+ * as "dissertation" or "thesis" still loses a stray sentence period.
+ *
+ * @param {string} genreText Degree phrase, such as "PhD diss.".
+ * @return {string} The phrase without stray trailing punctuation.
+ */
+function normalizeThesisGenre( genreText ) {
+	const trimmed = genreText.trim().replace( /[;,:\s]+$/u, '' );
+
+	if (
+		/(?:^|\s)(?:diss|dissert|thes)\.$/iu.test( trimmed ) ||
+		/(?:^|\s)(?:[A-Za-z]{1,4}\.){2,}$/u.test( trimmed )
+	) {
+		return trimmed;
+	}
+
+	return normalizeTrailingSentence( trimmed );
+}
+
 function parseThesisCitation( input ) {
 	const title = extractQuotedTitle( input );
 	const titleMatch = input.match( QUOTED_TITLE_PATTERN );
@@ -399,7 +426,7 @@ function parseThesisCitation( input ) {
 		csl: {
 			type: 'thesis',
 			title: normalizeTitle( title ),
-			genre: normalizeTrailingSentence( remainderMatch.groups.genre ),
+			genre: normalizeThesisGenre( remainderMatch.groups.genre ),
 			publisher: remainderMatch.groups.institution.trim(),
 			issued: getIssuedYear( remainderMatch.groups.year ),
 			...getTrailingCslFields( remainderMatch.groups.trailing ),

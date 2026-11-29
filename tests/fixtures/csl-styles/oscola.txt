@@ -9,6 +9,8 @@ article-eight-authors	Kim J-W and others, ‘A Shared Corpus of Reference Metada
 article-twenty-two-authors	Abbott A and others, ‘Large Collaborations and Author Lists’ (2023) 130 Physical Review Letters 051801
 article-magazine	Tanaka E, ‘The Return of the Card Catalogue’ The Atlantic Review (15 March 2021) https://example.com/magazine/card-catalogue
 article-newspaper	Usman B, ‘City Library Opens New Wing’ The Daily Courier (2 November 2022)
+review-book-newspaper	Jacobs A, ‘The Muchness of Madonna’ (2023) New York Times
+review-book-journal	Moreau L, ‘Catalogues Without End’ (1995) 65 Library Quarterly 211
 webpage-organization	Open Research Alliance, ‘Guide to Persistent Identifiers’ (Open Research Alliance, 10 January 2024) https://example.org/guides/pids accessed 3 June 2025
 webpage-no-date	‘About the Collection’ (Museum of Printed Books) https://example.org/about accessed 14 February 2025
 thesis	Varga D, ‘Authority Control in Multilingual Catalogues’ (PhD diss., University of Toronto 2017)

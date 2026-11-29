@@ -160,6 +160,8 @@ export function renderBibliographySave(
 		quoteFoldedItalics = false,
 		shortContainerItalics = false,
 		caseFoldedItalics = false,
+		// Italicize a review's reviewed work (1.22.0, #308).
+		reviewedTitleItalics = false,
 		particleAwareSort = false,
 		localeArticles = false,
 		notesAuthorChains = false,
@@ -274,6 +276,7 @@ export function renderBibliographySave(
 			quoteFoldedItalics,
 			shortContainerItalics,
 			caseFoldedItalics,
+			reviewedTitleItalics,
 			romanTitles,
 		} );
 		const repeatedPrefix = repeatedAuthorPrefixes[ citationIndex ] || null;

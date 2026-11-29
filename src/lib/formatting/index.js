@@ -420,6 +420,26 @@ const CONTAINER_TITLE_TYPES = [
 	'review-book',
 ];
 
+// Types whose `reviewed-title` names the work under review.
+const REVIEW_TYPES = [ 'review', 'review-book' ];
+
+/**
+ * The title of the work a review discusses, or null when the citation is not
+ * a review or names none.
+ *
+ * @param {Object} citation Citation object.
+ * @return {string|null} The reviewed work's title.
+ */
+function getReviewedTitle( citation ) {
+	const value = citation.csl?.[ 'reviewed-title' ];
+
+	return REVIEW_TYPES.includes( citation.csl?.type ) &&
+		typeof value === 'string' &&
+		value.trim()
+		? value
+		: null;
+}
+
 function getItalicizedFields( citation ) {
 	const type = citation.csl.type;
 
@@ -524,6 +544,11 @@ function getShortContainerTitle( citation ) {
  * IEEE print titles in sentence case (see includes/sentence-case.php); without it, the
  * shape save() had through 1.17.0.
  *
+ * With `reviewedTitleItalics`, a review's `reviewed-title` (the work under
+ * review, which Chicago prints as "Review of *Title*, by Author") is
+ * italicized too, after the container title; without it, the shape save()
+ * had through 1.21.0, when no style printed the reviewed work (#308).
+ *
  * With `romanTitles`, no title is italicized; only inline `<i>`/`<em>` in the
  * text is. OSCOLA's table of cases uses it: case names there are not
  * italicised (OSCOLA 5 §1.6.2).
@@ -540,6 +565,8 @@ function getShortContainerTitle( citation ) {
  *                                                  abbreviation.
  * @param {boolean} [options.caseFoldedItalics]     Match a title without
  *                                                  regard to case.
+ * @param {boolean} [options.reviewedTitleItalics]  Italicize a review's
+ *                                                  reviewed work.
  * @param {boolean} [options.romanTitles]           Leave titles roman.
  * @return {DisplaySegment[]} Array of text segments with italic flags.
  *
@@ -554,6 +581,7 @@ export function getDisplaySegments(
 		quoteFoldedItalics = false,
 		shortContainerItalics = false,
 		caseFoldedItalics = false,
+		reviewedTitleItalics = false,
 		romanTitles = false,
 	} = {}
 ) {
@@ -640,6 +668,25 @@ export function getDisplaySegments(
 				);
 			}
 		}
+	}
+
+	// The reviewed work, looked for after the container title so the
+	// abbreviation fallback above is unchanged. It is matched as stored:
+	// only Chicago prints it, and Chicago does not change a title's case.
+	const reviewedTitle =
+		reviewedTitleItalics && ! romanTitles
+			? getReviewedTitle( citation )
+			: null;
+
+	if ( reviewedTitle ) {
+		addRange(
+			titleRanges,
+			displayText,
+			inlineMarkup ? stripInlineMarkup( reviewedTitle ) : reviewedTitle,
+			quoteAwareItalics,
+			urlRanges,
+			searchText
+		);
 	}
 
 	const italicRanges = mergeRanges( [ ...titleRanges, ...markupRanges ] );
