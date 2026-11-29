@@ -1,7 +1,8 @@
 /**
  * Network resolution for identifiers: NCBI (PMID, PMCID) through the plugin's
- * REST proxy or a direct fetch, CrossRef DOIs and the DOI cache, arXiv, and the
- * serial queues that keep lookups to one host at a time.
+ * REST proxy or a direct fetch, CrossRef DOIs (with a DataCite fallback through
+ * the plugin's REST proxy) and the DOI cache, arXiv, and the serial queues that
+ * keep lookups to one host at a time.
  *
  * Split from parser.js (refactor memo, Phase E); parser.js re-exports the
  * public names, so importers are unchanged.
@@ -25,6 +26,7 @@ const CROSSREF_CSL_API = 'https://api.crossref.org/works/';
 const PMID_REST_ENDPOINT = '/bibliography/v1/pmid/';
 const PMCID_REST_ENDPOINT = '/bibliography/v1/pmcid/';
 const ARXIV_REST_ENDPOINT = '/bibliography/v1/arxiv';
+export const DATACITE_REST_ENDPOINT = '/bibliography/v1/datacite';
 export const ISBN_REST_ENDPOINT = '/bibliography/v1/isbn/';
 export const CATALOG_REST_ENDPOINT = '/bibliography/v1/catalog';
 export const ARCHIVE_REST_ENDPOINT = '/bibliography/v1/archive';
@@ -127,12 +129,79 @@ async function resolveDoiViaCrossRef( doi, fetchFn ) {
 	);
 
 	if ( ! response.ok ) {
-		throw new Error(
-			`CrossRef API returned ${ response.status } for DOI ${ doi }`
+		// The status rides on the error so a 404 can fall through to DataCite.
+		throw Object.assign(
+			new Error(
+				`CrossRef API returned ${ response.status } for DOI ${ doi }`
+			),
+			{ status: response.status }
 		);
 	}
 
 	return normalizeCrossRefCsl( await response.json() );
+}
+
+/**
+ * Resolve a DOI that Crossref does not know through DataCite.
+ *
+ * DataCite registers the DOIs of datasets, software, and repository deposits
+ * (Zenodo, figshare, Dryad). The lookup goes through the plugin's REST route,
+ * which asks DataCite's fixed content negotiation host and tidies the record
+ * (`bibliography_builder_datacite_csl_to_record()` in includes/resolvers.php).
+ *
+ * @param {string} doi Normalized DOI.
+ * @return {Promise<Object|null>} CSL-JSON item, or null when there is no REST
+ *                                transport or the route answered with no record.
+ */
+async function resolveDoiViaDataCite( doi ) {
+	if ( typeof apiFetch !== 'function' ) {
+		return null;
+	}
+
+	const csl = await apiFetch( {
+		path: `${ DATACITE_REST_ENDPOINT }?doi=${ encodeURIComponent( doi ) }`,
+	} );
+
+	return csl && typeof csl === 'object' && ! Array.isArray( csl )
+		? csl
+		: null;
+}
+
+/**
+ * Resolve a DOI through Crossref, then DataCite when Crossref reports 404.
+ *
+ * Crossref stays first because it registers most journal and book DOIs and
+ * its CSL is the best tested. Only a 404 falls through: any other Crossref
+ * failure (an outage, a rate limit) is reported as it is, so a DOI Crossref
+ * does hold is never resolved from another source by accident. When DataCite
+ * has no record either, the Crossref error is the one reported.
+ *
+ * @param {string}       doi     Normalized DOI.
+ * @param {typeof fetch} fetchFn Fetch implementation for the Crossref request.
+ * @return {Promise<Object>} CSL-JSON item.
+ */
+async function resolveDoiViaRegistries( doi, fetchFn ) {
+	try {
+		return await resolveDoiViaCrossRef( doi, fetchFn );
+	} catch ( crossRefError ) {
+		if ( crossRefError?.status !== 404 ) {
+			throw crossRefError;
+		}
+
+		let dataCiteCsl = null;
+
+		try {
+			dataCiteCsl = await resolveDoiViaDataCite( doi );
+		} catch {
+			dataCiteCsl = null;
+		}
+
+		if ( ! dataCiteCsl ) {
+			throw crossRefError;
+		}
+
+		return dataCiteCsl;
+	}
 }
 
 function cloneCslItems( cslItems ) {
@@ -278,7 +347,7 @@ export async function resolveDoiCslItems( value, fetchFn ) {
 				const cslItems =
 					typeof doiFetchFn === 'function'
 						? [
-								await resolveDoiViaCrossRef(
+								await resolveDoiViaRegistries(
 									cacheKey,
 									doiFetchFn
 								),
