@@ -22,3 +22,6 @@ regulation	Air Navigation Order 2016. 2016. (SI 2016/765).
 software-undated-online	WORDPRESS.ORG. Migrate to WordPress.com. Versão 1.0. [s. d.]. Disponível em: https://wordpress.org/plugins/wpcom-migration/. Acesso em: 24 nov. 2026.
 software-dated	MACFARLANE, John. Pandoc. Versão 3.1.11. [S. l.]: Pandoc, 2024. Disponível em: https://github.com/jgm/pandoc. Acesso em: 24 nov. 2026.
 software-undated-offline	CORPORATION FOR DIGITAL SCHOLARSHIP. Zotero. [S. l.]: Corporation for Digital Scholarship, [s. d.].
+review-book-newspaper	JACOBS, Alexandra. The Muchness of Madonna. Resenha da obra de: GABRIEL, Mary. Madonna: A Rebel Life. New York Times, 8 out. 2023.
+review-book-journal	OKAFOR, Ngozi. Reading the Borderlands. Resenha da obra de: MARTÍN, Elena. Borders and Belonging: A History. Journal of Modern History, v. 95, n. 2, p. 410-412, jun. 2023.
+review-no-reviewed-author	BRODY, Richard. A Bomb in the Desert. Resenha da obra: Oppenheimer. The New Yorker, 21 jul. 2023.

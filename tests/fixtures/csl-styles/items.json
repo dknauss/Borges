@@ -280,5 +280,37 @@
 		"title": "Zotero",
 		"author": [{ "literal": "Corporation for Digital Scholarship" }],
 		"publisher": "Corporation for Digital Scholarship"
+	},
+	{
+		"id": "review-book-newspaper",
+		"type": "review-book",
+		"title": "The Muchness of Madonna",
+		"author": [{ "family": "Jacobs", "given": "Alexandra" }],
+		"reviewed-title": "Madonna: A Rebel Life",
+		"reviewed-author": [{ "family": "Gabriel", "given": "Mary" }],
+		"container-title": "New York Times",
+		"issued": { "date-parts": [[2023, 10, 8]] }
+	},
+	{
+		"id": "review-book-journal",
+		"type": "review-book",
+		"title": "Reading the Borderlands",
+		"author": [{ "family": "Okafor", "given": "Ngozi" }],
+		"reviewed-title": "Borders and Belonging: A History",
+		"reviewed-author": [{ "family": "Martín", "given": "Elena" }],
+		"container-title": "Journal of Modern History",
+		"volume": "95",
+		"issue": "2",
+		"page": "410-412",
+		"issued": { "date-parts": [[2023, 6]] }
+	},
+	{
+		"id": "review-no-reviewed-author",
+		"type": "review",
+		"title": "A Bomb in the Desert",
+		"author": [{ "family": "Brody", "given": "Richard" }],
+		"reviewed-title": "Oppenheimer",
+		"container-title": "The New Yorker",
+		"issued": { "date-parts": [[2023, 7, 21]] }
 	}
 ]

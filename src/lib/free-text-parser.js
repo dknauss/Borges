@@ -364,6 +364,29 @@ function parseSentencePlaceYearBookCitation( input ) {
 	};
 }
 
+/**
+ * Trim a thesis genre without cutting an abbreviation's period.
+ *
+ * "PhD diss." and "Ph.D. diss." end in an abbreviation, and styles print the
+ * genre as stored, so dropping the period printed "PhD diss, University of
+ * Chicago" (#307). A short lowercase last word ("diss.") or a dotted one
+ * ("Ph.D.") keeps its period; anything else loses trailing punctuation as
+ * before.
+ *
+ * @param {string} value Genre text as pasted.
+ * @return {string} Normalized genre.
+ */
+function normalizeGenre( value ) {
+	const trimmed = value.trim().replace( /[;,:\s]+$/u, '' );
+	const lastWord = trimmed.split( /\s+/u ).pop();
+
+	if ( /^(?:[a-z]{2,5}|(?:\p{L}\.)+\p{L}?)\.$/u.test( lastWord ) ) {
+		return trimmed;
+	}
+
+	return normalizeTrailingSentence( trimmed );
+}
+
 function parseThesisCitation( input ) {
 	const title = extractQuotedTitle( input );
 	const titleMatch = input.match( QUOTED_TITLE_PATTERN );
@@ -399,7 +422,7 @@ function parseThesisCitation( input ) {
 		csl: {
 			type: 'thesis',
 			title: normalizeTitle( title ),
-			genre: normalizeTrailingSentence( remainderMatch.groups.genre ),
+			genre: normalizeGenre( remainderMatch.groups.genre ),
 			publisher: remainderMatch.groups.institution.trim(),
 			issued: getIssuedYear( remainderMatch.groups.year ),
 			...getTrailingCslFields( remainderMatch.groups.trailing ),

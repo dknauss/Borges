@@ -104,6 +104,7 @@ export function CitationEntryBody( {
 							quoteFoldedItalics: true,
 							shortContainerItalics: true,
 							caseFoldedItalics: true,
+							reviewedTitleItalics: true,
 							romanTitles,
 						} ).map( ( segment, index ) =>
 							segment.italic ? (

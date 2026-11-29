@@ -28,7 +28,8 @@
  *
  * `styles.json` turns it on per style with `sentenceCase`: `scope` is
  * `works` (titles of every work but legal sources, periodicals, and
- * software, plus the book a chapter or entry appears in) or `parts` (only
+ * software, plus the book a chapter or entry appears in and the work a
+ * review reviews) or `parts` (only
  * the titles of articles, chapters, and papers, which IEEE quotes; book
  * titles keep title case), and `subtitle` is `capitalize` or `lowercase`.
  *
@@ -43,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the conversion rules below, part of the formatter's cache keys:
  * raise it whenever a change to them changes any converted title.
  */
-const BIBLIOGRAPHY_BUILDER_SENTENCE_CASE_VERSION = 2;
+const BIBLIOGRAPHY_BUILDER_SENTENCE_CASE_VERSION = 3;
 
 /**
  * The CSL `custom` key that keeps an entry's title as entered.
@@ -162,8 +163,14 @@ function bibliography_builder_sentence_case_fields( $csl, $sentence_case ) {
 		return array();
 	}
 
-	return in_array( $type, bibliography_builder_sentence_case_book_container_types(), true )
-		? array( 'title', 'container-title' )
+	if ( in_array( $type, bibliography_builder_sentence_case_book_container_types(), true ) ) {
+		return array( 'title', 'container-title' );
+	}
+
+	// A review prints the title of the work it reviews (APA 7 §10.7), which
+	// a `works` style cases as it does any other work's title.
+	return in_array( $type, array( 'review', 'review-book' ), true )
+		? array( 'title', 'reviewed-title' )
 		: array( 'title' );
 }
 
