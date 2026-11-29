@@ -180,6 +180,67 @@
     </choose>
   </macro>
 
+  <macro name="journal-part">
+    <group delimiter=" ">
+      <group delimiter=", " suffix=".">
+        <text variable="container-title"/>
+        <group delimiter=" ">
+          <text term="volume" form="short"/>
+          <text variable="volume"/>
+        </group>
+        <group delimiter=" ">
+          <text term="issue" form="short"/>
+          <text variable="issue"/>
+        </group>
+        <text macro="pages"/>
+        <text macro="month-year"/>
+      </group>
+      <text macro="online"/>
+    </group>
+  </macro>
+
+  <macro name="newspaper-part">
+    <group delimiter=" ">
+      <group delimiter=", " suffix=".">
+        <text variable="container-title"/>
+        <text macro="full-date"/>
+      </group>
+      <text macro="online"/>
+    </group>
+  </macro>
+
+  <!-- NBR 6023 gives no review form of its own. Brazilian university guides
+       name the reviewed work after the review's title, its author in the
+       entry form: "Resenha da obra de: GABRIEL, Mary. Title." ("Resenha da
+       obra: Title." without an author). A review in a journal, with a volume
+       or issue, takes the journal form; any other review takes the newspaper
+       form, with its full date. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <choose>
+          <if variable="reviewed-author">
+            <group delimiter=" ">
+              <text value="Resenha da obra de:"/>
+              <names variable="reviewed-author" suffix=".">
+                <name delimiter="; " name-as-sort-order="all" sort-separator=", ">
+                  <name-part name="family" text-case="uppercase"/>
+                </name>
+              </names>
+              <text variable="reviewed-title" suffix="."/>
+            </group>
+          </if>
+          <else>
+            <group delimiter=" ">
+              <text value="Resenha da obra:"/>
+              <text variable="reviewed-title" suffix="."/>
+            </group>
+          </else>
+        </choose>
+      </if>
+    </choose>
+  </macro>
+
   <!-- Sort keys for the PHP/JS sort-coordination tests. Output order is not
        used by the block (it sorts entries itself), and these macros share no
        elements with the display macros, whose name state they would disturb. -->
@@ -211,32 +272,24 @@
         <text macro="creators" suffix="."/>
         <text variable="title" suffix="."/>
         <choose>
-          <if type="article-journal review review-book" match="any">
-            <group delimiter=" ">
-              <group delimiter=", " suffix=".">
-                <text variable="container-title"/>
-                <group delimiter=" ">
-                  <text term="volume" form="short"/>
-                  <text variable="volume"/>
-                </group>
-                <group delimiter=" ">
-                  <text term="issue" form="short"/>
-                  <text variable="issue"/>
-                </group>
-                <text macro="pages"/>
-                <text macro="month-year"/>
-              </group>
-              <text macro="online"/>
-            </group>
+          <if type="article-journal">
+            <text macro="journal-part"/>
           </if>
-          <else-if type="article-magazine article-newspaper webpage post post-weblog" match="any">
+          <else-if type="review review-book" match="any">
             <group delimiter=" ">
-              <group delimiter=", " suffix=".">
-                <text variable="container-title"/>
-                <text macro="full-date"/>
-              </group>
-              <text macro="online"/>
+              <text macro="reviewed-work"/>
+              <choose>
+                <if variable="volume issue" match="any">
+                  <text macro="journal-part"/>
+                </if>
+                <else>
+                  <text macro="newspaper-part"/>
+                </else>
+              </choose>
             </group>
+          </else-if>
+          <else-if type="article-magazine article-newspaper webpage post post-weblog" match="any">
+            <text macro="newspaper-part"/>
           </else-if>
           <else-if type="chapter paper-conference entry entry-encyclopedia entry-dictionary" match="any">
             <group delimiter=" ">

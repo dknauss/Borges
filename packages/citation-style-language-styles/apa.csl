@@ -54,29 +54,50 @@
     </choose>
   </macro>
 
+  <macro name="date-year">
+    <group>
+      <date variable="issued">
+        <date-part name="year"/>
+      </date>
+      <text variable="year-suffix"/>
+    </group>
+  </macro>
+
+  <macro name="date-full">
+    <group>
+      <date variable="issued">
+        <date-part name="year"/>
+      </date>
+      <text variable="year-suffix"/>
+      <date variable="issued">
+        <date-part name="month" prefix=", "/>
+        <date-part name="day" prefix=" "/>
+      </date>
+    </group>
+  </macro>
+
+  <!-- A review in a journal, with a volume or issue, is dated by year, like
+       a journal article; any other review by its full date, like a newspaper
+       or magazine article (APA 7 §10.7). -->
   <macro name="date">
     <choose>
       <if variable="issued">
         <choose>
           <if type="article-magazine article-newspaper webpage post post-weblog" match="any">
-            <group>
-              <date variable="issued">
-                <date-part name="year"/>
-              </date>
-              <text variable="year-suffix"/>
-              <date variable="issued">
-                <date-part name="month" prefix=", "/>
-                <date-part name="day" prefix=" "/>
-              </date>
-            </group>
+            <text macro="date-full"/>
           </if>
+          <else-if type="review review-book" match="any">
+            <choose>
+              <if variable="volume issue" match="any">
+                <text macro="date-year"/>
+              </if>
+              <else>
+                <text macro="date-full"/>
+              </else>
+            </choose>
+          </else-if>
           <else>
-            <group>
-              <date variable="issued">
-                <date-part name="year"/>
-              </date>
-              <text variable="year-suffix"/>
-            </group>
+            <text macro="date-year"/>
           </else>
         </choose>
       </if>
@@ -125,6 +146,35 @@
     </group>
   </macro>
 
+  <!-- APA 7 §10.7: "[Review of the book Title, by A. Author]" after the
+       review's title. A `review` is of a work whose medium CSL does not
+       record, so it reads "[Review of Title, by A. Author]". -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", " prefix=" [" suffix="]">
+          <group delimiter=" ">
+            <choose>
+              <if type="review-book">
+                <text value="Review of the book"/>
+              </if>
+              <else>
+                <text value="Review of"/>
+              </else>
+            </choose>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="symbol" delimiter=", " initialize-with=". "/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
   <macro name="title">
     <group>
       <text variable="title"/>
@@ -138,6 +188,9 @@
             <text variable="version"/>
           </group>
           <text value="[Computer software]" prefix=" "/>
+        </else-if>
+        <else-if type="review review-book" match="any">
+          <text macro="reviewed-work"/>
         </else-if>
         <else-if type="thesis">
           <group delimiter=", " prefix=" [" suffix="]">

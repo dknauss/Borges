@@ -138,6 +138,29 @@
     </choose>
   </macro>
 
+  <!-- Cite Them Right gives a review its own title and then the work it
+       reviews: "'Title', review of Title, by A. Author". A review in a journal,
+       with a volume or issue, takes the journal form; any other review takes
+       the newspaper and magazine form, with its day and month. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text value="review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", " delimiter-precedes-last="never" initialize-with="."/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
   <macro name="access">
     <group delimiter=" ">
       <choose>
@@ -202,7 +225,7 @@
           </else>
         </choose>
         <choose>
-          <if type="article-journal review review-book" match="any">
+          <if type="article-journal">
             <group delimiter=", " suffix=".">
               <text macro="title"/>
               <text variable="container-title"/>
@@ -213,6 +236,31 @@
               <text macro="pages"/>
             </group>
           </if>
+          <else-if type="review review-book" match="any">
+            <choose>
+              <if variable="volume issue" match="any">
+                <group delimiter=", " suffix=".">
+                  <text macro="title"/>
+                  <text macro="reviewed-work"/>
+                  <text variable="container-title"/>
+                  <group>
+                    <text variable="volume"/>
+                    <text variable="issue" prefix="(" suffix=")"/>
+                  </group>
+                  <text macro="pages"/>
+                </group>
+              </if>
+              <else>
+                <group delimiter=", " suffix=".">
+                  <text macro="title"/>
+                  <text macro="reviewed-work"/>
+                  <text variable="container-title"/>
+                  <text macro="day-month"/>
+                  <text macro="pages"/>
+                </group>
+              </else>
+            </choose>
+          </else-if>
           <else-if type="article-magazine article-newspaper" match="any">
             <group delimiter=", " suffix=".">
               <text macro="title"/>

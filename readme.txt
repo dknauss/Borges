@@ -211,6 +211,9 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 * **Fixed:** software entries print their version and access date in every bundled style, from the editor and the REST write routes alike. Saved entries change when they’re next formatted.
 * **Fixed:** a pasted webpage citation keeps a date with no day, such as “November 2023”.
 * **Fixed:** no more PHP 8.5 deprecation notices from formatting.
+* **Fixed:** book reviews print the work they review (“Review of *Title*, by Author”) in every style, and a newspaper review keeps its full date.
+* **Fixed:** a dissertation’s genre keeps its period, so it prints “PhD diss., University of Chicago”.
+* **Fixed:** CSL-JSON pasted among other citations imports as CSL-JSON instead of becoming a title.
 
 = 1.21.0 =
 * **Fixed:** bibliographies sent by email, such as WordPress.com and Jetpack newsletters, which build emails from the saved post, no longer show bullets and an indent. Saved lists now carry the no-bullet style inline; numbered lists keep their numbers, and nothing changes on the web. Existing posts stay valid and pick up the change when next saved in the editor.
@@ -310,7 +313,7 @@ For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/dkn
 == Upgrade Notice ==
 
 = 1.22.0 =
-Requires PHP 8.1 or later. Sites running PHP 7.4 or 8.0 stay on 1.21.0: WordPress won’t offer this update until the server runs PHP 8.1 or newer. Software entries keep their version and access date. Existing blocks stay valid. No configuration changes required.
+Requires PHP 8.1 or later. Sites running PHP 7.4 or 8.0 stay on 1.21.0: WordPress won’t offer this update until the server runs PHP 8.1 or newer. Software entries keep their version and access date, and book reviews print the work they review. Existing blocks stay valid. No configuration changes required.
 
 = 1.21.0 =
 Bibliographies in emails built from the saved post (WordPress.com and Jetpack newsletters) no longer show bullets. Existing blocks stay valid and pick up the change when next saved. No configuration changes required.
