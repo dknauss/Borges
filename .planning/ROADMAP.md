@@ -831,7 +831,7 @@ note list; how note numbering interacts with numeric styles' `[n]`; whether to u
 all (Chicago prefers short notes to it; check OSCOLA 5's rule); and how notes appear in
 email and feeds (`includes/email-output.php`).
 
-Status: backlog only; no design or code yet. Track the work in #243.
+Status: design proposed in `docs/planning/note-citations-plan.md` (2026-11-29), approved with its recommended decisions; build not scheduled. Track the work in #243.
 
 ### Self-hosted Playground for the demos (to consider, added 2026-11-09)
 
