@@ -91,7 +91,7 @@
 		},
 		{
 			"title": "Formatted citations",
-			"description": "Plain-text citations for books, journal articles, chapters, dissertations, book reviews, and webpages, in Chicago, APA, Harvard, IEEE, or Vancouver shape. The dissertation keeps its “PhD diss.”, and every style’s review names the book it reviews (Borges 1.22.0 or later). A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, and Vancouver samples here, and marks them for review: check their fields before publishing.",
+			"description": "Plain-text citations for books, journal articles, chapters, dissertations, book reviews, and webpages, in Chicago, APA, Harvard, IEEE, Vancouver, ABNT, or OSCOLA shape. The dissertation keeps its “PhD diss.”, and every style’s review names the book it reviews (Borges 1.22.0 or later). ABNT’s surname in capitals comes back as a name (“FREIRE, Paulo” is Paulo Freire), and OSCOLA lines that end in a page number paste as separate entries in an OSCOLA bibliography; both need Borges 1.23.0 or later. A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, Vancouver, ABNT, and OSCOLA samples here, and marks them for review: check their fields before publishing.",
 			"samples": [
 				{
 					"format": "freetext",
@@ -136,6 +136,14 @@
 				{
 					"format": "freetext",
 					"input": "Geertz C. Thick description: toward an interpretive theory of culture. In: The interpretation of cultures. New York: Basic Books; 1973. p. 3-30."
+				},
+				{
+					"format": "freetext",
+					"input": "FREIRE, Paulo. Pedagogia do oprimido. 17. ed. Rio de Janeiro: Paz e Terra, 1987."
+				},
+				{
+					"format": "freetext",
+					"input": "Endicott TAO, ‘The Impossibility of the Rule of Law’ (1999) 19 Oxford Journal of Legal Studies 1"
 				},
 				{
 					"format": "doi",

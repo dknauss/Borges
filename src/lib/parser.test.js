@@ -939,6 +939,55 @@ describe( 'parsePastedInput', () => {
 		} );
 	} );
 
+	it( 'splits an OSCOLA paste whose lines end in page numbers', async () => {
+		const input = [
+			'Green S, ‘Metadata Drift in Institutional Repositories’ (2020) 27 Journal of Library Systems 97',
+			'Hart HLA, Punishment and Responsibility (OUP 1968)',
+			'Hughes R, Iqbal O and Jensen L, ‘Citation Styles as Data’ (2022) 12 Scholarly Communication Review 301',
+		].join( '\n' );
+		const result = await parsePastedInput( input, 'oscola' );
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.entries.map( ( entry ) => entry.csl.title ) ).toEqual( [
+			'Metadata Drift in Institutional Repositories',
+			'Punishment and Responsibility',
+			'Citation Styles as Data',
+		] );
+		expect( result.entries[ 0 ].parseWarnings ).toEqual( [
+			'free-text-low-confidence',
+		] );
+	} );
+
+	it( 'joins lines ending in a digit for styles other than OSCOLA', () => {
+		const { splitChunkIntoDetectedItems } =
+			jest.requireActual( './parser-segment' );
+		const chunk =
+			'Green S, ‘Metadata Drift’ (2020) 27 Journal of Library Systems 97\nHart HLA, Punishment and Responsibility (OUP 1968)';
+
+		expect( splitChunkIntoDetectedItems( chunk ) ).toHaveLength( 1 );
+		expect(
+			splitChunkIntoDetectedItems( chunk, { styleKey: 'oscola' } )
+		).toHaveLength( 2 );
+	} );
+
+	it( 'parses an ABNT paste with the ABNT reader', async () => {
+		const result = await parsePastedInput(
+			'GREEN, Samuel. Metadata Drift in Institutional Repositories. Journal of Library Systems, v. 27, n. 2, p. 97-111, abr. 2020.',
+			'abnt'
+		);
+
+		expect( result.errors ).toEqual( [] );
+		expect( result.entries[ 0 ] ).toMatchObject( {
+			inputFormat: 'freetext',
+			csl: {
+				type: 'article-journal',
+				author: [ { family: 'Green', given: 'Samuel' } ],
+				volume: '27',
+			},
+			parseWarnings: [ 'free-text-low-confidence' ],
+		} );
+	} );
+
 	it( 'does not flag a medium-confidence free-text parse', async () => {
 		const result = await parsePastedInput(
 			'Binder, Amy J., and Jeffrey L. Kidder. The Channels of Student Activism. University of Chicago Press, 2022.'

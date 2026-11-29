@@ -526,7 +526,7 @@ export async function parsePastedInput(
 					return [];
 				}
 
-				return splitChunkIntoDetectedItems( chunk );
+				return splitChunkIntoDetectedItems( chunk, { styleKey } );
 			} );
 	} );
 	let overflowItems = [];
