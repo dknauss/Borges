@@ -1,3 +1,5 @@
+import { stripNocase } from './nocase';
+
 function normalizeWhitespace( value ) {
 	return ( value || '' ).trim().replace( /\s+/gu, ' ' );
 }
@@ -20,7 +22,9 @@ function getNormalizedDoi( citation ) {
 }
 
 function getNormalizedTitle( citation ) {
-	return citation?.csl?.title ? normalizeText( citation.csl.title ) : '';
+	return citation?.csl?.title
+		? normalizeText( stripNocase( citation.csl.title ) )
+		: '';
 }
 
 function getNormalizedFirstAuthor( citation ) {

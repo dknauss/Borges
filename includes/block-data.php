@@ -149,7 +149,7 @@ function bibliography_builder_get_citation_display_text( $citation ) {
 	}
 
 	if ( ! empty( $citation['csl']['title'] ) && is_string( $citation['csl']['title'] ) ) {
-		return $citation['csl']['title'];
+		return bibliography_builder_strip_nocase( $citation['csl']['title'] );
 	}
 
 	return '';

@@ -921,6 +921,8 @@ function bibliography_builder_render_csl_items( $csl_items, $style ) {
 			$item_array,
 			isset( $style['sentenceCase'] ) ? $style['sentenceCase'] : null
 		);
+		// Case protection has done its work; citeproc-php would print the span.
+		$item_array = bibliography_builder_csl_without_nocase( $item_array );
 		if ( $strip_short && isset( $item_array['container-title-short'] )
 			&& is_string( $item_array['container-title-short'] ) ) {
 			$item_array['container-title-short'] = str_replace( '.', '', $item_array['container-title-short'] );

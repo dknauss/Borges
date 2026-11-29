@@ -1,3 +1,5 @@
+import { stripNocase, withoutNocase } from '../nocase';
+
 export {
 	DEFAULT_CITATION_STYLE,
 	STYLE_DEFINITIONS,
@@ -98,7 +100,7 @@ export function getPlainDisplayText( citation ) {
 }
 
 export function getAutoFormattedText( citation ) {
-	return citation.formattedText || citation.csl.title || '';
+	return citation.formattedText || stripNocase( citation.csl.title ) || '';
 }
 
 /**
@@ -545,7 +547,7 @@ function getShortContainerTitle( citation ) {
  * text is. OSCOLA's table of cases uses it: case names there are not
  * italicised (OSCOLA 5 §1.6.2).
  *
- * @param {Object}  citation                        Citation object.
+ * @param {Object}  storedCitation                  Citation object, as stored.
  * @param {Object}  [options]                       Options.
  * @param {boolean} [options.inlineMarkup]          Read inline HTML in the text.
  * @param {boolean} [options.quoteAwareItalics]     Skip quoted titles that end in
@@ -565,7 +567,7 @@ function getShortContainerTitle( citation ) {
  * @since 0.1.0
  */
 export function getDisplaySegments(
-	citation,
+	storedCitation,
 	{
 		inlineMarkup = false,
 		quoteAwareItalics = false,
@@ -577,6 +579,12 @@ export function getDisplaySegments(
 		romanTitles = false,
 	} = {}
 ) {
+	// Titles are matched as text, without their case protection.
+	const plainCsl = withoutNocase( storedCitation.csl );
+	const citation =
+		plainCsl === storedCitation.csl
+			? storedCitation
+			: { ...storedCitation, csl: plainCsl };
 	const rawText = getDisplayText( citation );
 	const { text: displayText, ranges: markupRanges } = inlineMarkup
 		? parseInlineMarkup( rawText )

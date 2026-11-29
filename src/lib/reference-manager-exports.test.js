@@ -10,6 +10,7 @@ import fs from 'fs';
 import path from 'path';
 
 import { parsePastedInput } from './parser';
+import { withoutNocase } from './nocase';
 
 jest.mock( '@wordpress/api-fetch', () => jest.fn() );
 
@@ -33,6 +34,11 @@ async function parseExport( name, expectedCount ) {
 	} );
 
 	return result.entries.map( ( entry ) => entry.csl );
+}
+
+// Most expectations compare titles as text; case protection has its own test.
+async function parsePlainExport( name, expectedCount ) {
+	return ( await parseExport( name, expectedCount ) ).map( withoutNocase );
 }
 
 function byTitle( cslItems, titleStart ) {
@@ -87,7 +93,7 @@ const GODEL = {
 describe( 'reference-manager export corpus (real citation-js)', () => {
 	describe( 'Zotero BibTeX', () => {
 		it( 'imports every record, including one whose abstract has a paragraph break', async () => {
-			const items = await parseExport( 'zotero-bibtex.bib', 5 );
+			const items = await parsePlainExport( 'zotero-bibtex.bib', 5 );
 			const numpy = byTitle( items, 'Array programming' );
 
 			expect( numpy ).toMatchObject( {
@@ -106,7 +112,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 		} );
 
 		it( 'maps books, chapters, conference papers, and UTF-8 titles', async () => {
-			const items = await parseExport( 'zotero-bibtex.bib', 5 );
+			const items = await parsePlainExport( 'zotero-bibtex.bib', 5 );
 
 			expect( byTitle( items, 'The Structure' ) ).toMatchObject( KUHN );
 			expect( byTitle( items, 'Thick Description' ) ).toMatchObject(
@@ -128,7 +134,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 
 	describe( 'Zotero BibLaTeX', () => {
 		it( 'maps journaltitle, date, langid, location, and the extra entry types', async () => {
-			const items = await parseExport( 'zotero-biblatex.bib', 6 );
+			const items = await parsePlainExport( 'zotero-biblatex.bib', 6 );
 
 			expect( byTitle( items, 'Array programming' ) ).toMatchObject( {
 				...NUMPY,
@@ -155,7 +161,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 
 	describe( 'Mendeley', () => {
 		it( 'decodes LaTeX escapes and double-braced titles', async () => {
-			const items = await parseExport( 'mendeley.bib', 5 );
+			const items = await parsePlainExport( 'mendeley.bib', 5 );
 
 			expect( byTitle( items, 'Über' ) ).toMatchObject( GODEL );
 			expect( byTitle( items, 'Array programming' ) ).toMatchObject( {
@@ -169,7 +175,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 		} );
 
 		it( 'turns an arXiv eprint into an abstract-page link', async () => {
-			const items = await parseExport( 'mendeley.bib', 5 );
+			const items = await parsePlainExport( 'mendeley.bib', 5 );
 
 			expect( byTitle( items, 'Attention' ) ).toMatchObject( {
 				URL: 'https://arxiv.org/abs/1706.03762',
@@ -179,7 +185,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 
 	describe( 'EndNote', () => {
 		it( 'does not turn EndNote reference-type names into a genre', async () => {
-			const items = await parseExport( 'endnote.bib', 5 );
+			const items = await parsePlainExport( 'endnote.bib', 5 );
 
 			items.forEach( ( csl ) => {
 				expect( csl ).not.toHaveProperty( 'genre' );
@@ -193,7 +199,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 		} );
 
 		it( 'reads uppercase field names and raw UTF-8', async () => {
-			const items = await parseExport( 'endnote.bib', 5 );
+			const items = await parsePlainExport( 'endnote.bib', 5 );
 
 			expect( byTitle( items, 'Über' ) ).toMatchObject( GODEL );
 			expect( byTitle( items, 'The Structure' ) ).toMatchObject( {
@@ -204,7 +210,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 
 	describe( 'JabRef', () => {
 		it( 'ignores the encoding header and jabref-meta comments', async () => {
-			const items = await parseExport( 'jabref.bib', 3 );
+			const items = await parsePlainExport( 'jabref.bib', 3 );
 
 			expect( items.map( ( csl ) => csl.title ) ).toEqual( [
 				'Array programming with NumPy',
@@ -214,7 +220,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 		} );
 
 		it( 'resolves @String macros used as field values', async () => {
-			const items = await parseExport( 'jabref.bib', 3 );
+			const items = await parsePlainExport( 'jabref.bib', 3 );
 
 			expect( byTitle( items, 'Array programming' ) ).toMatchObject( {
 				...NUMPY,
@@ -223,7 +229,7 @@ describe( 'reference-manager export corpus (real citation-js)', () => {
 		} );
 
 		it( 'turns an archiveprefix eprint into an abstract-page link', async () => {
-			const items = await parseExport( 'jabref.bib', 3 );
+			const items = await parsePlainExport( 'jabref.bib', 3 );
 
 			expect( byTitle( items, 'Attention' ) ).toMatchObject( {
 				type: 'paper-conference',
@@ -448,5 +454,24 @@ not a citation at all` );
 
 		expect( result.errors ).toHaveLength( 1 );
 		expect( result.remainingInput ).toBe( '{not json' );
+	} );
+
+	describe( 'case protection', () => {
+		it( 'keeps braced words as nocase spans, but not braces around a whole title', async () => {
+			const zotero = await parseExport( 'zotero-bibtex.bib', 5 );
+			const jabref = await parseExport( 'jabref.bib', 3 );
+			const mendeley = await parseExport( 'mendeley.bib', 5 );
+
+			expect( byTitle( zotero, 'Array programming' ).title ).toBe(
+				'Array programming with <span class="nocase">NumPy</span>'
+			);
+			expect( byTitle( jabref, 'Array programming' ).title ).toBe(
+				'Array programming with <span class="nocase">NumPy</span>'
+			);
+			// Mendeley wraps every title in a second pair of braces.
+			expect( byTitle( mendeley, 'Array programming' ).title ).toBe(
+				'Array programming with NumPy'
+			);
+		} );
 	} );
 } );

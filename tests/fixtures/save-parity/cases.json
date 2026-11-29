@@ -3705,6 +3705,42 @@
 					}
 				]
 			}
+		},
+		{
+			"name": "apa-nocase-titles",
+			"note": "Titles with CSL-JSON case protection (`<span class=\"nocase\">`, which BibTeX braces import as): the italic title is still found in the sentence-case text, and only CSL-JSON output keeps the span; display, sorting, COinS, JSON-LD, RIS, and the export filename read the plain title.",
+			"attributes": {
+				"citationStyle": "apa-7",
+				"headingText": "References",
+				"outputJsonLd": true,
+				"outputCoins": true,
+				"outputCslJson": true,
+				"outputCiteExport": true,
+				"citations": [
+					{
+						"id": "madonna",
+						"csl": {
+							"type": "book",
+							"title": "The Muchness of <span class=\"nocase\">Madonna</span>",
+							"author": [ { "family": "Jacobs", "given": "Alexandra" } ],
+							"publisher": "P",
+							"issued": { "date-parts": [[2023]] }
+						},
+						"formattedText": "Jacobs, A. (2023). The muchness of Madonna. P."
+					},
+					{
+						"id": "nasa",
+						"csl": {
+							"type": "chapter",
+							"title": "<span class=\"nocase\">NASA</span> and the Moon",
+							"container-title": "Essays on <span class=\"nocase\">Rome</span>",
+							"publisher": "Q",
+							"issued": { "date-parts": [[2020]] }
+						},
+						"formattedText": "NASA and the moon. (2020). In <i>Essays on Rome</i>. Q."
+					}
+				]
+			}
 		}
 	]
 }

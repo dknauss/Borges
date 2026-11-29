@@ -8,6 +8,7 @@
 
 import {
 	markBibtexAnnotationParagraphs,
+	markBibtexCaseProtection,
 	normalizeBibtexCsl,
 	renameBibtexCityField,
 } from './bibtex-fields';
@@ -198,8 +199,10 @@ const PARSER_BACKENDS = {
 	},
 	bibtex: async ( value ) => {
 		const cite = await Cite.async(
-			markBibtexAnnotationParagraphs(
-				renameBibtexCityField( normalizeBibtexInput( value ) )
+			markBibtexCaseProtection(
+				markBibtexAnnotationParagraphs(
+					renameBibtexCityField( normalizeBibtexInput( value ) )
+				)
 			)
 		);
 		const cslItems = cite.get( { type: 'json' } );

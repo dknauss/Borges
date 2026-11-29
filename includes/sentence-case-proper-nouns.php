@@ -11,10 +11,11 @@
  *
  * The lists are short on purpose. They leave out names that are also common
  * words, which a title could use either way: May, March, August, China,
- * Turkey, Chad, Jordan, Guinea, Polish, and Nice. People's names are left to
- * the "Keep title capitalization as entered" checkbox, and a site can add its
- * own words with the `bibliography_builder_sentence_case_proper_nouns`
- * filter.
+ * Turkey, Chad, Jordan, Guinea, Polish, and Nice. People's names and other
+ * words are left to the record: BibTeX braces (`{Madonna}`) or CSL-JSON's
+ * `<span class="nocase">` protect a word, and the "Keep title capitalization
+ * as entered" checkbox a whole entry. A site can add its own words with the
+ * `bibliography_builder_sentence_case_proper_nouns` filter.
  *
  * @package BibliographyBuilder
  */

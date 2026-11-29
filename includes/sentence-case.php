@@ -22,6 +22,10 @@
  * - It keeps the first word, and capitalizes the first word after a colon,
  *   question mark, exclamation mark, or dash where the style does (APA,
  *   IEEE; NLM and Cite Them Right lowercase it).
+ * - It keeps words inside a nocase span (`<span class="nocase">Madonna</span>`,
+ *   CSL-JSON's case protection, which BibTeX braces import as), and removes
+ *   the span. bibliography_builder_render_csl_items() removes it from every
+ *   other field too, so citeproc-php never sees it.
  * - It skips titles in another language, by the CSL `language` field, and
  *   entries whose `custom` field sets `borges-keep-title-case`, the editor's
  *   "Keep title capitalization as entered" checkbox.
@@ -44,7 +48,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Version of the conversion rules below, part of the formatter's cache keys:
  * raise it whenever a change to them changes any converted title.
  */
-const BIBLIOGRAPHY_BUILDER_SENTENCE_CASE_VERSION = 3;
+const BIBLIOGRAPHY_BUILDER_SENTENCE_CASE_VERSION = 4;
 
 /**
  * The CSL `custom` key that keeps an entry's title as entered.
@@ -211,6 +215,10 @@ function bibliography_builder_sentence_case_item( $csl, $sentence_case ) {
  * @return string
  */
 function bibliography_builder_sentence_case( $title, $capitalize_subtitle = true ) {
+	$unmarked  = bibliography_builder_sentence_case_unmark( $title );
+	$title     = $unmarked['text'];
+	$protected = $unmarked['protected'];
+
 	// A word: letters, marks, and digits, with apostrophes inside.
 	$pattern = "/[\\p{L}\\p{N}][\\p{L}\\p{M}\\p{N}'\u{2019}]*/u";
 
@@ -238,6 +246,15 @@ function bibliography_builder_sentence_case( $title, $capitalize_subtitle = true
 	}
 
 	$proper = bibliography_builder_sentence_case_proper_indexes( $words );
+
+	// A word inside a nocase span keeps its case, like a proper noun.
+	foreach ( $words as $index => $word ) {
+		foreach ( $protected as $range ) {
+			if ( $word['offset'] < $range[1] && $word['offset'] + strlen( $word['text'] ) > $range[0] ) {
+				$proper[ $index ] = true;
+			}
+		}
+	}
 
 	if ( ! bibliography_builder_is_title_case( $words, $proper ) ) {
 		return $title;
@@ -269,6 +286,48 @@ function bibliography_builder_sentence_case( $title, $capitalize_subtitle = true
 	}
 
 	return $result;
+}
+
+/**
+ * A title without its nocase spans, and the byte ranges of their text.
+ *
+ * @param string $title Title, possibly with `<span class="nocase">` spans.
+ * @return array{text: string, protected: array<int, array{0: int, 1: int}>}
+ */
+function bibliography_builder_sentence_case_unmark( $title ) {
+	$text      = '';
+	$protected = array();
+	$cursor    = 0;
+
+	$spans = array();
+	$found = false === strpos( $title, '<span class="nocase">' )
+		? 0
+		: (int) preg_match_all(
+			'#<span class="nocase">([^<>]*)</span>#u',
+			$title,
+			$spans,
+			PREG_OFFSET_CAPTURE | PREG_SET_ORDER
+		);
+
+	if ( $found < 1 ) {
+		return array(
+			'text'      => $title,
+			'protected' => $protected,
+		);
+	}
+
+	foreach ( $spans as $span ) {
+		$text       .= substr( $title, $cursor, $span[0][1] - $cursor );
+		$start       = strlen( $text );
+		$text       .= $span[1][0];
+		$protected[] = array( $start, strlen( $text ) );
+		$cursor      = $span[0][1] + strlen( $span[0][0] );
+	}
+
+	return array(
+		'text'      => $text . substr( $title, $cursor ),
+		'protected' => $protected,
+	);
 }
 
 /**

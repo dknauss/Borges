@@ -1,3 +1,4 @@
+import { stripNocase } from './lib/nocase';
 import { useBlockProps } from '@wordpress/block-editor';
 import { buildCoins } from './lib/coins';
 import {
@@ -335,8 +336,8 @@ export function renderBibliographySave(
 					) : null }
 					{ shownSegments.map( ( segment, index ) => {
 						const titleLabel =
-							citation.csl.title ||
-							citation.csl[ 'container-title' ];
+							stripNocase( citation.csl.title ) ||
+							stripNocase( citation.csl[ 'container-title' ] );
 						const linkLabel =
 							( inlineMarkup && titleLabel
 								? stripInlineMarkup( titleLabel )

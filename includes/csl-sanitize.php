@@ -183,6 +183,74 @@ function bibliography_builder_strip_csl_html( $text ) {
 }
 
 /**
+ * The CSL fields that may carry a nocase span (`<span class="nocase">…</span>`,
+ * CSL-JSON's case protection, which BibTeX braces import as): the fields
+ * sentence case touches. `NOCASE_FIELDS` in src/lib/nocase.js.
+ *
+ * @return string[]
+ */
+function bibliography_builder_nocase_fields() {
+	return array( 'title', 'container-title', 'reviewed-title' );
+}
+
+/**
+ * Text without its nocase spans, their contents kept. `stripNocase()` in
+ * src/lib/nocase.js.
+ *
+ * @param mixed $text Field value.
+ * @return mixed The value, with nocase spans removed when it is a string.
+ */
+function bibliography_builder_strip_nocase( $text ) {
+	return is_string( $text ) && false !== strpos( $text, '<span' )
+		? (string) preg_replace( '#<span class="nocase">([^<>]*)</span>#u', '$1', $text )
+		: $text;
+}
+
+/**
+ * A CSL item whose title fields read as plain text. `withoutNocase()` in
+ * src/lib/nocase.js.
+ *
+ * @param mixed $csl CSL-JSON item.
+ * @return mixed The item, with no nocase spans.
+ */
+function bibliography_builder_csl_without_nocase( $csl ) {
+	if ( ! is_array( $csl ) ) {
+		return $csl;
+	}
+
+	foreach ( bibliography_builder_nocase_fields() as $field ) {
+		if ( array_key_exists( $field, $csl ) ) {
+			$csl[ $field ] = bibliography_builder_strip_nocase( $csl[ $field ] );
+		}
+	}
+
+	return $csl;
+}
+
+/**
+ * Strip markup from a title field but keep its nocase spans, which stand in
+ * as private-use characters while the rest is stripped.
+ * `stripKeepingNocase()` in src/lib/nocase.js.
+ *
+ * @param mixed $text Field value, bounded.
+ * @return string
+ */
+function bibliography_builder_strip_csl_html_keeping_nocase( $text ) {
+	$marked = (string) preg_replace( '/[\x{E000}\x{E001}]/u', '', (string) $text );
+	$marked = (string) preg_replace( '#<span class="nocase">([^<>]*)</span>#u', "\u{E000}\$1\u{E001}", $marked );
+	$result = bibliography_builder_strip_csl_html( $marked );
+	$result = (string) preg_replace_callback(
+		'/\x{E000}([^\x{E000}\x{E001}]*)\x{E001}/u',
+		static function ( $span ) {
+			return '' === $span[1] ? '' : '<span class="nocase">' . $span[1] . '</span>';
+		},
+		$result
+	);
+
+	return (string) preg_replace( '/[\x{E000}\x{E001}]/u', '', $result );
+}
+
+/**
  * Whether a CSL key should be dropped before storage/formatting.
  *
  * @param string|int $key Array key.
@@ -587,7 +655,10 @@ function bibliography_builder_validate_and_sanitize_csl_item( $csl ) {
 				}
 			}
 
-			$sanitized_csl[ $field ] = bibliography_builder_strip_csl_html( $sanitized_csl[ $field ] );
+			// A title may keep the nocase spans that protect words from case changes.
+			$sanitized_csl[ $field ] = in_array( $field, bibliography_builder_nocase_fields(), true )
+				? bibliography_builder_strip_csl_html_keeping_nocase( $sanitized_csl[ $field ] )
+				: bibliography_builder_strip_csl_html( $sanitized_csl[ $field ] );
 		}
 	}
 
