@@ -1016,8 +1016,20 @@ maintenance cost, and fit with Borges's static saved-output architecture.
 Record recommendations and unresolved questions before proposing any
 implementation work.
 
-Status: further research and architecture evaluation only; no implementation
-commitment.
+Status: assessed 2026-11-29 in
+[`docs/planning/interoperability-assessment.md`](../docs/planning/interoperability-assessment.md).
+Recommended order, none committed:
+
+1.  DataCite (and mEDRA) DOI lookup after a Crossref miss: datasets,
+    software, and Zenodo/figshare/Dryad DOIs fail today.
+2.  `role="doc-biblioref"` on in-text citation links (small).
+3.  A CSL-JSON round-trip test and a list of the fields Borges rewrites.
+4.  PubMed NBIB import only on request (one PMID per line already works).
+5.  Schema.org/COinS precedence: settled (the CSL record is canonical; every
+    layer derives from it). No ISSN lookup.
+6.  JATS: defer export until a WordPress-hosted journal asks; no import.
+7.  No separate works/editions/versions model; CSL's `original-*` fields and
+    `custom` cover it.
 
 ### Metadata output progress
 
