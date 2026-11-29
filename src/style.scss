@@ -100,6 +100,25 @@
 	text-indent: 0;
 }
 
+/*
+ * How an annotation looks, after the usual annotated-bibliography convention
+ * (Chicago, MLA, APA): a block of its own under the citation, a step smaller
+ * and quieter than the citation, and set in roman, since italics in a
+ * bibliography mark titles. The color is the text color at 72% strength, so
+ * it stays muted on light and dark backgrounds alike (about 7:1 for #222 on
+ * white); browsers without color-mix() keep the full text color.
+ *
+ * Like the heading's centering above, :where() drops the block wrapper's
+ * specificity to zero, leaving one class (0,1,0), so a theme rule on
+ * ".bibliography-builder-annotation" overrides any of this without
+ * !important. Covers the editor's annotation spans too.
+ */
+:where(.wp-block-bibliography-builder-bibliography) .bibliography-builder-annotation {
+	font-size: 0.9em;
+	font-style: normal;
+	color: color-mix(in srgb, currentcolor 72%, transparent);
+}
+
 // Hide COinS spans.
 /* stylelint-disable-next-line selector-class-pattern */
 .wp-block-bibliography-builder-bibliography .Z3988 {
