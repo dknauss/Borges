@@ -89,7 +89,7 @@
 		},
 		{
 			"title": "Formatted citations",
-			"description": "Plain-text citations for books, journal articles, chapters, dissertations, book reviews, and webpages, in Chicago, APA, Harvard, IEEE, or Vancouver shape. In Chicago, the dissertation keeps “PhD diss.” and the review names the book it reviews (Borges 1.22.0 or later). A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, and Vancouver samples here, and marks them for review: check their fields before publishing.",
+			"description": "Plain-text citations for books, journal articles, chapters, dissertations, book reviews, and webpages, in Chicago, APA, Harvard, IEEE, or Vancouver shape. The dissertation keeps its “PhD diss.”, and every style’s review names the book it reviews (Borges 1.22.0 or later). A citation that contains a DOI, PMID, PMCID, or arXiv ID is looked up by that identifier instead. Borges is less sure of some shapes, such as the chapter, webpage, Harvard, IEEE, and Vancouver samples here, and marks them for review: check their fields before publishing.",
 			"samples": [
 				{
 					"format": "freetext",
