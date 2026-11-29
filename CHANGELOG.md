@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **CSL-JSON pasted among other citations imports as CSL-JSON.** A CSL-JSON item or array separated from other citations by blank lines was read as free text, so the JSON itself became a title. It now imports the same way as when it is pasted alone, and JSON that is not CSL-JSON gets the same notice and stays in the form. ([#309](https://github.com/dknauss/Borges/issues/309))
 
+### Internal
+
+- **A plain `npm ci` installs the dependencies.** It failed on a clean checkout, because `eslint-plugin-import`, `-jsx-a11y`, and `-react` (pulled in by `@wordpress/eslint-plugin`) declare peer ranges that end at ESLint 9, and the repo uses ESLint 10. CI always passed `--legacy-peer-deps`. A new `.npmrc` makes that the default, so local installs resolve the same way as CI; `.distignore` keeps it out of the plugin. ([#300](https://github.com/dknauss/Borges/pull/300))
+
 ## [1.21.0] - 2026-11-09
 
 ### Added
