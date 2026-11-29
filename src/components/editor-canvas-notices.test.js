@@ -29,27 +29,6 @@ jest.mock( '@wordpress/components', () => {
 						)
 					: null
 			),
-		Snackbar: ( { onRemove, children, className } ) =>
-			ReactLocal.createElement(
-				'div',
-				{
-					role: 'status',
-					className:
-						`${ className || '' } components-snackbar`.trim(),
-				},
-				children,
-				onRemove
-					? ReactLocal.createElement(
-							'button',
-							{
-								type: 'button',
-								'aria-label': 'Dismiss',
-								onClick: onRemove,
-							},
-							'Dismiss'
-						)
-					: null
-			),
 	};
 } );
 
@@ -110,7 +89,7 @@ describe( 'EditorCanvasNotices', () => {
 		).toHaveAttribute( 'tabindex', '-1' );
 	} );
 
-	it( 'renders snackbar-style notices for pure success messages', () => {
+	it( 'never renders an inline snackbar, which would move the list when it went', () => {
 		render(
 			<EditorCanvasNotices
 				currentNotice={ {
@@ -124,13 +103,8 @@ describe( 'EditorCanvasNotices', () => {
 			/>
 		);
 
-		expect( screen.getByRole( 'status' ) ).toHaveTextContent(
-			'Added 1 citation.'
-		);
 		expect(
-			screen
-				.getByText( 'Added 1 citation.' )
-				.closest( '.bibliography-builder-inline-snackbar' )
-		).toHaveClass( 'components-snackbar' );
+			document.querySelector( '.components-snackbar' )
+		).not.toBeInTheDocument();
 	} );
 } );

@@ -490,15 +490,44 @@ function EditHarness( {
 	} );
 
 	return (
-		<Edit
-			attributes={ attributes }
-			setAttributes={ ( nextAttributes ) =>
-				setAttributes( ( previousAttributes ) => ( {
-					...previousAttributes,
-					...nextAttributes,
-				} ) )
-			}
-		/>
+		<>
+			<Edit
+				attributes={ attributes }
+				setAttributes={ ( nextAttributes ) =>
+					setAttributes( ( previousAttributes ) => ( {
+						...previousAttributes,
+						...nextAttributes,
+					} ) )
+				}
+			/>
+			<EditorSnackbars />
+		</>
+	);
+}
+
+/**
+ * Stand-in for the editor's own snackbar list, outside the block, which
+ * shows the notices sent to the `global` context.
+ */
+function EditorSnackbars() {
+	const { useSelect } = require( '@wordpress/data' );
+	const notices = useSelect(
+		( select ) => select( 'core/notices' ).getNotices( 'global' ) || [],
+		[]
+	);
+
+	return (
+		<div className="test-editor-snackbars">
+			{ notices.map( ( notice ) => (
+				<div
+					key={ notice.id }
+					role="status"
+					className="components-snackbar"
+				>
+					{ notice.content }
+				</div>
+			) ) }
+		</div>
 	);
 }
 
@@ -1451,7 +1480,7 @@ describe( 'Edit focus management', () => {
 		).toHaveClass( 'bibliography-builder-heading-align-start' );
 	} );
 
-	it( 'renders notices inline within the block UI', async () => {
+	it( 'sends confirmations to the editor snackbar list, not into the block', async () => {
 		render( <EditHarness /> );
 
 		await userEvent.selectOptions(
@@ -1464,7 +1493,13 @@ describe( 'Edit focus management', () => {
 			'.wp-block-bibliography-builder-bibliography'
 		);
 
-		expect( blockRoot ).toContainElement( notice );
+		// An inline confirmation above the list moved the list when it timed
+		// out, so the scroll jumped.
+		expect( notice ).toHaveTextContent( 'Style changed to' );
+		expect( blockRoot ).not.toContainElement( notice );
+		expect(
+			document.querySelector( '.test-editor-snackbars' )
+		).toContainElement( notice );
 	} );
 
 	it( 'defaults metadata output toggles to JSON-LD on and COinS / CSL-JSON off', () => {
@@ -2366,15 +2401,29 @@ describe( 'Edit focus management', () => {
 	} );
 
 	it( 'clears the current notice when typing into the add form again', async () => {
-		render( <EditHarness /> );
+		copyTextToClipboard.mockRejectedValueOnce( new Error( 'copy failed' ) );
 
-		await userEvent.selectOptions(
-			screen.getByLabelText( 'Citation Style' ),
-			'apa-7'
+		render(
+			<EditHarness
+				initialCitations={ [
+					createCitation( {
+						id: 'citation-1',
+						family: 'Alpha',
+						year: 2024,
+						title: 'Alpha citation',
+					} ),
+				] }
+			/>
+		);
+
+		await userEvent.click(
+			screen.getByRole( 'button', {
+				name: 'Copy citation: Alpha 2024',
+			} )
 		);
 
 		expect( await screen.findByRole( 'status' ) ).toHaveTextContent(
-			'Style changed to APA 7.'
+			'Could not copy citation in this browser.'
 		);
 
 		await userEvent.type(
@@ -3718,7 +3767,12 @@ describe( 'Edit fields keeps what the user did not change', () => {
 			);
 		}
 
-		render( <RecordingHarness /> );
+		render(
+			<>
+				<RecordingHarness />
+				<EditorSnackbars />
+			</>
+		);
 
 		return ( id ) =>
 			saved
