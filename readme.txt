@@ -108,6 +108,10 @@ Borges looks ISBNs up in Open Library first and falls back to Google Books, whos
 
 Developers can supply it with the `bibliography_builder_google_books_api_key` filter instead.
 
+= Does Borges work with Jetpack Search? =
+
+Yes. Borges keeps a bibliography's structured data and Cite / Export labels out of what Jetpack sends to its search index, so results show your text, not citation data. Your posts and the structured data on your pages are unchanged. Posts indexed before you updated are cleaned the next time you save them; a site administrator can clean them all at once with `wp jetpack sync start --modules=posts`.
+
 = Does Borges work on WordPress Multisite? =
 
 Yes, including network activation. If you run into trouble on a particular network setup, please report it.
