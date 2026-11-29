@@ -1058,7 +1058,7 @@ PMID support shipped in 1.2; PMCID, arXiv, and ISBN in 1.6.0; library catalog nu
 
 ### Future: In-Text Citation Integration
 
-The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Still to do:
+The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Note citations (full and short notes in core footnotes, for Chicago Notes-Bibliography and OSCOLA) are planned in `docs/planning/note-citations-plan.md` ([#243](https://github.com/dknauss/Borges/issues/243)). Still to do:
 
 -   **Back-links.** A link from each bibliography entry back to its first (or every) in-text citation. It needs an `id` on each citation link, unique per occurrence, which the format does not write; a render-time filter could add both without changing `save()`.
 -   **Editor navigation.** Selecting a citation in the editor could scroll to and highlight its entry in the bibliography block.
