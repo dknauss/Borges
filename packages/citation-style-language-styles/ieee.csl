@@ -123,38 +123,90 @@
     </group>
   </macro>
 
+  <!-- The IEEE Reference Guide gives no review form, so a review names the
+       work it reviews in plain words after its own title: "review of Title,
+       by A. Author". A review in a journal, with a volume or issue, takes the
+       journal form; any other review takes the magazine and newspaper form,
+       with its full date. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text value="review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", " delimiter-precedes-last="contextual" initialize-with=". "/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <macro name="journal-article">
+    <group delimiter=", " suffix=".">
+      <text macro="creators"/>
+      <text variable="title" quotes="true"/>
+      <choose>
+        <if type="review review-book" match="any">
+          <text macro="reviewed-work"/>
+        </if>
+      </choose>
+      <text variable="container-title" form="short"/>
+      <group delimiter=" ">
+        <text term="volume" form="short"/>
+        <text variable="volume"/>
+      </group>
+      <group delimiter=" ">
+        <text term="issue" form="short"/>
+        <text variable="issue"/>
+      </group>
+      <text macro="pages"/>
+      <text macro="month-year"/>
+      <text variable="DOI" prefix="doi: "/>
+    </group>
+  </macro>
+
+  <macro name="periodical-article">
+    <group delimiter=" ">
+      <group delimiter=", " suffix=".">
+        <text macro="creators"/>
+        <text variable="title" quotes="true"/>
+        <choose>
+          <if type="review review-book" match="any">
+            <text macro="reviewed-work"/>
+          </if>
+        </choose>
+        <text variable="container-title"/>
+        <text macro="pages"/>
+        <text macro="full-date"/>
+      </group>
+      <text macro="online"/>
+    </group>
+  </macro>
+
   <bibliography hanging-indent="false" second-field-align="flush" et-al-min="7" et-al-use-first="1">
     <layout>
       <choose>
-        <if type="article-journal review review-book" match="any">
-          <group delimiter=", " suffix=".">
-            <text macro="creators"/>
-            <text variable="title" quotes="true"/>
-            <text variable="container-title" form="short"/>
-            <group delimiter=" ">
-              <text term="volume" form="short"/>
-              <text variable="volume"/>
-            </group>
-            <group delimiter=" ">
-              <text term="issue" form="short"/>
-              <text variable="issue"/>
-            </group>
-            <text macro="pages"/>
-            <text macro="month-year"/>
-            <text variable="DOI" prefix="doi: "/>
-          </group>
+        <if type="article-journal">
+          <text macro="journal-article"/>
         </if>
+        <else-if type="review review-book" match="any">
+          <choose>
+            <if variable="volume issue" match="any">
+              <text macro="journal-article"/>
+            </if>
+            <else>
+              <text macro="periodical-article"/>
+            </else>
+          </choose>
+        </else-if>
         <else-if type="article-magazine article-newspaper" match="any">
-          <group delimiter=" ">
-            <group delimiter=", " suffix=".">
-              <text macro="creators"/>
-              <text variable="title" quotes="true"/>
-              <text variable="container-title"/>
-              <text macro="pages"/>
-              <text macro="full-date"/>
-            </group>
-            <text macro="online"/>
-          </group>
+          <text macro="periodical-article"/>
         </else-if>
         <else-if type="chapter entry entry-encyclopedia entry-dictionary" match="any">
           <group delimiter=", " suffix=".">

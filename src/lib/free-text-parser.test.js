@@ -334,6 +334,25 @@ describe( 'parseFreeTextCitation', () => {
 		} );
 	} );
 
+	it.each( [
+		[ 'Ph.D. diss.', 'Ph.D. diss.' ],
+		[ 'PhD dissertation', 'PhD dissertation' ],
+		[ 'Master’s thesis', 'Master’s thesis' ],
+	] )(
+		'keeps a dissertation genre as written (%s), abbreviation period included (#307)',
+		( genre, expected ) => {
+			const citation = parseFreeTextCitation(
+				`Lopez, Maria. “Citation Practices in Digital Humanities.” ${ genre }, University of Toronto, 2019.`
+			);
+
+			expect( citation?.csl ).toMatchObject( {
+				type: 'thesis',
+				genre: expected,
+				publisher: 'University of Toronto',
+			} );
+		}
+	);
+
 	it( 'parses Chicago-style dissertation citations with institutional and database tails', () => {
 		const citation = parseFreeTextCitation(
 			'Blajer de la Garza, Yuna. “A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies.” PhD diss., University of Chicago, 2019. ProQuest (13865986).'
@@ -343,7 +362,7 @@ describe( 'parseFreeTextCitation', () => {
 			csl: {
 				type: 'thesis',
 				title: 'A House Is Not a Home: Citizenship and Belonging in Contemporary Democracies',
-				genre: 'PhD diss',
+				genre: 'PhD diss.',
 				publisher: 'University of Chicago',
 				issued: {
 					'date-parts': [ [ 2019 ] ],

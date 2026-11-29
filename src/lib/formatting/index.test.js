@@ -814,3 +814,59 @@ describe( 'getDisplaySegments title at the start of a URL', () => {
 		).toBe( false );
 	} );
 } );
+
+describe( 'getDisplaySegments reviewed titles', () => {
+	const review = ( type, formattedText ) => ( {
+		id: 'jacobs',
+		formattedText,
+		csl: {
+			type,
+			title: 'The Muchness of Madonna',
+			'reviewed-title': 'Madonna: A Rebel Life',
+			'container-title': 'New York Times',
+		},
+	} );
+	const italics = ( entry, options ) =>
+		getDisplaySegments( entry, options )
+			.filter( ( segment ) => segment.italic )
+			.map( ( segment ) => segment.text );
+	const chicago =
+		'Jacobs, Alexandra. “The Muchness of Madonna.” Review of Madonna: A Rebel Life, by Mary Gabriel. New York Times, October 8, 2023.';
+
+	it( 'italicizes the reviewed title beside the periodical', () => {
+		expect(
+			italics( review( 'review-book', chicago ), {
+				reviewedTitleItalics: true,
+			} )
+		).toEqual( [ 'Madonna: A Rebel Life', 'New York Times' ] );
+		expect(
+			italics( review( 'review', chicago ), {
+				reviewedTitleItalics: true,
+			} )
+		).toEqual( [ 'Madonna: A Rebel Life', 'New York Times' ] );
+		// Through 1.21.0 save() left it roman.
+		expect( italics( review( 'review-book', chicago ), {} ) ).toEqual( [
+			'New York Times',
+		] );
+	} );
+
+	it( 'finds a reviewed title the style printed in sentence case', () => {
+		expect(
+			italics(
+				review(
+					'review-book',
+					'Jacobs, A. (2023, October 8). The muchness of madonna [Review of the book Madonna: A rebel life, by M. Gabriel]. New York Times.'
+				),
+				{ reviewedTitleItalics: true, caseFoldedItalics: true }
+			)
+		).toEqual( [ 'Madonna: A rebel life', 'New York Times' ] );
+	} );
+
+	it( 'leaves a stray reviewed title on another type roman', () => {
+		expect(
+			italics( review( 'article-newspaper', chicago ), {
+				reviewedTitleItalics: true,
+			} )
+		).toEqual( [ 'New York Times' ] );
+	} );
+} );

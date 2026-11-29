@@ -122,6 +122,47 @@
     <text variable="publisher"/>
   </macro>
 
+  <!-- A review names the work it reviews, after its own title (CMOS 18,
+       chapters 14-15): "Review of Title, by Author." A review in a journal,
+       with a volume or issue, takes the journal form; any other review takes
+       the magazine and newspaper form, with its full date. -->
+  <macro name="reviewed-work">
+    <choose>
+      <if variable="reviewed-title">
+        <group delimiter=", ">
+          <group delimiter=" ">
+            <text value="Review of"/>
+            <text variable="reviewed-title"/>
+          </group>
+          <group delimiter=" ">
+            <text term="reviewed-author" form="verb"/>
+            <names variable="reviewed-author">
+              <name and="text" delimiter=", "/>
+            </names>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <macro name="journal-periodical">
+    <group delimiter=": " suffix=".">
+      <group delimiter=" ">
+        <text variable="container-title"/>
+        <text variable="volume"/>
+        <text variable="issue" prefix="(" suffix=")"/>
+      </group>
+      <text variable="page"/>
+    </group>
+  </macro>
+
+  <macro name="dated-periodical">
+    <group delimiter=", " suffix=".">
+      <text variable="container-title"/>
+      <text macro="full-date"/>
+    </group>
+  </macro>
+
   <macro name="access">
     <choose>
       <if variable="DOI">
@@ -173,21 +214,22 @@
           </else>
         </choose>
         <choose>
-          <if type="article-journal review review-book" match="any">
-            <group delimiter=": " suffix=".">
-              <group delimiter=" ">
-                <text variable="container-title"/>
-                <text variable="volume"/>
-                <text variable="issue" prefix="(" suffix=")"/>
-              </group>
-              <text variable="page"/>
-            </group>
+          <if type="article-journal">
+            <text macro="journal-periodical"/>
           </if>
+          <else-if type="review review-book" match="any">
+            <text macro="reviewed-work" suffix="."/>
+            <choose>
+              <if variable="volume issue" match="any">
+                <text macro="journal-periodical"/>
+              </if>
+              <else>
+                <text macro="dated-periodical"/>
+              </else>
+            </choose>
+          </else-if>
           <else-if type="article-magazine article-newspaper" match="any">
-            <group delimiter=", " suffix=".">
-              <text variable="container-title"/>
-              <text macro="full-date"/>
-            </group>
+            <text macro="dated-periodical"/>
           </else-if>
           <else-if type="webpage post post-weblog" match="any">
             <text variable="container-title" suffix="."/>

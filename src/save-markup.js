@@ -160,6 +160,9 @@ export function renderBibliographySave(
 		quoteFoldedItalics = false,
 		shortContainerItalics = false,
 		caseFoldedItalics = false,
+		// Italicize a review's reviewed title (1.22.0). Off for deprecations,
+		// which save italics as their release did.
+		reviewedTitleItalics = false,
 		particleAwareSort = false,
 		localeArticles = false,
 		notesAuthorChains = false,
@@ -274,6 +277,7 @@ export function renderBibliographySave(
 			quoteFoldedItalics,
 			shortContainerItalics,
 			caseFoldedItalics,
+			reviewedTitleItalics,
 			romanTitles,
 		} );
 		const repeatedPrefix = repeatedAuthorPrefixes[ citationIndex ] || null;
