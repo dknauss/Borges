@@ -122,7 +122,8 @@ function splitNames( text ) {
 	return {
 		parts: text
 			.replace( others, '' )
-			.split( /\s*,\s*|\s+and\s+|\s*&\s*/u )
+			.split( /,|\sand\s|&/u )
+			.map( ( part ) => part.trim() )
 			.filter( Boolean ),
 		others: others.test( text ),
 	};
@@ -149,6 +150,22 @@ function parseGivenFirstNames( text ) {
 		} ) ),
 		...( others ? [ { literal: 'et al.' } ] : [] ),
 	];
+}
+
+/**
+ * Whether one word cannot be a surname: a capital, then letters with a full
+ * stop or another capital among them ("WordPress.org", "GitHub", "UNESCO").
+ * Two simple tests, since one pattern for both would backtrack over a long
+ * word.
+ *
+ * @param {string} word One word.
+ * @return {boolean} True when it reads as an organization's name.
+ */
+function isNotSurname( word ) {
+	return (
+		/^\p{Lu}[\p{L}.]+$/u.test( word ) &&
+		/[.\p{Lu}]/u.test( word.slice( 1 ) )
+	);
 }
 
 /**
@@ -191,10 +208,7 @@ export function parseOscolaNames( text, { allowOneWord = false } = {} ) {
 			// One word that is not a surname ("WordPress.org", "UNESCO"),
 			// or any one word for an online work ("Adobe", "Mozilla").
 			( words.length === 1 &&
-				( allowOneWord ||
-					/^\p{Lu}(?:\p{L}*[.\p{Lu}]\p{L}*|\p{Lu}+)$/u.test(
-						trimmed
-					) ) ) )
+				( allowOneWord || isNotSurname( trimmed ) ) ) )
 	) {
 		return [ { literal: trimmed } ];
 	}
@@ -536,6 +550,12 @@ function readBook( text ) {
 }
 
 /**
+ * The most commas a name list is read across: twenty names or so, far more
+ * than a bibliography prints before "and others".
+ */
+const MAX_NAME_COMMAS = 20;
+
+/**
  * Split the names from the rest at a comma. A quoted title ends the names at
  * the comma before it; otherwise the longest run of surname-first names
  * wins, so "Hughes R, Iqbal O and Jensen L, Title" keeps all three, and a
@@ -553,7 +573,13 @@ function splitNamesFromRest( text ) {
 
 	const commas = [ ...text.matchAll( /,\s+/gu ) ];
 
-	for ( let i = commas.length - 1; i >= 0; i-- ) {
+	// A name list is short, so only the first commas can end one; trying
+	// every comma would make a long input quadratic.
+	for (
+		let i = Math.min( commas.length, MAX_NAME_COMMAS ) - 1;
+		i >= 0;
+		i--
+	) {
 		const names = text.slice( 0, commas[ i ].index );
 		const { parts } = splitNames( names );
 

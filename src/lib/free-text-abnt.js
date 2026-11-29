@@ -102,10 +102,10 @@ const ABNT_MARK =
 /**
  * Names inside what would be an authorless title ("Hecht, Y. Wang, …",
  * "Lund, C. E., Roberts"): the names are in another style, so the citation is
- * not ABNT.
+ * not ABNT. An initial followed by a comma ("E.,") is enough to tell; a
+ * pattern for a whole run of initials would backtrack over long input.
  */
-const HOLDS_NAMES =
-	/^[\p{Lu}][\p{L}'’-]+[,.]\s|\b\p{Lu}\.(?:\s?\p{Lu}\.)*,|\bet al\b/u;
+const HOLDS_NAMES = /^[\p{Lu}][\p{L}'’-]+[,.]\s|\b\p{Lu}\.,|\bet al\b/u;
 
 /**
  * Words written in lower case inside a name ("Ana da Silva", "University of
