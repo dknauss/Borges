@@ -882,7 +882,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							setAttributes( { showAnnotations: value } )
 						}
 						help={ __(
-							'Print each entry’s annotation under it, for an annotated bibliography. Add annotations with the Edit fields button.',
+							'Display each entry’s annotation under it, for an annotated bibliography. Add annotations with the Edit fields button.',
 							'borges-bibliography-builder'
 						) }
 					/>
