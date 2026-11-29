@@ -1,3 +1,5 @@
+import { NOCASE_FIELDS, stripKeepingNocase } from './nocase';
+
 export const KNOWN_CSL_TYPES = new Set( [
 	'article',
 	'article-journal',
@@ -257,7 +259,10 @@ function sanitizeStringField( value, field ) {
 		throw new Error( `Invalid CSL ${ field }.` );
 	}
 
-	return stripHtmlTags( value );
+	// A title may keep the nocase spans that protect words from case changes.
+	return NOCASE_FIELDS.includes( field )
+		? stripKeepingNocase( value, stripHtmlTags )
+		: stripHtmlTags( value );
 }
 
 function sanitizeStringOrStringArrayField( value, field ) {

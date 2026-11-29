@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Sentence case keeps the words a reference manager protects.** APA 7, Harvard, IEEE, and Vancouver printed `title = {The Muchness of {Madonna}}` as “The muchness of madonna”, because the BibTeX import dropped the inner braces and the CSL sanitizers dropped Zotero’s `<span class="nocase">`, so the name was lowercased like any other word. Braces around a word or phrase in a BibTeX `title`, `subtitle`, `booktitle`, or `booksubtitle` now import as that span, CSL-JSON pastes keep it, and sentence case leaves the words inside it alone: “The muchness of Madonna”. Braces that belong to a command (`\textit{…}`, `{\"O}`) and braces around a whole title, which Mendeley adds to every title, protect nothing. The span is the only markup a title keeps; display, COinS, JSON-LD, microformats, RIS, plain text, and the editor’s title field show the plain title, CSL-JSON keeps the span, and BibTeX export writes braces back. Zotero’s built-in BibTeX export braces every capitalized word after the first, so titles imported from it keep title case in these styles, as LaTeX would print them; Zotero’s CSL-JSON protects only the words Zotero marks; a new readme FAQ points Zotero users to it, or to Better BibTeX, for sentence case. Saved blocks are unchanged: entries imported earlier lost their braces, so paste them again to protect those words.
+
 ## [1.22.0] - 2026-11-29
 
 ### Changed

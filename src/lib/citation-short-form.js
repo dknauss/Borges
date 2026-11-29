@@ -24,6 +24,7 @@
  * rich text, so no HTML is ever built from entry data.
  */
 
+import { stripNocase } from './nocase';
 import { getStyleDefinition } from './formatting/style-registry';
 import { stripInlineMarkup } from './formatting';
 
@@ -152,7 +153,7 @@ export function getShortTitle( csl ) {
 		return short;
 	}
 
-	const title = clean( csl?.title );
+	const title = clean( stripNocase( csl?.title ) );
 	const colon = title.indexOf( ':' );
 
 	return colon > 0 ? title.slice( 0, colon ).trim() : title;

@@ -13,6 +13,7 @@
  * see src/lib/stable-ids.js).
  */
 
+import { stripNocase } from './nocase';
 import { sortCitations } from './sorter';
 import { getStyleDefinition } from './formatting/style-registry';
 import { stripInlineMarkup } from './formatting';
@@ -108,7 +109,7 @@ export function collectCitableBibliographies( blocks ) {
 					author: joinShortNames( getShortNames( citation.csl ) ),
 					year: getShortYear( citation.csl ),
 					title: stripInlineMarkup(
-						String( citation.csl.title ?? '' )
+						String( stripNocase( citation.csl.title ) ?? '' )
 					).trim(),
 					styleKey,
 				} ) )

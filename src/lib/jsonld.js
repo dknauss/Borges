@@ -2,6 +2,7 @@
  * CSL-JSON to Schema.org JSON-LD mapper.
  */
 
+import { withoutNocase } from './nocase';
 import { getPrimaryIdentifierValue } from './csl-utils';
 
 const TYPE_MAP = {
@@ -22,7 +23,7 @@ function isLikelyOrganizationAuthor( author ) {
 /**
  * Map a single CSL-JSON object to a Schema.org JSON-LD object.
  *
- * @param {Object}  csl                       CSL-JSON object.
+ * @param {Object}  storedCsl                 CSL-JSON object, as stored.
  * @param {Object}  [options]                 Options.
  * @param {boolean} [options.canonicalDoiUrl] Keep the DOI's slash in `url`
  *                                            (`https://doi.org/10.1/x`), as
@@ -33,7 +34,8 @@ function isLikelyOrganizationAuthor( author ) {
  *
  * @since 0.1.0
  */
-export function cslToJsonLd( csl, { canonicalDoiUrl = true } = {} ) {
+export function cslToJsonLd( storedCsl, { canonicalDoiUrl = true } = {} ) {
+	const csl = withoutNocase( storedCsl );
 	const schemaType = TYPE_MAP[ csl.type ] || 'CreativeWork';
 
 	// An annotation (CSL `annote`) is deliberately left out: it is the

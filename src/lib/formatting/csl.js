@@ -1,3 +1,4 @@
+import { stripNocase } from '../nocase';
 import apiFetch from '@wordpress/api-fetch';
 
 const BIBLIOGRAPHY_CACHE = new Map();
@@ -77,7 +78,11 @@ function setCachedBibliography( cacheKey, formattedEntries ) {
 }
 
 function getFallbackText( csl ) {
-	return csl?.title || csl?.[ 'container-title' ] || '';
+	return (
+		stripNocase( csl?.title ) ||
+		stripNocase( csl?.[ 'container-title' ] ) ||
+		''
+	);
 }
 
 function getFormatterCslItem( csl ) {

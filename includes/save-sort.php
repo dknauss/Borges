@@ -80,14 +80,22 @@ function bibliography_builder_get_primary_identifier( $value ) {
 }
 
 /**
- * Read a CSL field, treating a missing key as null.
+ * Read a CSL field, treating a missing key as null. Output reads titles as
+ * text, so a title field comes without its nocase spans; only CSL-JSON
+ * output, which reads the stored item, keeps them.
  *
  * @param mixed  $csl   CSL-JSON item.
  * @param string $field Field name.
  * @return mixed
  */
 function bibliography_builder_csl_field( $csl, $field ) {
-	return is_array( $csl ) && array_key_exists( $field, $csl ) ? $csl[ $field ] : null;
+	if ( ! is_array( $csl ) || ! array_key_exists( $field, $csl ) ) {
+		return null;
+	}
+
+	return in_array( $field, bibliography_builder_nocase_fields(), true )
+		? bibliography_builder_strip_nocase( $csl[ $field ] )
+		: $csl[ $field ];
 }
 
 /**

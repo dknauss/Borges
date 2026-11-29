@@ -1,3 +1,4 @@
+import { stripNocase } from '../lib/nocase';
 import { useCallback, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import {
@@ -267,8 +268,11 @@ export function useCitationEditorState( {
 
 			const fields = {
 				authors: formatAuthorListForField( entry.csl.author ),
-				title: entry.csl.title || '',
-				containerTitle: entry.csl[ 'container-title' ] || '',
+				// Shown without case protection, which a title keeps unless
+				// it is edited.
+				title: stripNocase( entry.csl.title ) || '',
+				containerTitle:
+					stripNocase( entry.csl[ 'container-title' ] ) || '',
 				// Zotero's name, in records stored before the sanitizers
 				// mapped it.
 				containerTitleShort:

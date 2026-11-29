@@ -72,6 +72,10 @@ Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` fi
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
 
+= Why do some titles keep their capitals in APA, Harvard, IEEE, or Vancouver? =
+
+These styles print titles in sentence case (“The muchness of Madonna”), but Borges leaves alone any word your reference manager marked as protected: BibTeX braces, such as `{Madonna}`, or a CSL-JSON `<span class="nocase">`. Zotero’s built-in BibTeX export braces every capitalized word after the first, so its titles keep title case, as LaTeX would print them. For sentence case from Zotero, export CSL-JSON, which protects only the words Zotero marks, or use Better BibTeX. To keep one entry exactly as entered, tick “Keep title capitalization as entered”.
+
 = What happens to my bibliographies if I deactivate or delete Borges? =
 
 They stay in your posts. Bibliographies are saved as plain HTML, not in a database table the plugin owns, so they remain readable with Borges switched off. Deleting the plugin removes only its own cached lookup data and leaves your content untouched.

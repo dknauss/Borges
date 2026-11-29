@@ -515,7 +515,7 @@ function bibliography_builder_normalize_review_text( $value ) {
 		return '';
 	}
 
-	$text = trim( (string) preg_replace( '/\s+/u', ' ', $value ) );
+	$text = trim( (string) preg_replace( '/\s+/u', ' ', (string) bibliography_builder_strip_nocase( $value ) ) );
 	$text = function_exists( 'mb_strtolower' ) ? mb_strtolower( $text, 'UTF-8' ) : strtolower( $text );
 
 	return (string) preg_replace( '/[^\p{L}\p{N}\s]/u', '', $text );

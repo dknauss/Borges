@@ -1,3 +1,4 @@
+import { stripNocase } from './nocase';
 import styleData from '../../includes/styles.json';
 import { getStyleDefinition } from './formatting';
 import { demotesParticleForSort, getSortFamily } from './name-particles';
@@ -82,7 +83,7 @@ function getAuthorSort(
 
 	if ( ! primaryContributors ) {
 		return csl.title
-			? stripArticles( csl.title, articles ).toLowerCase()
+			? stripArticles( stripNocase( csl.title ), articles ).toLowerCase()
 			: '\uffff';
 	}
 
@@ -122,7 +123,10 @@ function getSortableYear( csl = {} ) {
  * @return {string} Lowercase title without leading articles.
  */
 function getTitleSort( csl = {}, articles = ENGLISH_ARTICLES ) {
-	return stripArticles( csl.title || '', articles ).toLowerCase();
+	return stripArticles(
+		stripNocase( csl.title ) || '',
+		articles
+	).toLowerCase();
 }
 
 function compareAuthors( a, b, locale, { particles, articles } ) {

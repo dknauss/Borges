@@ -1,3 +1,4 @@
+import { stripNocase } from './nocase';
 import { getPlainDisplayText } from './formatting';
 import { getPrimaryIdentifierValue } from './csl-utils';
 import { sortCitations } from './sorter';
@@ -152,7 +153,7 @@ export function getCitationExportBasename( csl ) {
 	}
 
 	const fromTitle = slugifyExportName(
-		String( csl.title || '' )
+		String( stripNocase( csl.title ) || '' )
 			.split( /\s+/ )
 			.slice( 0, 4 )
 			.join( ' ' )
@@ -218,11 +219,11 @@ export function cslToRisEntry(
 		appendRisLine( lines, 'A2', formatRisAuthor( editor ) );
 	}
 
-	appendRisLine( lines, 'TI', csl.title );
+	appendRisLine( lines, 'TI', stripNocase( csl.title ) );
 	appendRisLine(
 		lines,
 		csl.type === 'book' ? 'BT' : 'T2',
-		csl[ 'container-title' ]
+		stripNocase( csl[ 'container-title' ] )
 	);
 	if ( journalAbbreviation ) {
 		appendRisLine( lines, 'J2', getRisJournalAbbreviation( csl ) );

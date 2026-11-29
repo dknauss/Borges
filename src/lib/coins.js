@@ -2,17 +2,19 @@
  * CSL-JSON to COinS (Context Objects in Spans) OpenURL string builder.
  */
 
+import { withoutNocase } from './nocase';
 import { getPrimaryIdentifierValue } from './csl-utils';
 
 /**
  * Build a COinS title attribute string from a CSL-JSON object.
  *
- * @param {Object} csl CSL-JSON object.
+ * @param {Object} storedCsl CSL-JSON object, as stored.
  * @return {string} URL-encoded OpenURL key-value string.
  *
  * @since 0.1.0
  */
-export function buildCoins( csl ) {
+export function buildCoins( storedCsl ) {
+	const csl = withoutNocase( storedCsl );
 	const params = [ 'ctx_ver=Z39.88-2004' ];
 	const type = csl.type || '';
 

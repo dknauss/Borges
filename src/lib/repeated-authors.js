@@ -34,6 +34,7 @@
  * includes/save-markup.php; the save-parity fixtures pin the two together.
  */
 
+import { stripNocase } from './nocase';
 import styleData from '../../includes/styles.json';
 
 /**
@@ -478,8 +479,8 @@ function isUnformatted( citation ) {
 
 	return (
 		! text ||
-		text === citation.csl?.title ||
-		text === citation.csl?.[ 'container-title' ]
+		text === stripNocase( citation.csl?.title ) ||
+		text === stripNocase( citation.csl?.[ 'container-title' ] )
 	);
 }
 

@@ -22,7 +22,19 @@
  *   TeX's `\par` before parsing (`markBibtexAnnotationParagraphs()`), and
  *   every `\par` becomes a blank line again after it. An abstract is not an
  *   annotation, so `abstract` stays CSL `abstract`.
+ * - Braces around a word or phrase in a title (`{Madonna}`) protect its case,
+ *   but citation-js drops them, since Borges parses with its `sentenceCase`
+ *   option off. They are marked before parsing (`markBibtexCaseProtection()`)
+ *   and become CSL-JSON's `<span class="nocase">` after it, so sentence case
+ *   leaves those words alone.
  */
+
+import {
+	markersToNocase,
+	NOCASE_END,
+	NOCASE_FIELDS,
+	NOCASE_START,
+} from './nocase';
 
 // Babel and polyglossia language names, lowercased, mapped to BCP 47 tags.
 // Only unambiguous names are listed; anything else is dropped rather than
@@ -282,6 +294,16 @@ export function normalizeBibtexCsl( csl, rawEntry ) {
 		);
 	}
 
+	// Brace groups marked by markBibtexCaseProtection(): nocase spans in a
+	// title field, dropped anywhere else.
+	for ( const [ field, value ] of Object.entries( normalized ) ) {
+		if ( typeof value === 'string' && /[\uE000\uE001]/u.test( value ) ) {
+			normalized[ field ] = NOCASE_FIELDS.includes( field )
+				? markersToNocase( value )
+				: value.replace( /[\uE000\uE001]/gu, '' );
+		}
+	}
+
 	if ( ! normalized.URL ) {
 		const arxivUrl = getArxivUrlFromRawEntry( rawEntry );
 
@@ -468,6 +490,131 @@ export function markBibtexAnnotationParagraphs( value ) {
 	}
 
 	return result;
+}
+
+const CASE_PROTECTED_FIELD_NAMES = new Set( [
+	'title',
+	'subtitle',
+	'booktitle',
+	'booksubtitle',
+] );
+
+/**
+ * Mark the brace groups that protect a title's case, so normalizeBibtexCsl()
+ * can turn them into nocase spans: each group directly inside the value of
+ * `title`, `subtitle`, `booktitle`, or `booksubtitle` loses its braces and is
+ * wrapped in NOCASE_START and NOCASE_END, which citation-js keeps as text. A
+ * group that starts with a command (`{\"O}`, `{\em …}`) is TeX markup, not
+ * protection, and stays as it is, and so do braces around the whole value
+ * (`{{Title}}`), which some exporters add to every title.
+ *
+ * @param {string} value BibTeX segment text.
+ * @return {string} The segment with case-protected groups marked.
+ */
+export function markBibtexCaseProtection( value ) {
+	const open = findBibtexEntryOpenBrace( value );
+
+	if ( open === -1 ) {
+		return value;
+	}
+
+	const fields = getBibtexFieldNames( value, open );
+	const end = findBibtexBlockEnd( value, open );
+	let result = value;
+
+	for ( let index = fields.length - 1; index >= 0; index-- ) {
+		if ( ! CASE_PROTECTED_FIELD_NAMES.has( fields[ index ].name ) ) {
+			continue;
+		}
+
+		const stop =
+			index + 1 < fields.length ? fields[ index + 1 ].index : end;
+		const range = findBibtexFieldValueRange(
+			result,
+			fields[ index ].index,
+			stop
+		);
+
+		if ( range ) {
+			result =
+				result.slice( 0, range.start ) +
+				markProtectedGroups( result.slice( range.start, range.end ) ) +
+				result.slice( range.end );
+		}
+	}
+
+	return result;
+}
+
+/**
+ * Replace a field value's top-level brace groups with marked text.
+ *
+ * @param {string} text The inside of a field's delimiters.
+ * @return {string} The value with protected groups marked.
+ */
+function markProtectedGroups( text ) {
+	// Braces around the whole value protect nothing: Mendeley and others wrap
+	// every title in them. Groups inside them still count.
+	const trimmed = text.trim();
+
+	if (
+		trimmed.startsWith( '{' ) &&
+		findBibtexBlockEnd( trimmed, 0 ) === trimmed.length
+	) {
+		return `{${ markProtectedGroups( trimmed.slice( 1, -1 ) ) }}`;
+	}
+
+	let output = '';
+	let depth = 0;
+	let start = -1;
+
+	for ( let index = 0; index < text.length; index++ ) {
+		const char = text[ index ];
+
+		if ( char === '\\' && depth === 0 ) {
+			// A command, with the groups that are its arguments
+			// (`\textit{Procolophon}`, `\"{o}`), stays as it is.
+			let next = index + 1;
+
+			if ( /[a-z]/iu.test( text[ next ] ?? '' ) ) {
+				while ( /[a-z]/iu.test( text[ next ] ?? '' ) ) {
+					next++;
+				}
+			} else {
+				next++;
+			}
+
+			while ( text[ next ] === '{' ) {
+				next = findBibtexBlockEnd( text, next );
+			}
+
+			output += text.slice( index, next );
+			index = next - 1;
+		} else if ( char === '\\' ) {
+			index++;
+		} else if ( char === '{' ) {
+			if ( depth === 0 ) {
+				start = index;
+			}
+
+			depth++;
+		} else if ( char === '}' && depth > 0 ) {
+			depth--;
+
+			if ( depth === 0 ) {
+				const inner = text.slice( start + 1, index );
+
+				output += inner.startsWith( '\\' )
+					? `{${ inner }}`
+					: NOCASE_START + inner + NOCASE_END;
+			}
+		} else if ( depth === 0 ) {
+			output += char;
+		}
+	}
+
+	// An unclosed group is left for citation-js to report.
+	return depth === 0 ? output : text;
 }
 
 /**
