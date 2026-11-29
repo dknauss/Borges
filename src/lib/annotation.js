@@ -30,7 +30,7 @@ export const ANNOTATION_FIELD_DEFINITION = {
 	key: 'annotation',
 	label: __( 'Annotation', 'borges-bibliography-builder' ),
 	help: __(
-		'Your note on this work, shown under the entry when "Show annotations" is on. Leave a blank line between paragraphs. It is saved in the entry’s citation data, so the CSL-JSON and BibTeX exports include it even while annotations are hidden.',
+		'A note about this citation, shown under it when “Show annotations” is on. Leave a blank line between paragraphs. The note is saved with the citation’s data, so CSL-JSON and BibTeX exports include it even when annotations are hidden.',
 		'borges-bibliography-builder'
 	),
 	control: 'textarea',
