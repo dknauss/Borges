@@ -169,12 +169,24 @@ async function importCitations( page, editorFrame, inputValue, expectedCount ) {
 
 	// A clean import is confirmed in the editor's snackbar list, outside the
 	// canvas; one with warnings in the block's own notice, next to the form.
-	const notice = page
+	// Playwright cannot combine a page locator and a canvas (frame) locator
+	// with or(), so poll both.
+	const snackbar = page
 		.locator( '.components-snackbar' )
 		.filter( { hasText: /^Added / } )
-		.or( editorFrame.locator( '.bibliography-builder-inline-notice' ) )
 		.first();
-	await expect( notice ).toBeVisible( { timeout: 20_000 } );
+	const inlineNotice = editorFrame
+		.locator( '.bibliography-builder-inline-notice' )
+		.first();
+	await expect
+		.poll(
+			async () =>
+				( await snackbar.isVisible() ) ||
+				( await inlineNotice.isVisible() ),
+			{ timeout: 20_000 }
+		)
+		.toBe( true );
+	const notice = ( await snackbar.isVisible() ) ? snackbar : inlineNotice;
 	await expect( notice ).toContainText(
 		`Added ${ expectedCount } ${
 			expectedCount === 1 ? 'citation' : 'citations'
