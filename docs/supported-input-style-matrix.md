@@ -46,6 +46,8 @@ These are raw formatted citation categories with active parser support.
 | Harvard (Cite Them Right) | Supported | Articles, books, chapters, conference papers, preprints, encyclopedia entries, and web pages; read first in a Harvard bibliography |
 | IEEE | Supported | Initials-first names; articles, books, chapters, conference papers, preprints, theses, encyclopedia entries, and web pages; read first in an IEEE bibliography |
 | Vancouver (NLM) | Supported | `Surname AB` names; articles, books, chapters, conference papers, preprints, encyclopedia entries, and web pages; PMIDs kept; read first in a Vancouver bibliography |
+| ABNT (NBR 6023) | Supported | `SURNAME, Given` names, written back in name case; articles (`v.`, `n.`, `p.`), books, chapters, conference papers, theses, preprints, magazine articles, software, and web pages (`Disponível em:`, `Acesso em:`); read first in an ABNT bibliography or after a surname in capitals |
+| OSCOLA (secondary sources) | Supported | `Surname AB` or footnote names; books, articles, chapters, newspaper articles, encyclopedia entries, theses, preprints, conference papers, software, and web pages; read first in an OSCOLA bibliography, where lines ending in a page number paste as separate entries; cases and legislation are not read |
 | Journal articles          | Supported | Includes DOI/no-DOI variants and several APA-like forms                              |
 | Chapters                  | Supported | Includes common sentence-style chapter citations                                     |
 | Webpages                  | Supported | Includes organization-authored pages and common access/modified/effective date forms |
