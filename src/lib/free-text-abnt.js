@@ -741,8 +741,11 @@ function readPreprint( body ) {
  * @return {Object|null} CSL fields, or null.
  */
 function readArticle( body ) {
+	// A label's value is one run of non-space characters, or a range spaced
+	// around its dash ("34 - 43"); "34-43" is the first form, so the two
+	// never compete for the same text, which would backtrack exponentially.
 	const match = body.match(
-		/^(?<head>.+?),\s+(?<labels>(?:(?:v|n|p|ano|t)\.\s*[^\s,]+(?:\s*[-–]\s*[^\s,]+)?,\s+)+)(?<date>[^,]+?)\.?$/u
+		/^(?<head>.+?),\s+(?<labels>(?:(?:v|n|p|ano|t)\.\s*[^\s,]+(?:\s+[-–]\s*[^\s,]+)?,\s+)+)(?<date>[^,]+?)\.?$/u
 	);
 
 	if ( ! match || ! /\b[vnp]\.\s*\S/u.test( match.groups.labels ) ) {

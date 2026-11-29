@@ -207,6 +207,23 @@ describe( 'parseAbntCitation', () => {
 		} );
 	} );
 
+	it( 'reads a page range spaced around its dash', () => {
+		expect(
+			read(
+				'SMITH, Ana. Estudo. Revista de Coisas, v. 12, n. 3, p. 34 - 43, 2001.'
+			).page
+		).toBe( '34-43' );
+	} );
+
+	it( 'declines long label runs quickly (no catastrophic backtracking)', () => {
+		const input =
+			'SMITH, Ana. T. a, v.' + '!-!, n.'.repeat( 5000 ) + '\u0001';
+		const start = Date.now();
+
+		expect( parseAbntCitation( input ) ).toBeNull();
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+	} );
+
 	it( 'keeps an abbreviated journal whole and reads its place', () => {
 		expect(
 			read(
