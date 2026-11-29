@@ -38,6 +38,7 @@ import { HeadingAlignControl } from './components/heading-align-control';
 import { useBlockNotices } from './hooks/use-block-notices';
 import { useCitationEditorState } from './hooks/use-citation-editor-state';
 import { useEntryFocus } from './hooks/use-entry-focus';
+import { useEntryScrollAnchor } from './hooks/use-entry-scroll-anchor';
 import { useCitationReorder } from './hooks/use-citation-reorder';
 import { useBibliographyExportActions } from './hooks/use-bibliography-export-actions';
 import { useCitationImportActions } from './hooks/use-citation-import-actions';
@@ -119,7 +120,11 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		repeatedAuthorMark = 'style',
 	} = attributes;
 	const selectableStyles = useMemo( () => getSelectableStyles(), [] );
-	const blockProps = useBlockProps();
+	const captureScrollAnchor = useEntryScrollAnchor();
+	const blockProps = useBlockProps( {
+		onPointerDownCapture: captureScrollAnchor,
+		onKeyDownCapture: captureScrollAnchor,
+	} );
 	const headingPlaceholder = getHeadingPlaceholder( citationStyle );
 	const HeadingTag = getHeadingTag( headingLevel );
 	const listStyleDefinition = getStyleDefinition( citationStyle );

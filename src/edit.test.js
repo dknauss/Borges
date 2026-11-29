@@ -271,6 +271,7 @@ jest.mock( '@wordpress/element', () => {
 		useRef: ReactLocal.useRef,
 		useCallback: ReactLocal.useCallback,
 		useEffect: ReactLocal.useEffect,
+		useLayoutEffect: ReactLocal.useLayoutEffect,
 		useMemo: ReactLocal.useMemo,
 	};
 } );
