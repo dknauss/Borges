@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Drafted | 2026-11-29, against `main` at `49aac55` (1.22.0 plus #314, #316) |
-| Status | Proposed. Decisions D1–D6 open. No code until Dan approves the plan |
+| Status | Approved 2026-11-29 with D1–D6 as recommended (§9). Build not scheduled: no code until Dan asks for it |
 | Owner | TBD |
 | Tracks | [#243](https://github.com/dknauss/Borges/issues/243) (Stages 2–3 and the Stage 1 back-links); the roadmap entry "Note and footnote mode (to consider)" in `.planning/ROADMAP.md` |
 | Builds on | Stage 1, the **Cite** rich-text format (#256, 1.19.0); SPEC.md, "In-Text and Margin Citations" |
@@ -173,6 +173,8 @@ Phase 3. Today the reformat write route, `POST /bulk/reformat`, `wp borges refor
 
 ## 9. Decisions for Dan
 
+Decided 2026-11-29: all six as recommended.
+
 | | Question | Options | Recommendation |
 |---|---|---|---|
 | D1 | Build on core Footnotes, or write Borges's own note list? | Core / Borges's own | **Core.** Numbering, renumbering, revisions, rendering, and "works with Borges off" come free; own notes would duplicate all of it and clash with core's Footnote button |
@@ -244,3 +246,4 @@ Exit: a short note in this plan's revision history with the findings, and any ch
 | Date | Change | Author |
 | --- | --- | --- |
 | 2026-11-29 | First draft, from #243, the roadmap entry, Stage 1's code, core Footnotes 12.2.0, CMOS 18, and OSCOLA 5 | Plan synthesis |
+| 2026-11-29 | Dan approved the plan with D1–D6 as recommended; build waits until he schedules it | Dan |
