@@ -18,7 +18,10 @@ import {
 import { cslToRisEntry, getCitationExportBasename } from './lib/export';
 import { sortCitations } from './lib/sorter';
 import { isStableBlockId } from './lib/stable-ids';
-import { getAnnotationParagraphs } from './lib/annotation';
+import {
+	getAnnotationParagraphs,
+	getAnnotationSegments,
+} from './lib/annotation';
 import {
 	getGroupIndex,
 	getGroupLabelTag,
@@ -381,7 +384,16 @@ export function renderBibliographySave(
 									key={ `${ citation.id }-annotation-${ index }` }
 									className="bibliography-builder-annotation"
 								>
-									{ paragraph }
+									{ getAnnotationSegments( paragraph ).map(
+										( segment, segmentIndex ) =>
+											segment.italic ? (
+												<i key={ segmentIndex }>
+													{ segment.text }
+												</i>
+											) : (
+												segment.text
+											)
+									) }
 								</p>
 							)
 						)

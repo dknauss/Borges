@@ -8,7 +8,10 @@ import {
 	StructuredEditIcon,
 } from '../lib/wp-icons';
 import { getDisplaySegments } from '../lib/formatting';
-import { getAnnotationParagraphs } from '../lib/annotation';
+import {
+	getAnnotationParagraphs,
+	getAnnotationSegments,
+} from '../lib/annotation';
 import { StructuredCitationEditor } from './structured-citation-editor';
 import { CitationReorderControls } from './citation-reorder-controls';
 
@@ -142,7 +145,16 @@ export function CitationEntryBody( {
 									key={ `${ citation.id }-annotation-${ index }` }
 									className="bibliography-builder-annotation"
 								>
-									{ paragraph }
+									{ getAnnotationSegments( paragraph ).map(
+										( segment, segmentIndex ) =>
+											segment.italic ? (
+												<i key={ segmentIndex }>
+													{ segment.text }
+												</i>
+											) : (
+												segment.text
+											)
+									) }
 								</span>
 							)
 						) }

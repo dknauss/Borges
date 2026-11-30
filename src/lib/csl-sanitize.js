@@ -339,9 +339,29 @@ export function validateAndSanitizeCsl( csl ) {
 }
 
 /**
- * Clean annotation text for storage: plain text, Unix line endings, no
- * leading or trailing white space, and paragraphs separated by exactly one
- * blank line. Re-exported by src/lib/annotation.js.
+ * Italic runs an annotation keeps: `<i>…</i>` (or `<em>…</em>`, stored as
+ * `<i>`) around plain text on one line, the CSL-JSON rich-text form
+ * citeproc-js reads. Used for titles, which a bibliography sets in italics.
+ */
+const ANNOTATION_ITALIC_INPUT = /<(i|em)>([^<>\n]*)<\/\1>/gu;
+
+/**
+ * Private-use characters that stand for an italic run's start and end while
+ * other markup is stripped.
+ */
+const ANNOTATION_ITALIC_START = '\uE004';
+const ANNOTATION_ITALIC_END = '\uE005';
+const ANNOTATION_ITALIC_MARKERS = /[\uE004\uE005]/gu;
+const ANNOTATION_ITALIC_MARKED = /\uE004([^\uE004\uE005]*)\uE005/gu;
+
+/**
+ * Clean annotation text for storage: plain text but for `<i>…</i>` around
+ * titles, Unix line endings, no leading or trailing white space, and
+ * paragraphs separated by exactly one blank line. Re-exported by
+ * src/lib/annotation.js.
+ *
+ * Mirrored by bibliography_builder_sanitize_csl_annote() in
+ * includes/csl-sanitize.php.
  *
  * @param {unknown} value Text typed or imported.
  * @return {string} Clean text; empty when there is no annotation.
@@ -351,9 +371,22 @@ export function normalizeAnnotationText( value ) {
 		return '';
 	}
 
-	return stripHtmlTags( value.replace( /\r\n?/gu, '\n' ) )
+	const marked = value
+		.replace( /\r\n?/gu, '\n' )
+		.replace( ANNOTATION_ITALIC_MARKERS, '' )
+		.replace(
+			ANNOTATION_ITALIC_INPUT,
+			( match, tag, inner ) =>
+				`${ ANNOTATION_ITALIC_START }${ inner }${ ANNOTATION_ITALIC_END }`
+		);
+
+	return stripHtmlTags( marked )
 		.trim()
-		.replace( /\n[ \t]*\n\s*/gu, '\n\n' );
+		.replace( /\n[ \t]*\n\s*/gu, '\n\n' )
+		.replace( ANNOTATION_ITALIC_MARKED, ( match, inner ) =>
+			inner.trim() === '' ? inner : `<i>${ inner }</i>`
+		)
+		.replace( ANNOTATION_ITALIC_MARKERS, '' );
 }
 
 /**

@@ -564,7 +564,7 @@ function bibliography_builder_save_entry(
 	if ( $annotations ) {
 		foreach ( bibliography_builder_save_annotation_paragraphs( $csl ) as $paragraph ) {
 			$html .= '<p class="bibliography-builder-annotation">'
-				. bibliography_builder_escape_save_text( $paragraph )
+				. bibliography_builder_save_annotation_html( $paragraph )
 				. '</p>';
 		}
 	}

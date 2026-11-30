@@ -683,12 +683,44 @@ function bibliography_builder_validate_and_sanitize_csl_item( $csl ) {
 }
 
 /**
+ * `normalizeAnnotationText()` in `src/lib/csl-sanitize.js`: annotation text
+ * for storage. Italic runs (`<i>` or `<em>` around plain text on one line)
+ * become private-use markers while other markup is stripped, then `<i>` again;
+ * an empty or blank run keeps its text without the tags.
+ *
+ * @param string $annote Annotation text.
+ * @return string Clean text; empty when there is no annotation.
+ */
+function bibliography_builder_normalize_annotation_text( $annote ) {
+	$marked = (string) preg_replace( '/\r\n?/', "\n", $annote );
+	$marked = (string) preg_replace( '/[\x{E004}\x{E005}]/u', '', $marked );
+	$marked = (string) preg_replace( '/<(i|em)>([^<>\n]*)<\/\1>/u', "\u{E004}\$2\u{E005}", $marked );
+
+	$text = bibliography_builder_js_trim( bibliography_builder_strip_csl_html( $marked ) );
+	$text = (string) preg_replace(
+		'/\n[ \t]*\n[' . BIBLIOGRAPHY_BUILDER_JS_WHITESPACE . ']*/u',
+		"\n\n",
+		$text
+	);
+	$text = (string) preg_replace_callback(
+		'/\x{E004}([^\x{E004}\x{E005}]*)\x{E005}/u',
+		static function ( array $run ): string {
+			return '' === bibliography_builder_js_trim( $run[1] ) ? $run[1] : '<i>' . $run[1] . '</i>';
+		},
+		$text
+	);
+
+	return (string) preg_replace( '/[\x{E004}\x{E005}]/u', '', $text );
+}
+
+/**
  * Keep an annotation (CSL `annote`) as clean plain text, or drop it:
  * `sanitizeAnnote()` in `src/lib/csl-sanitize.js`. The text keeps its
- * paragraphs (separated by one blank line) and loses any markup, Windows line
- * endings, and surrounding white space. A value that is not a string, or that
- * is left empty, is dropped rather than refused, since an annotation is never
- * needed.
+ * paragraphs (separated by one blank line) and its italic titles (`<i>…</i>`,
+ * or `<em>…</em>` stored as `<i>`, around plain text on one line), and loses
+ * any other markup, Windows line endings, and surrounding white space. A
+ * value that is not a string, or that is left empty, is dropped rather than
+ * refused, since an annotation is never needed.
  *
  * @param array $csl Sanitized CSL-JSON item.
  * @return array
@@ -705,14 +737,7 @@ function bibliography_builder_sanitize_csl_annote( $csl ) {
 		return $csl;
 	}
 
-	$text = bibliography_builder_js_trim(
-		bibliography_builder_strip_csl_html( (string) preg_replace( '/\r\n?/', "\n", $annote ) )
-	);
-	$text = (string) preg_replace(
-		'/\n[ \t]*\n[' . BIBLIOGRAPHY_BUILDER_JS_WHITESPACE . ']*/u',
-		"\n\n",
-		$text
-	);
+	$text = bibliography_builder_normalize_annotation_text( $annote );
 
 	if ( '' !== $text ) {
 		$csl['annote'] = $text;
