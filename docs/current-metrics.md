@@ -11,8 +11,8 @@ Source and LOC figures last verified: **2026-10-06** against the heading-level b
 
 | Metric | Value | Re-derivation command |
 |---|---|---|
-| Main plugin file (`bibliography-builder.php`) | **897** | `wc -l bibliography-builder.php` |
-| All first-party PHP (excl. vendor, tests, scripts, playground, packages, output, node_modules, generated `build/`) | **19460** | `find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tests/*' -not -path './packages/*' -not -path './scripts/*' -not -path './playground/*' -not -path './output/*' -not -path './build/*' -print0 \| xargs -0 wc -l \| tail -1` |
+| Main plugin file (`bibliography-builder.php`) | **898** | `wc -l bibliography-builder.php` |
+| All first-party PHP (excl. vendor, tests, scripts, playground, packages, output, node_modules, generated `build/`) | **19666** | `find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tests/*' -not -path './packages/*' -not -path './scripts/*' -not -path './playground/*' -not -path './output/*' -not -path './build/*' -print0 \| xargs -0 wc -l \| tail -1` |
 | JS source (`src/`, excl. `*.test.js` and `*.stories.js`) | **21844** | `find ./src -name '*.js' -not -name '*.test.js' -not -name '*.stories.js' -print0 \| xargs -0 wc -l \| tail -1` |
 | Shipped frontend runtime (`build/view.js`, minified) | **3,183 bytes** | `npm run build` then `wc -c < build/view.js` |
 
@@ -37,6 +37,9 @@ does no I/O;
 `includes/email-output.php`, which defines functions, a `render_email_callback` the block
 registers (run only by email renderers), and a `render_block` filter that returns at once
 unless the request is a feed;
+`includes/jetpack-search.php`, whose Jetpack Sync filters run only when Jetpack queues or sends a
+post (one `strpos()` per content field, then one regular-expression pass per bibliography block,
+on a clone), and does no I/O;
 `includes/frontend-json-ld.php`, whose `render_block` filter nests JSON-LD saved before 1.11.0
 in an `ItemList` (one `strpos()` per bibliography block, and a JSON decode and encode only when
 the old top-level array is present), and does no I/O;

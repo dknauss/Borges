@@ -26,21 +26,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Reduce a rendered bibliography block to markup that reads correctly without
- * the block's stylesheet and script.
+ * Remove the parts of a bibliography block that only scripts, reference
+ * managers, and search engines read.
  *
- * Works on the shapes save() writes, current and legacy; the patterns match
- * only elements save() itself produces.
+ * Drops the saved Cite / Export panel (blocks saved before 1.12.0) and its
+ * `data-cite-*` data, the JSON-LD and CSL-JSON `<script>` elements (current
+ * and legacy forms), COinS spans, and the hidden microformats span. What is
+ * left is the bibliography a reader sees: heading, entries, links, and shown
+ * annotations. Used for email and feeds here, and for the copies of posts
+ * that Jetpack Sync sends to Jetpack Search (includes/jetpack-search.php).
  *
- * @param mixed $html Rendered block HTML; anything but a non-empty string is returned unchanged.
- * @return mixed
+ * The patterns match only elements save() itself produces, current and
+ * legacy, so callers must pass only a bibliography block's markup.
+ *
+ * @param string $html Bibliography block HTML.
+ * @return string
  */
-function bibliography_builder_portable_markup( $html ) {
-	if ( ! is_string( $html ) || '' === $html ) {
-		return $html;
-	}
-
-	$html = (string) preg_replace(
+function bibliography_builder_strip_site_only_markup( $html ) {
+	return (string) preg_replace(
 		array(
 			// A saved Cite / Export panel. save() never nests one in another.
 			'#<details class="bibliography-builder-cite-export">.*?</details>#s',
@@ -60,6 +63,24 @@ function bibliography_builder_portable_markup( $html ) {
 		'',
 		$html
 	);
+}
+
+/**
+ * Reduce a rendered bibliography block to markup that reads correctly without
+ * the block's stylesheet and script.
+ *
+ * Works on the shapes save() writes, current and legacy; the patterns match
+ * only elements save() itself produces.
+ *
+ * @param mixed $html Rendered block HTML; anything but a non-empty string is returned unchanged.
+ * @return mixed
+ */
+function bibliography_builder_portable_markup( $html ) {
+	if ( ! is_string( $html ) || '' === $html ) {
+		return $html;
+	}
+
+	$html = bibliography_builder_strip_site_only_markup( $html );
 
 	// The default heading is a paragraph the block's stylesheet sets larger,
 	// semibold, and centered (start-aligned with the `headingAlign: "start"`
