@@ -10,13 +10,21 @@
  * Rules:
  *
  * - A citation is "generated" when its text equals the short form that some
- *   style family gives its entry with its locator: notes, author-date with the
- *   year, author-date without it (MLA), or numeric with any number. Otherwise
- *   it is "reworded", and is left alone unless the caller asks to replace
- *   reworded citations too.
+ *   style family gives its entry with its locator: notes (Chicago), OSCOLA,
+ *   author-date with the year, author-date without it (MLA), or numeric with
+ *   any number. Otherwise it is "reworded", and is left alone unless the
+ *   caller asks to replace reworded citations too. OSCOLA citations made
+ *   before 1.24.0 got the Chicago short note, so they still count as
+ *   generated, and an update gives them the OSCOLA form. The OSCOLA form
+ *   without a locator is a bare surname, which a writer may well have
+ *   selected and linked by hand ("as Hart argues"), so it counts as generated
+ *   only in an OSCOLA bibliography; with a locator ("Hart 135") it counts in
+ *   any style.
  * - The locator comes from the link's `data-locator`. A citation made before
  *   `data-locator` existed has none; its locator is recovered by matching the
- *   text against each family's short form with a locator in it. A recovered
+ *   text against each family's short form with a locator in it. The OSCOLA
+ *   form is left out of that: it is newer than `data-locator`, and its bare
+ *   "Family locator" would read any words after a name as a locator. A recovered
  *   locator is written to `data-locator` when the citation is updated. A
  *   legacy citation whose text matches no form is reworded.
  * - Citations whose entry is in no bibliography of the post are counted as
@@ -47,6 +55,12 @@ const FAMILY_SAMPLE_STYLES = [
 	'chicago-author-date',
 	'mla-9',
 ];
+
+/**
+ * Styles whose short form counts as generated but is never used to recover a
+ * legacy locator (see the rules above).
+ */
+const GENERATED_ONLY_SAMPLE_STYLES = [ 'oscola' ];
 
 // Stands in for a locator when a short form is split around it. Letters
 // only, so normalizeLocator() keeps it as it is.
@@ -247,15 +261,26 @@ function isNumericText( text, locator ) {
 /**
  * Whether text is a short form some family gives the entry with a locator.
  *
- * @param {string} text    Normalized text.
- * @param {Object} csl     CSL-JSON item.
- * @param {string} locator Locator, or an empty string.
+ * @param {string} text       Normalized text.
+ * @param {Object} csl        CSL-JSON item.
+ * @param {string} locator    Locator, or an empty string.
+ * @param {string} [styleKey] The bibliography's style key. The OSCOLA form
+ *                            with no locator counts only for OSCOLA.
  * @return {boolean} True when it matches.
  */
-export function isGeneratedText( text, csl, locator ) {
-	return (
+export function isGeneratedText( text, csl, locator, styleKey = '' ) {
+	if (
 		getFamilyTexts( csl, locator ).includes( text ) ||
 		isNumericText( text, locator )
+	) {
+		return true;
+	}
+
+	return GENERATED_ONLY_SAMPLE_STYLES.some(
+		( sampleKey ) =>
+			( locator || sampleKey === styleKey ) &&
+			normalizeText( getShortFormText( csl, sampleKey, { locator } ) ) ===
+				text
 	);
 }
 
@@ -301,16 +326,17 @@ export function recoverLocator( text, csl ) {
 /**
  * Decide whether the editor generated a citation, and which locator it has.
  *
- * @param {CitationLink} link Citation link.
- * @param {Object}       csl  The entry's CSL-JSON.
+ * @param {CitationLink} link       Citation link.
+ * @param {Object}       csl        The entry's CSL-JSON.
+ * @param {string}       [styleKey] The bibliography's style key.
  * @return {CitationClassification} Classification.
  */
-export function classifyCitation( link, csl ) {
+export function classifyCitation( link, csl, styleKey = '' ) {
 	if ( link.locator !== null ) {
 		const locator = normalizeLocator( link.locator );
 
 		return {
-			status: isGeneratedText( link.text, csl, locator )
+			status: isGeneratedText( link.text, csl, locator, styleKey )
 				? 'generated'
 				: 'reworded',
 			locator,
@@ -318,7 +344,7 @@ export function classifyCitation( link, csl ) {
 		};
 	}
 
-	if ( isGeneratedText( link.text, csl, '' ) ) {
+	if ( isGeneratedText( link.text, csl, '', styleKey ) ) {
 		return { status: 'generated', locator: '', recovered: false };
 	}
 
@@ -451,7 +477,11 @@ export function updateCitationsInHtml( html, bibliography, options = {} ) {
 
 		counts.total += 1;
 
-		const { status, locator } = classifyCitation( link, entry.csl );
+		const { status, locator } = classifyCitation(
+			link,
+			entry.csl,
+			entry.styleKey
+		);
 
 		if ( status === 'reworded' ) {
 			counts.reworded += 1;
