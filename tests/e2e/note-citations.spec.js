@@ -1,0 +1,196 @@
+/**
+ * Note citations in the real block editor.
+ *
+ * In an OSCOLA post, Cite adds a core footnote holding the citation: the full
+ * note for the first one (from the formatter's citation layout), and
+ * "Hart (n 1) 140" after that. Unit tests pin the module; this spec checks
+ * what only a real editor shows: core's footnote marker, the `footnotes`
+ * meta, the Footnotes block, and the published page.
+ *
+ * Run via: npm run test:e2e:playground
+ */
+const { test, expect } = require( '@playwright/test' );
+const { waitForEditorReady, getEditorCanvas } = require( './helpers/editor' );
+
+const HART = {
+	id: 'hart',
+	csl: {
+		id: 'hart',
+		type: 'book',
+		title: 'The Concept of Law',
+		publisher: 'Clarendon Press',
+		author: [ { family: 'Hart', given: 'H. L. A.' } ],
+		issued: { 'date-parts': [ [ 1961 ] ] },
+	},
+	formattedText: 'Hart HLA, The Concept of Law (Clarendon Press 1961)',
+	displayOverride: null,
+};
+
+async function ensurePluginActivated( page ) {
+	await page.goto( '/wp-admin/plugins.php' );
+
+	const row = page
+		.locator( 'tr[data-plugin$="/bibliography-builder.php"]' )
+		.first();
+
+	await expect( row ).toBeVisible();
+
+	const activate = row.getByRole( 'link', { name: /^Activate$/i } );
+
+	if ( await activate.count() ) {
+		await activate.click();
+		await page.waitForLoadState( 'networkidle' );
+	}
+}
+
+async function dismissEditorOverlay( page ) {
+	for ( let attempt = 0; attempt < 3; attempt += 1 ) {
+		const dialog = page.getByRole( 'dialog' ).first();
+		const close = dialog
+			.getByRole( 'button', { name: /Close|Dismiss|Got it|Skip/i } )
+			.first();
+
+		if (
+			( await dialog.isVisible().catch( () => false ) ) &&
+			( await close.isVisible().catch( () => false ) )
+		) {
+			await close.click( { force: true } );
+		}
+
+		await page.keyboard.press( 'Escape' ).catch( () => {} );
+	}
+}
+
+/**
+ * Put the caret at the end of a paragraph and cite the entry in a footnote.
+ *
+ * @param {import('@playwright/test').Page} page     Page.
+ * @param {Object}                          canvas   Editor canvas.
+ * @param {string}                          clientId Paragraph block.
+ * @param {string}                          locator  Pinpoint.
+ */
+async function citeInFootnote( page, canvas, clientId, locator ) {
+	const paragraph = canvas.locator( `[data-block="${ clientId }"]` );
+
+	await paragraph.click();
+	await page.keyboard.press( 'End' );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'More' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Cite' } ).click();
+
+	const popover = page.locator( '.bibliography-builder-citation-popover' );
+
+	await popover.getByRole( 'button', { name: /Hart/ } ).click();
+	await expect( popover.getByLabel( 'In a footnote' ) ).toBeChecked();
+	await popover
+		.getByLabel( 'Page, chapter or section (optional)' )
+		.fill( locator );
+	await popover.getByRole( 'button', { name: 'Add footnote' } ).click();
+	await expect( popover ).toBeHidden( { timeout: 15_000 } );
+}
+
+function readFootnotes( page ) {
+	return page.evaluate( () =>
+		JSON.parse(
+			window.wp.data.select( 'core/editor' ).getEditedPostAttribute(
+				'meta'
+			).footnotes || '[]'
+		)
+	);
+}
+
+test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', async ( {
+	page,
+} ) => {
+	await ensurePluginActivated( page );
+	await page.goto( '/wp-admin/post-new.php' );
+	await waitForEditorReady( page );
+	// The Welcome Guide's overlay would take the clicks below.
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/preferences' )
+			.set( 'core/edit-post', 'welcomeGuide', false )
+	);
+	await dismissEditorOverlay( page );
+
+	const ids = await page.evaluate( ( citation ) => {
+		const { createBlock } = window.wp.blocks;
+		const editor = window.wp.data.dispatch( 'core/block-editor' );
+		const first = createBlock( 'core/paragraph', {
+			content: 'Law is a union of rules',
+		} );
+		const second = createBlock( 'core/paragraph', {
+			content: 'Officials accept the rule of recognition',
+		} );
+		const bibliography = createBlock(
+			'bibliography-builder/bibliography',
+			{
+				citationStyle: 'oscola',
+				bibliographyId: 'notes-e2e',
+				citations: [ citation ],
+			}
+		);
+
+		editor.insertBlocks( [ first, second, bibliography ] );
+
+		return [ first.clientId, second.clientId ];
+	}, HART );
+	const canvas = await getEditorCanvas( page );
+
+	await citeInFootnote( page, canvas, ids[ 0 ], '135' );
+
+	await expect
+		.poll( async () => ( await readFootnotes( page ) ).length )
+		.toBe( 1 );
+
+	let notes = await readFootnotes( page );
+
+	expect( notes[ 0 ].content ).toContain( 'data-locator="135"' );
+	expect( notes[ 0 ].content ).toContain(
+		'<em>The Concept of Law</em> (Clarendon Press 1961) 135</a>.'
+	);
+	await expect( canvas.locator( 'sup.fn[data-fn]' ) ).toHaveCount( 1 );
+	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount(
+		1
+	);
+
+	await citeInFootnote( page, canvas, ids[ 1 ], '140' );
+
+	await expect
+		.poll( async () => ( await readFootnotes( page ) ).length )
+		.toBe( 2 );
+	notes = await readFootnotes( page );
+	expect( notes[ 1 ].content ).toContain( '>Hart (n 1) 140</a>.' );
+	// One Footnotes block, two notes.
+	await expect( canvas.locator( '.wp-block-footnotes' ) ).toHaveCount( 1 );
+	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount(
+		2
+	);
+
+	const link = await page.evaluate( async () => {
+		const { dispatch, select } = window.wp.data;
+
+		dispatch( 'core/editor' ).editPost( {
+			title: 'Note citations',
+			status: 'publish',
+		} );
+		await dispatch( 'core/editor' ).savePost();
+
+		return select( 'core/editor' ).getCurrentPost().link;
+	} );
+
+	await page.goto( link );
+
+	const footnotes = page.locator( '.wp-block-footnotes li' );
+
+	await expect( footnotes ).toHaveCount( 2 );
+	await expect( footnotes.nth( 0 ) ).toContainText(
+		'The Concept of Law (Clarendon Press 1961) 135'
+	);
+	await expect( footnotes.nth( 1 ) ).toContainText( 'Hart (n 1) 140' );
+	await expect(
+		footnotes.nth( 1 ).locator( 'a.bibliography-builder-citation' )
+	).toHaveAttribute( 'href', '#ref-hart' );
+} );

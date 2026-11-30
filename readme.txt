@@ -27,7 +27,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
-**Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it.
+**Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it. In Chicago notes-bibliography and OSCOLA, Cite can put the citation in a footnote instead, written out in full the first time and in short after that.
 
 **Change styles without retyping.** Switch from APA to Chicago and the whole bibliography reformats in seconds. Update citations rewrites your in-text citations to match, keeping every page number and leaving any you reworded alone.
 
@@ -73,6 +73,10 @@ Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and l
 Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` file) and paste it in. You can also paste a formatted citation copied from Google Scholar, a library catalog, or another document. If it includes a DOI or PubMed ID, Borges looks up the full record; otherwise it reads the citation into fields for you to check.
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
+
+= Can Borges write my footnotes? =
+
+Yes, in Chicago notes-bibliography and OSCOLA. Put the cursor where the note belongs, choose Cite, pick the source, add a page if you like, and keep "In a footnote" selected. Borges adds a WordPress footnote holding the citation: in full the first time a note cites a work, such as "HLA Hart, The Concept of Law (Clarendon Press 1961) 135", and in short after that, "Hart (n 1) 140" in OSCOLA or "Hart, The Concept of Law, 140" in Chicago. You can write your own words in the note around it. If you move, add, or delete notes later, choose Update citations in the bibliography's settings to put every full note and note number right again. Footnotes need Borges 1.24.0 or later.
 
 = What happens to my bibliographies if I deactivate or delete Borges? =
 

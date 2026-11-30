@@ -27,6 +27,7 @@
 import apiFetch from '@wordpress/api-fetch';
 
 import {
+	OSCOLA_ROMAN_TITLE_TYPES,
 	getShortFormKind,
 	getShortFormSegments,
 	getShortFormText,
@@ -468,7 +469,8 @@ export async function fetchFullNotes( wanted, fetcher = apiFetch ) {
 
 /**
  * A full note as text segments, titles in italics, matched the way save()
- * matches them in the bibliography.
+ * matches them in the bibliography. Acts, statutory instruments, bills, and
+ * treaties stay roman, as both notes styles print them.
  *
  * @since 1.24.0
  *
@@ -486,6 +488,7 @@ export function getFullNoteSegments( csl, text ) {
 			shortContainerItalics: true,
 			caseFoldedItalics: true,
 			reviewedTitleItalics: true,
+			romanTitles: OSCOLA_ROMAN_TITLE_TYPES.has( csl?.type ),
 		}
 	);
 }

@@ -253,6 +253,27 @@ describe( 'getNoteCitationSegments', () => {
 		);
 	} );
 
+	it( 'keeps an Act roman', () => {
+		const act = {
+			type: 'legislation',
+			title: 'Human Rights Act',
+			issued: { 'date-parts': [ [ 1998 ] ] },
+		};
+
+		cacheFullNotes( 'oscola', [
+			{ csl: act, locator: 's 6', text: 'Human Rights Act 1998, s 6' },
+		] );
+
+		expect(
+			segmentsToHtml(
+				getNoteCitationSegments( entry( 'hra', act, 'oscola' ), 's 6', {
+					position: 'first',
+					firstNote: 1,
+				} )
+			)
+		).toBe( 'Human Rights Act 1998, s 6' );
+	} );
+
 	it( 'returns null when the full note is not fetched yet', () => {
 		expect(
 			getNoteCitationSegments( entry( 'hart', hart, 'oscola' ), '135', {

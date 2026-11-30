@@ -7,7 +7,16 @@
 
 import { parsePastedInput, extractEmbeddedIdentifier } from './lib/parser';
 import { computeExportStrings } from './hooks/compute-export-strings';
-import { updateCitationsInHtml } from './lib/citation-update';
+import {
+	findCitationLinks,
+	updateCitationsInHtml,
+} from './lib/citation-update';
+import {
+	cacheFullNotes,
+	getNotesForPositions,
+	planNoteCitationUpdates,
+} from './lib/note-citations';
+import { getNotePositions } from './lib/note-positions';
 
 // No network: every resolver fails, so an identifier sample surfaces the error
 // of the backend it was routed to. BibTeX, RIS, CSL-JSON, and free text parse
@@ -156,6 +165,96 @@ describe( 'Playground demo examples', () => {
 					missing: 0,
 				} );
 			}
+		}
+	);
+
+	const withNotes = demo.examples.filter(
+		( example ) => example.notesProse?.length
+	);
+
+	it.each( withNotes.map( ( example ) => [ example.title, example ] ) )(
+		'%s cites its entries in footnotes in their current note form',
+		( title, example ) => {
+			const { bibliographyId, citationStyle } = example.attributes;
+			const footnotes = [];
+			// As demo-content.php writes them.
+			const html = example.notesProse
+				.join( ' ' )
+				.replace( /\{\{fn\}\}/g, () => {
+					const id = `borges-demo-fn-${ footnotes.length + 1 }`;
+
+					footnotes.push( {
+						id,
+						content: example.notes[ footnotes.length ],
+					} );
+
+					return `<sup data-fn="${ id }" class="fn"><a href="#${ id }" id="${ id }-link">${ footnotes.length }</a></sup>`;
+				} );
+			const citations = example.citations.map( ( csl, index ) => ( {
+				id: `${ bibliographyId }-${ index + 1 }`,
+				csl,
+			} ) );
+			const byId = new Map(
+				citations.map( ( citation ) => [ citation.id, citation.csl ] )
+			);
+
+			expect( footnotes ).toHaveLength( example.notes.length );
+
+			// The full notes are the formatter's (CslNoteGoldenTest checks
+			// them in PHP); take them from the demo so the later notes, the
+			// part worked out in the editor, are what this checks.
+			const positions = getNotePositions(
+				getNotesForPositions(
+					footnotes.map( ( note ) => note.id ),
+					footnotes
+				)
+			);
+
+			for ( const position of positions.filter(
+				( item ) => item.position === 'first'
+			) ) {
+				const note = footnotes.find(
+					( item ) => item.id === position.noteId
+				);
+				const link = findCitationLinks( note.content )[
+					position.index
+				];
+
+				cacheFullNotes( citationStyle, [
+					{
+						csl: byId.get( position.ref ),
+						locator: position.locator,
+						text: link.text,
+					},
+				] );
+			}
+
+			const plan = planNoteCitationUpdates( {
+				blocks: [
+					{
+						clientId: 'p',
+						name: 'core/paragraph',
+						attributes: { content: html },
+						innerBlocks: [],
+					},
+					{
+						clientId: 'bib',
+						name: 'bibliography-builder/bibliography',
+						attributes: { citationStyle, citations },
+						innerBlocks: [],
+					},
+				],
+				footnotes,
+				clientId: 'bib',
+			} );
+
+			expect( plan.counts.total ).toBe( positions.length );
+			expect( plan.counts ).toMatchObject( {
+				unchanged: plan.counts.total,
+				reworded: 0,
+				missing: 0,
+			} );
+			expect( plan.footnotes ).toBeNull();
 		}
 	);
 
