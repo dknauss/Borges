@@ -1,5 +1,5 @@
 === Borges Bibliography Builder ===
-Contributors: dpknauss
+Contributors: dpknauss, newlocalmedia
 Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, references, academic, apa
 Requires at least: 6.4
