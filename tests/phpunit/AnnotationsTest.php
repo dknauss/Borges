@@ -141,7 +141,7 @@ final class AnnotationsTest extends TestCase {
 
 		$this->assertStringContainsString(
 			'<li id="ref-ngai"><span class="bibliography-builder-entry-text" style="font-style:normal">Ngai, Sianne. Ugly Feelings. Harvard University Press, 2005.</span>'
-				. '<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em">A one-paragraph note.</p></li>',
+				. '<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em;font-size:0.9em">A one-paragraph note.</p></li>',
 			$html
 		);
 		$this->assertSame( 4, substr_count( $html, '<p class="bibliography-builder-annotation" style=' ) );

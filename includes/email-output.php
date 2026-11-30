@@ -87,11 +87,12 @@ function bibliography_builder_portable_markup( $html ) {
 	);
 
 	// Annotations are readable prose, so they stay; an inline style indents
-	// them under their entry, as the stylesheet does. Their text is escaped,
-	// so it holds no "<".
+	// them under their entry and sets them a step smaller, as the stylesheet
+	// does (email clients cannot mix colors, so they keep the text color).
+	// Their text is escaped, so it holds no "<".
 	$html = (string) preg_replace(
 		'#<p class="bibliography-builder-annotation">#',
-		'<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em">',
+		'<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em;font-size:0.9em">',
 		$html
 	);
 
