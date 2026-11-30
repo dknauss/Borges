@@ -73,7 +73,7 @@ function bibliography_builder_save_annotation_paragraphs( $csl ) {
  * @return string
  */
 function bibliography_builder_annotation_plain_text( $text ) {
-	return (string) preg_replace( '/<i>([^<>\n]*)<\/i>/u', '$1', (string) $text );
+	return (string) preg_replace( '/<i>([^<>\n]*)<\/i>/u', '$1', $text );
 }
 
 /**
@@ -85,10 +85,10 @@ function bibliography_builder_annotation_plain_text( $text ) {
  * @return string HTML.
  */
 function bibliography_builder_save_annotation_html( $paragraph ) {
-	$parts = preg_split( '/<i>([^<>\n]*)<\/i>/u', (string) $paragraph, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$parts = preg_split( '/<i>([^<>\n]*)<\/i>/u', $paragraph, -1, PREG_SPLIT_DELIM_CAPTURE );
 	$html  = '';
 
-	foreach ( false === $parts ? array( (string) $paragraph ) : $parts as $index => $part ) {
+	foreach ( false === $parts ? array( $paragraph ) : $parts as $index => $part ) {
 		if ( 1 === $index % 2 ) {
 			$html .= '' === $part ? '' : '<i>' . bibliography_builder_escape_save_text( $part ) . '</i>';
 		} else {

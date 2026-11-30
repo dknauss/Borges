@@ -692,7 +692,7 @@ function bibliography_builder_validate_and_sanitize_csl_item( $csl ) {
  * @return string Clean text; empty when there is no annotation.
  */
 function bibliography_builder_normalize_annotation_text( $annote ) {
-	$marked = (string) preg_replace( '/\r\n?/', "\n", (string) $annote );
+	$marked = (string) preg_replace( '/\r\n?/', "\n", $annote );
 	$marked = (string) preg_replace( '/[\x{E004}\x{E005}]/u', '', $marked );
 	$marked = (string) preg_replace( '/<(i|em)>([^<>\n]*)<\/\1>/u', "\u{E004}\$2\u{E005}", $marked );
 
