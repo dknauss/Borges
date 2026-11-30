@@ -92,7 +92,7 @@ What this shows:
   OSCOLA.** It recognizes the patterns
   [`supported-input-style-matrix.md`](supported-input-style-matrix.md)
   declares and declines the rest. Harvard, IEEE, Vancouver, ABNT, and OSCOLA,
-  added for [#231](https://github.com/dknauss/Borges/issues/231), recover
+  added for [#231](https://github.com/newlocalmedia/Borges/issues/231), recover
   nearly everything their styles print (Vancouver's count passes "printed"
   because its shortened page ranges, "357-62", are written out to match; in
   the small test, ABNT and OSCOLA recover every printed detail). It accepts

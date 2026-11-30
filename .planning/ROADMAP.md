@@ -522,7 +522,7 @@ Chicago author-date 1%.
        Zotero COinS check in `tools/markup-value`) and reports differences
        for review.
 3. **Free-text parser: Harvard, IEEE, Vancouver, OSCOLA, and ABNT input**
-   ([#231](https://github.com/dknauss/Borges/issues/231)). The parser reads
+   ([#231](https://github.com/newlocalmedia/Borges/issues/231)). The parser reads
    only Chicago and APA-like citations; `docs/free-text-parsing.md` has the
    measurements. Phased, stopping wherever `npm run sweep` shows collisions:
    (1) pass the block's style to `parseFreeTextCitation()` as a hint, plus
@@ -778,7 +778,7 @@ Status:
 
 ### Note and footnote mode (to consider, added 2026-11-09)
 
-**Consider together with [#243](https://github.com/dknauss/Borges/issues/243)**
+**Consider together with [#243](https://github.com/newlocalmedia/Borges/issues/243)**
 (note citations: first notes in core footnotes, then shortened notes and
 ibid.). #243 is the working plan for Stages 2 and 3 and records the two
 blockers below; this entry adds the reader-facing side (an optional
@@ -863,7 +863,7 @@ Drop it if the rerun shows no real gap, or if #4419 is fixed upstream.
 
 Storybook shipped in #287 with stories for the five components that read no
 data store, and the `main` build is published at
-<https://dknauss.github.io/Borges/storybook/>. Every new story is rendered and
+<https://newlocalmedia.github.io/Borges/storybook/>. Every new story is rendered and
 axe-checked in CI by `npm run test:storybook`, so each one below adds an
 accessibility check as well as documentation. How to write one is in
 `docs/storybook.md`.

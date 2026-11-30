@@ -40,8 +40,8 @@ import { appendFileSync } from 'node:fs';
 import { chromium, firefox, webkit } from 'playwright';
 
 const DEFAULT_BLUEPRINTS = [
-	'https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json',
-	'https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-main.json',
+	'https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json',
+	'https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json',
 ];
 
 const blueprints = process.argv.slice( 2 ).length

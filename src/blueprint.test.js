@@ -42,7 +42,7 @@ describe( 'Playground blueprints', () => {
 			expect.objectContaining( {
 				pluginData: {
 					resource: 'url',
-					url: 'https://wordpress-playground-cors-proxy.net/?https://github.com/dknauss/Borges/releases/latest/download/borges-bibliography-builder.zip',
+					url: 'https://wordpress-playground-cors-proxy.net/?https://github.com/newlocalmedia/Borges/releases/latest/download/borges-bibliography-builder.zip',
 				},
 			} )
 		);
@@ -69,7 +69,7 @@ describe( 'Playground blueprints', () => {
 				expect.objectContaining( {
 					pluginData: {
 						resource: 'url',
-						url: 'https://dknauss.github.io/Borges/main-preview/borges-bibliography-builder.zip',
+						url: 'https://newlocalmedia.github.io/Borges/main-preview/borges-bibliography-builder.zip',
 					},
 				} )
 			);

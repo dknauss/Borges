@@ -18,7 +18,7 @@ While the filter returns false, the routes are not registered and the read route
 
 ## Trying it
 
-To try the routes without a real site, use the development Playground: `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-write-api.json`.
+To try the routes without a real site, use the development Playground: `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-write-api.json`.
 
 It runs the main build with the routes enabled. Open the demo post in the editor and use the browser console:
 

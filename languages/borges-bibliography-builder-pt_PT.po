@@ -20,7 +20,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: bibliography-builder.php
-msgid "https://github.com/dknauss/Borges/"
+msgid "https://github.com/newlocalmedia/Borges/"
 msgstr ""
 
 #. Author of the plugin
