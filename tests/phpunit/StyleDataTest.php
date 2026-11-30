@@ -39,8 +39,9 @@ final class StyleDataTest extends TestCase {
 
 		foreach ( $styles as $key => $style ) {
 			// `groups`, `sentenceCase`, `repeatedAuthors`, `repeatedAuthorMarks`,
-			// and `chronologicalAuthors` are optional; the tests below check them.
-			unset( $style['groups'], $style['sentenceCase'], $style['repeatedAuthors'], $style['repeatedAuthorMarks'], $style['chronologicalAuthors'] );
+			// `chronologicalAuthors`, and `shortForm` are optional; the tests
+			// below check them.
+			unset( $style['groups'], $style['sentenceCase'], $style['repeatedAuthors'], $style['repeatedAuthorMarks'], $style['chronologicalAuthors'], $style['shortForm'] );
 
 			$this->assertSame( array_keys( self::FIELDS ), array_keys( $style ), $key );
 			$this->assertIsBool( $style['enabled'], $key );
@@ -209,6 +210,24 @@ final class StyleDataTest extends TestCase {
 	 * and IEEE, each with a known scope and subtitle rule, and off for the
 	 * styles whose manuals want title case.
 	 */
+	/**
+	 * `shortForm` names a short citation form other than the style family's
+	 * default (src/lib/citation-short-form.js). Only OSCOLA has one: its
+	 * notes are not Chicago's short note.
+	 */
+	public function test_short_form_is_well_formed() {
+		$forms = array();
+
+		foreach ( bibliography_builder_get_style_data()['styles'] as $key => $style ) {
+			if ( isset( $style['shortForm'] ) ) {
+				$this->assertSame( 'notes', $style['family'], "$key: shortForm is for notes styles" );
+				$forms[ $key ] = $style['shortForm'];
+			}
+		}
+
+		$this->assertSame( array( 'oscola' => 'oscola' ), $forms );
+	}
+
 	public function test_sentence_case_is_well_formed() {
 		$on = array();
 

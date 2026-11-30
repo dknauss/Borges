@@ -6,9 +6,16 @@
  * not CSL output: the text is plain post content, and the writer can edit it
  * after inserting it. The form follows the bibliography's style family:
  *
- * - `notes` (Chicago notes, OSCOLA): a Chicago short note, "Family, Short
- *   Title, locator". Book-like titles are italic; articles, chapters, and
+ * - `notes` (Chicago notes): a Chicago short note, "Family, Short Title,
+ *   locator". Book-like titles are italic; articles, chapters, and
  *   everything else are in quotation marks, with the comma inside them.
+ * - OSCOLA, a notes style with its own short form (`shortForm: "oscola"` in
+ *   includes/styles.json): "Family locator", the pinpoint after a space with
+ *   no comma and no "p.". In a note after the first one citing the work, the
+ *   number of that first note follows the name: "Hart (n 1) 135" (OSCOLA 5,
+ *   §1.2). Cases are cited by their short name, in italics; statutes by
+ *   their short title and year, with a comma before the pinpoint ("Human
+ *   Rights Act 1998, s 6").
  * - `author-date` (Chicago author-date, APA, Harvard, ABNT): "(Family Year,
  *   locator)". MLA, an author-date style with no year, gives "(Family
  *   locator)".
@@ -53,6 +60,28 @@ export const ITALIC_TITLE_TYPES = new Set( [
 const OPEN_QUOTE = '“';
 const CLOSE_QUOTE = '”';
 
+// OSCOLA quotes titles with single quotation marks.
+const OSCOLA_OPEN_QUOTE = '‘';
+const OSCOLA_CLOSE_QUOTE = '’';
+
+/**
+ * CSL types OSCOLA cites by a title in roman type: legislation and treaties.
+ * They are cited by their short title, not an author, and take no "(n X)"
+ * cross-reference, since a statute is named in full where it is cited.
+ */
+export const OSCOLA_ROMAN_TITLE_TYPES = new Set( [
+	'bill',
+	'legislation',
+	'regulation',
+	'treaty',
+] );
+
+/**
+ * CSL types OSCOLA cites by an italic short name: cases, as in
+ * "*Donoghue* (n 3) 580".
+ */
+export const OSCOLA_CASE_TYPES = new Set( [ 'legal_case' ] );
+
 /**
  * @typedef {Object} ShortFormSegment
  * @property {string}  text   Plain text.
@@ -61,8 +90,12 @@ const CLOSE_QUOTE = '”';
 
 /**
  * @typedef {Object} ShortFormOptions
- * @property {string} [locator] Page or other locator, added as typed.
- * @property {number} [number]  The entry's 1-based position (numeric styles).
+ * @property {string} [locator]   Page or other locator, added as typed.
+ * @property {number} [number]    The entry's 1-based position (numeric
+ *                                styles).
+ * @property {number} [firstNote] OSCOLA only: the number of the note that
+ *                                first cites the work. Given, the short form
+ *                                carries the cross-reference "(n X)".
  */
 
 /**
@@ -73,6 +106,21 @@ const CLOSE_QUOTE = '”';
  */
 export function getShortFormFamily( styleKey ) {
 	return getStyleDefinition( styleKey ).family || 'notes';
+}
+
+/**
+ * The short form a bibliography's citations take: the style's own
+ * `shortForm` when it has one (OSCOLA), else its family.
+ *
+ * @since 1.24.0
+ *
+ * @param {string} styleKey Bibliography style key.
+ * @return {string} `oscola`, `notes`, `author-date`, or `numeric`.
+ */
+export function getShortFormKind( styleKey ) {
+	const definition = getStyleDefinition( styleKey );
+
+	return definition.shortForm || definition.family || 'notes';
 }
 
 /**
@@ -275,6 +323,133 @@ function getNoteSegments( csl, locator ) {
 }
 
 /**
+ * Names joined as OSCOLA joins them: "A", "A and B", "A, B and C", or, for
+ * more than three, "A and others".
+ *
+ * @since 1.24.0
+ *
+ * @param {string[]} names Display names.
+ * @return {string} Joined names, or an empty string.
+ */
+export function joinOscolaNames( names ) {
+	if ( names.length <= 2 ) {
+		return names.join( ' and ' );
+	}
+
+	if ( names.length === 3 ) {
+		return `${ names[ 0 ] }, ${ names[ 1 ] } and ${ names[ 2 ] }`;
+	}
+
+	return `${ names[ 0 ] } and others`;
+}
+
+/**
+ * A pinpoint as OSCOLA writes it: no "p." or "pp." in front. Anything else ("[47]", "ch 3", "s 2") is kept as typed.
+ *
+ * @since 1.24.0
+ *
+ * @param {string} locator Normalized locator.
+ * @return {string} Pinpoint, or an empty string.
+ */
+export function getOscolaPinpoint( locator ) {
+	return locator.replace( /^pp?\.\s*(?=\S)/i, '' );
+}
+
+/**
+ * A statute's short title with its year, as OSCOLA names Acts and
+ * statutory instruments ("Human Rights Act 1998"). Records often keep the
+ * year in `issued` only; it is added when the title has no year of its own.
+ * Bills and treaties are left as they are.
+ *
+ * @param {Object} csl   CSL-JSON item.
+ * @param {string} title Short title.
+ * @return {string} Title.
+ */
+function getOscolaStatuteTitle( csl, title ) {
+	if (
+		! [ 'legislation', 'regulation' ].includes( csl?.type ) ||
+		/\b\d{4}\b/.test( title )
+	) {
+		return title;
+	}
+
+	const year = getShortYear( csl );
+
+	return year === 'n.d.' ? title : `${ title } ${ year }`;
+}
+
+/**
+ * The title of a work OSCOLA cites without an author, as segments: a case's
+ * short name in italics, a statute's short title in roman, a book-like
+ * title in italics, and anything else in single quotation marks.
+ *
+ * @param {Object} csl CSL-JSON item.
+ * @return {ShortFormSegment[]} Segments, empty when there is no title.
+ */
+function getOscolaTitleSegments( csl ) {
+	const title = getShortTitle( csl );
+	const type = csl?.type;
+
+	if ( ! title ) {
+		return [];
+	}
+
+	if ( OSCOLA_ROMAN_TITLE_TYPES.has( type ) ) {
+		return [ { text: getOscolaStatuteTitle( csl, title ), italic: false } ];
+	}
+
+	if ( OSCOLA_CASE_TYPES.has( type ) || isItalicTitleType( type ) ) {
+		return [ { text: title, italic: true } ];
+	}
+
+	return [
+		{
+			text: `${ OSCOLA_OPEN_QUOTE }${ title }${ OSCOLA_CLOSE_QUOTE }`,
+			italic: false,
+		},
+	];
+}
+
+/**
+ * An OSCOLA short citation: "Family pinpoint", or with the cross-reference to
+ * the first note, "Family (n 1) pinpoint". Cases lead with their italic short
+ * name; statutes and treaties with their short title, a comma before the
+ * pinpoint, and never a cross-reference; other works with no names lead with
+ * their short title.
+ *
+ * @param {Object} csl       CSL-JSON item.
+ * @param {string} locator   Locator, or an empty string.
+ * @param {number} firstNote Number of the first note citing the work, or 0.
+ * @return {ShortFormSegment[]} Segments.
+ */
+function getOscolaSegments( csl, locator, firstNote ) {
+	const type = csl?.type;
+	const byTitle =
+		OSCOLA_CASE_TYPES.has( type ) || OSCOLA_ROMAN_TITLE_TYPES.has( type );
+	const names = byTitle ? '' : joinOscolaNames( getShortNames( csl ) );
+	const segments = names
+		? [ { text: names, italic: false } ]
+		: getOscolaTitleSegments( csl );
+	const pinpoint = getOscolaPinpoint( locator );
+
+	if ( firstNote > 0 && ! OSCOLA_ROMAN_TITLE_TYPES.has( type ) ) {
+		segments.push( { text: ` (n ${ firstNote })`, italic: false } );
+	}
+
+	if ( pinpoint ) {
+		// A statute's pinpoint follows a comma: "Human Rights Act 1998, s 6".
+		const separator = OSCOLA_ROMAN_TITLE_TYPES.has( type ) ? ', ' : ' ';
+
+		segments.push( {
+			text: segments.length ? `${ separator }${ pinpoint }` : pinpoint,
+			italic: false,
+		} );
+	}
+
+	return segments;
+}
+
+/**
  * An author-date citation: "(Family Year, locator)"; MLA: "(Family locator)".
  *
  * @param {Object}  csl      CSL-JSON item.
@@ -318,10 +493,17 @@ function getAuthorDateSegments( csl, locator, withYear ) {
  */
 export function getShortFormSegments( csl, styleKey, options = {} ) {
 	const locator = clean( options.locator );
-	const family = getShortFormFamily( styleKey );
+	const kind = getShortFormKind( styleKey );
 	let segments;
 
-	if ( family === 'numeric' ) {
+	if ( kind === 'oscola' ) {
+		const firstNote =
+			Number.isInteger( options.firstNote ) && options.firstNote > 0
+				? options.firstNote
+				: 0;
+
+		segments = getOscolaSegments( csl, locator, firstNote );
+	} else if ( kind === 'numeric' ) {
 		const number =
 			Number.isInteger( options.number ) && options.number > 0
 				? String( options.number )
@@ -333,7 +515,7 @@ export function getShortFormSegments( csl, styleKey, options = {} ) {
 				italic: false,
 			},
 		];
-	} else if ( family === 'author-date' ) {
+	} else if ( kind === 'author-date' ) {
 		segments = getAuthorDateSegments( csl, locator, styleKey !== 'mla-9' );
 	} else {
 		segments = getNoteSegments( csl, locator );

@@ -7,6 +7,7 @@
 
 import { parsePastedInput, extractEmbeddedIdentifier } from './lib/parser';
 import { computeExportStrings } from './hooks/compute-export-strings';
+import { updateCitationsInHtml } from './lib/citation-update';
 
 // No network: every resolver fails, so an identifier sample surfaces the error
 // of the backend it was routed to. BibTeX, RIS, CSL-JSON, and free text parse
@@ -127,6 +128,34 @@ describe( 'Playground demo examples', () => {
 					example.attributes.citationStyle
 				)
 			);
+		}
+	);
+
+	const withProse = demo.examples.filter(
+		( example ) => example.prose?.length
+	);
+
+	it.each( withProse.map( ( example ) => [ example.title, example ] ) )(
+		'%s cites its entries in their current short form',
+		( title, example ) => {
+			const { bibliographyId, citationStyle } = example.attributes;
+			const bibliography = {
+				entries: example.citations.map( ( csl, index ) => ( {
+					id: `${ bibliographyId }-${ index + 1 }`,
+					csl,
+					styleKey: citationStyle,
+				} ) ),
+			};
+
+			for ( const html of example.prose ) {
+				const { counts } = updateCitationsInHtml( html, bibliography );
+
+				expect( counts.total ).toBeGreaterThan( 0 );
+				expect( counts ).toMatchObject( {
+					unchanged: counts.total,
+					missing: 0,
+				} );
+			}
 		}
 	);
 
