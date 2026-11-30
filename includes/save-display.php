@@ -66,6 +66,40 @@ function bibliography_builder_save_annotation_paragraphs( $csl ) {
 }
 
 /**
+ * `annotationToPlainText()`: annotation text without its `<i>…</i>` runs'
+ * tags, for RIS.
+ *
+ * @param string $text Annotation text or one paragraph.
+ * @return string
+ */
+function bibliography_builder_annotation_plain_text( $text ) {
+	return (string) preg_replace( '/<i>([^<>\n]*)<\/i>/u', '$1', $text );
+}
+
+/**
+ * One annotation paragraph as save() prints it: `getAnnotationSegments()`
+ * rendered, each run escaped and the italic ones in `<i>`. Text outside a run
+ * is escaped as it is, so a stray `<` or an unmatched tag shows as text.
+ *
+ * @param string $paragraph One paragraph from bibliography_builder_save_annotation_paragraphs().
+ * @return string HTML.
+ */
+function bibliography_builder_save_annotation_html( $paragraph ) {
+	$parts = preg_split( '/<i>([^<>\n]*)<\/i>/u', $paragraph, -1, PREG_SPLIT_DELIM_CAPTURE );
+	$html  = '';
+
+	foreach ( false === $parts ? array( $paragraph ) : $parts as $index => $part ) {
+		if ( 1 === $index % 2 ) {
+			$html .= '' === $part ? '' : '<i>' . bibliography_builder_escape_save_text( $part ) . '</i>';
+		} else {
+			$html .= bibliography_builder_escape_save_text( $part );
+		}
+	}
+
+	return $html;
+}
+
+/**
  * `getRisAnnotation()`: the annotation as one RIS line's value, its
  * paragraphs joined with a space.
  *
@@ -83,7 +117,11 @@ function bibliography_builder_save_ris_annotation( $csl ) {
 		' ',
 		array_map(
 			static function ( string $paragraph ): string {
-				return (string) preg_replace( '/[' . BIBLIOGRAPHY_BUILDER_JS_WHITESPACE . ']+/u', ' ', $paragraph );
+				return (string) preg_replace(
+					'/[' . BIBLIOGRAPHY_BUILDER_JS_WHITESPACE . ']+/u',
+					' ',
+					bibliography_builder_annotation_plain_text( $paragraph )
+				);
 			},
 			$paragraphs
 		)

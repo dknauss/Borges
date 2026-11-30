@@ -65,6 +65,26 @@ final class AnnotationsTest extends TestCase {
 		);
 	}
 
+	public function test_the_sanitizer_keeps_italic_titles_like_the_js(): void {
+		// Same inputs and outputs as src/lib/annotation.test.js.
+		$this->assertSame(
+			"Starts from <i>The Human Condition</i> and <i>Deschooling Society</i>, bold dropped.\n\nA  and a stray tag.",
+			self::annote( "Starts from <em>The Human Condition</em> and <i>Deschooling Society</i>, <b>bold</b> dropped.\n\nA <i></i> and a stray <i>tag." )
+		);
+		$this->assertSame( "A B and one\ntwo", self::annote( "<i>A <b>B</b></i> and <i>one\ntwo</i>" ) );
+	}
+
+	public function test_italic_runs_render_as_i_and_drop_from_ris(): void {
+		$this->assertSame(
+			'From <i>Planet Dialectics</i>, 1999 &amp; &lt;here>.',
+			bibliography_builder_save_annotation_html( 'From <i>Planet Dialectics</i>, 1999 & <here>.' )
+		);
+		$this->assertSame(
+			'Reads The Human Condition. Twice.',
+			bibliography_builder_save_ris_annotation( array( 'annote' => "Reads <i>The Human Condition</i>.\n\nTwice." ) )
+		);
+	}
+
 	public function test_paragraphs_and_ris_value(): void {
 		$csl = array( 'annote' => " One.\r\n \r\nTwo,\nstill two.\n\n\n\nThree. " );
 
@@ -121,7 +141,7 @@ final class AnnotationsTest extends TestCase {
 
 		$this->assertStringContainsString(
 			'<li id="ref-ngai"><span class="bibliography-builder-entry-text" style="font-style:normal">Ngai, Sianne. Ugly Feelings. Harvard University Press, 2005.</span>'
-				. '<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em">A one-paragraph note.</p></li>',
+				. '<p class="bibliography-builder-annotation" style="margin:0.4em 0 0 2em;font-size:0.9em">A one-paragraph note.</p></li>',
 			$html
 		);
 		$this->assertSame( 4, substr_count( $html, '<p class="bibliography-builder-annotation" style=' ) );

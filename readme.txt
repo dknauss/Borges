@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, references, academic, apa
 Requires at least: 6.4
 Tested up to: 7.1
-Stable tag: 1.22.0
+Stable tag: 1.23.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -175,6 +175,12 @@ DOI input connects to the **Crossref REST API** (https://api.crossref.org/) to r
 * Crossref privacy policy: https://www.crossref.org/privacy/
 * Crossref terms of service: https://www.crossref.org/terms/
 
+When Crossref has no record for a DOI, as for most datasets, software releases, and repository deposits (Zenodo, figshare, Dryad), the DOI is looked up through the plugin's authenticated WordPress REST proxy in **DataCite's content negotiation service** (https://api.datacite.org/dois/). The proxy uses a fixed upstream host and validates the DOI before making the outbound request. Only the DOI is sent.
+
+* DataCite content negotiation: https://support.datacite.org/docs/datacite-content-resolver
+* DataCite privacy policy: https://datacite.org/privacy-policy/
+* DataCite terms and conditions: https://datacite.org/terms-and-conditions/
+
 **PubMed/PMID and PubMed Central/PMCID metadata**
 
 PubMed/PMID and PubMed Central/PMCID input connects through the plugin's authenticated WordPress REST proxy to the **NCBI/PMC Literature Citation Exporter** CSL endpoints. The proxy uses a fixed upstream host and validates the identifier as numeric before making the outbound request. Only the identifier is sent.
@@ -211,6 +217,14 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 * Internet Archive terms of use: https://archive.org/about/terms.php
 
 == Changelog ==
+
+= 1.23.0 =
+* **Added:** annotations can set titles in italics. In the Annotation field, put a title between asterisks, *Like This*, and it shows in italics under the entry.
+* **Added:** ABNT and OSCOLA citations paste as text.
+* **Added:** DOIs registered with DataCite, such as datasets and software, now resolve.
+* **Changed:** annotations are set off from their citations: a little smaller, in a softer color, and in roman type, lined up under the entry. Themes can restyle them with the `.bibliography-builder-annotation` class.
+* **Fixed:** confirmations appear in the editor’s notices at the bottom of the screen, so the citation list no longer jumps.
+* **Fixed:** in sentence-case styles, words protected by braces in BibTeX or by Zotero keep their capitals.
 
 = 1.22.0 =
 * **Changed:** Borges now requires PHP 8.1 or later. PHP 7.4 and 8.0 no longer get security fixes. Sites on an older PHP version stay on 1.21.0, because WordPress doesn’t offer an update that needs a newer PHP than the server runs.
@@ -319,6 +333,9 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/dknauss/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.23.0 =
+Annotations can set titles in italics and are set off from their citations; DataCite DOIs resolve; ABNT and OSCOLA citations paste as text. Existing blocks stay valid. No configuration changes required.
 
 = 1.22.0 =
 Requires PHP 8.1 or later. Sites running PHP 7.4 or 8.0 stay on 1.21.0: WordPress won’t offer this update until the server runs PHP 8.1 or newer. Software entries keep their version and access date, and book reviews print the work they review. Existing blocks stay valid. No configuration changes required.

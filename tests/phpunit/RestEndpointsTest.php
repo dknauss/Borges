@@ -53,7 +53,7 @@ final class RestEndpointsTest extends TestCase {
 		bibliography_builder_register_rest_routes();
 		$routes = $GLOBALS['bibliography_builder_test_rest_routes'];
 
-		$this->assertCount( 13, $routes );
+		$this->assertCount( 14, $routes );
 		$this->assertSame( 'bibliography/v1', $routes[0]['namespace'] );
 		$this->assertSame( '/format', $routes[0]['route'] );
 		$this->assertSame( '/pmid/(?P<pmid>\d{1,8})', $routes[1]['route'] );
@@ -119,6 +119,16 @@ final class RestEndpointsTest extends TestCase {
 		$this->assertTrue( $archive_arg['validate_callback']( 'ark:/13960/t6k09s648' ) );
 		$this->assertFalse( $archive_arg['validate_callback']( '../metadata' ) );
 		$this->assertFalse( $archive_arg['validate_callback']( array( 'limitstomedicine00illi' ) ) );
+
+		$this->assertSame( '/datacite', $routes[13]['route'] );
+		$this->assertSame( 'bibliography_builder_rest_resolve_datacite', $routes[13]['args']['callback'] );
+		$this->assertSame( 'bibliography_builder_rest_datacite_permissions_check', $routes[13]['args']['permission_callback'] );
+
+		$datacite_arg = $routes[13]['args']['args']['doi'];
+		$this->assertTrue( $datacite_arg['validate_callback']( '10.5281/zenodo.3509134' ) );
+		$this->assertTrue( $datacite_arg['validate_callback']( 'https://doi.org/10.5061/dryad.8515' ) );
+		$this->assertFalse( $datacite_arg['validate_callback']( '../../etc/passwd' ) );
+		$this->assertFalse( $datacite_arg['validate_callback']( array( '10.5281/zenodo.3509134' ) ) );
 	}
 
 	public function test_published_posts_are_publicly_readable(): void {
