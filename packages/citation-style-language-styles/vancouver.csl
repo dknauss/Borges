@@ -10,7 +10,7 @@
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-US" demote-non-dropping-particle="sort-only" page-range-format="minimal" initialize-with-hyphen="true">
   <info>
     <title>Borges: Vancouver</title>
-    <id>https://github.com/dknauss/Borges/styles/vancouver</id>
+    <id>https://github.com/newlocalmedia/Borges/styles/vancouver</id>
     <author><name>Borges Bibliography Builder contributors</name></author>
     <category citation-format="numeric"/>
     <updated>2026-09-26T00:00:00+00:00</updated>

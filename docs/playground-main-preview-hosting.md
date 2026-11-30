@@ -13,7 +13,7 @@ be used by changing one URL in each blueprint.
 ## Option A: GitHub release asset, through Playground's CORS proxy
 
 ```
-https://wordpress-playground-cors-proxy.net/?https://github.com/dknauss/Borges/releases/download/main-preview/borges-bibliography-builder.zip
+https://wordpress-playground-cors-proxy.net/?https://github.com/newlocalmedia/Borges/releases/download/main-preview/borges-bibliography-builder.zip
 ```
 
 CI's `publish-main-preview` job uploads the ZIP to the rolling `main-preview`
@@ -37,7 +37,7 @@ which answers with a redirect that the browser can follow.
 ## Option B: GitHub Pages (in use)
 
 ```
-https://dknauss.github.io/Borges/main-preview/borges-bibliography-builder.zip
+https://newlocalmedia.github.io/Borges/main-preview/borges-bibliography-builder.zip
 ```
 
 CI's `publish-main-preview-pages` job runs after `publish-main-preview` and

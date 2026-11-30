@@ -19,7 +19,7 @@ Grafton, Anthony. The Footnote: A Curious History. Harvard University Press, 199
 “isPartOf.” Schema.org. Accessed October 27, 2026. https://schema.org/isPartOf.
 Jiménez, Enrique. “May the Reader Not Withhold the Tablet! On a Formula in Late Babylonian Colophons.” In Babel und Bibel 9, edited by L. Kogan, N. Koslova, S. Loesov, and S. Tishchenko, 227–242. Eisenbrauns, 2016. https://epub.ub.uni-muenchen.de/49554/1/Jimenez_May_the_Reader_Not_Withhold_the_Tablet.pdf.
 “Johannes Trithemius Publishes the Earliest Subject Bibliography, on Mostly on Ecclesiastical Writings.” HistoryofInformation.com. Accessed October 27, 2026. https://historyofinformation.com/detail.php?id=344.
-Knauss, Dan. “Add tools/markup-value: Measure What Borges Markup Gives Machines.” Borges Bibliography Builder, pull request #203. October 27, 2026. https://github.com/dknauss/Borges/pull/203.
+Knauss, Dan. “Add tools/markup-value: Measure What Borges Markup Gives Machines.” Borges Bibliography Builder, pull request #203. October 27, 2026. https://github.com/newlocalmedia/Borges/pull/203.
 Knauss, Dan. “The Page Is an Interface.” Marginalia. October 25, 2026. https://m.arginalia.com/the-page-is-an-interface/.
 Knauss, Dan. “What Citation Markup Gives Machines.” Bad Sector. October 2026. https://badsector.blog/what-citation-markup-gives-machines/.
 Lichtheim, Miriam. Ancient Egyptian Literature: A Book of Readings. Vol. 2. University of California Press, 1976.

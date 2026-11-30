@@ -1,5 +1,5 @@
 === Borges Bibliography Builder ===
-Contributors: dpknauss
+Contributors: dpknauss, newlocalmedia
 Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, references, academic, apa
 Requires at least: 6.4
@@ -19,7 +19,7 @@ Borges turns a DOI, a PubMed ID, an ISBN, an export from Zotero or EndNote, or a
 
 Borges is for writers, scholars, students, journals, libraries, and anyone publishing with sources on WordPress. There is nothing to configure and no account to create. Your bibliographies are saved as plain HTML in your posts, so they stay readable even if you switch the plugin off.
 
-**[Try it in your browser](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json)** before you install. It opens a demo post in a disposable WordPress site.
+**[Try it in your browser](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)** before you install. It opens a demo post in a disposable WordPress site.
 
 = What you can do =
 
@@ -122,11 +122,11 @@ PHP 8.1 or later and WordPress 6.4 or later. Borges is tested up to WordPress 7.
 
 = Can developers read or change bibliographies over the REST API or WP-CLI? =
 
-Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/dknauss/Borges#rest-api) for details.
+Yes. Borges offers read-only REST endpoints for every bibliography in a post (as JSON, plain text, or CSL-JSON), WordPress Abilities, and `wp borges` commands. Write routes that add, change, and restyle citations are available when a developer turns them on with the `bibliography_builder_enable_write_routes` filter. See the [REST API section of the README](https://github.com/newlocalmedia/Borges#rest-api) for details.
 
 = Which translations are available? =
 
-The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on translate.wordpress.org. See [Language Support](https://github.com/dknauss/Borges#language-support) in the README for the seed translation files included with the plugin.
+The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on translate.wordpress.org. See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.
 
 == Screenshots ==
 
@@ -148,7 +148,7 @@ Borges formats your bibliography in the editor and saves it as plain HTML in you
 * **About 4 KB of front-end assets** (a small script and stylesheet), loaded only on pages with a bibliography.
 * **Nothing left behind.** No settings, custom tables, post types, or scheduled tasks. Lookups made while editing are cached briefly and cleared on delete.
 
-Details, including installed size, are in the [Footprint & Performance section of the README](https://github.com/dknauss/Borges#footprint--performance).
+Details, including installed size, are in the [Footprint & Performance section of the README](https://github.com/newlocalmedia/Borges#footprint--performance).
 
 == Known Limitations ==
 
@@ -158,7 +158,7 @@ Details, including installed size, are in the [Footprint & Performance section o
 
 Full developer documentation, source code, issue tracker, and contribution guidelines are on GitHub:
 
-[https://github.com/dknauss/Borges](https://github.com/dknauss/Borges)
+[https://github.com/newlocalmedia/Borges](https://github.com/newlocalmedia/Borges)
 
 Bug reports, feature requests, and pull requests are welcome. See CONTRIBUTING.md in the repository for development setup, coding standards, and the PR process.
 
@@ -330,7 +330,7 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 * **Fixed:** Chinese, Japanese, and Korean author names, and names with a gloss in parentheses, are kept whole in book lookups; a leading Dr., Prof., Mr., Mrs., Ms., Mx., or Rev. is dropped.
 
 = Earlier versions =
-For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/dknauss/Borges/blob/main/CHANGELOG.md).
+For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
 

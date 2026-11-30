@@ -1,14 +1,14 @@
 <?php
 /**
  * Plugin Name:       Borges Bibliography Builder
- * Plugin URI:        https://github.com/dknauss/Borges/
+ * Plugin URI:        https://github.com/newlocalmedia/Borges/
  * Description:       Create accessible bibliographies from DOI, PubMed, BibTeX, CSL-JSON, and free text; export RIS.
  * Version:           1.23.0
  * Requires at least: 6.4
  * Tested up to:      7.1
  * Requires PHP:      8.1
- * Author:            Dan Knauss
- * Author URI:        https://dan.knauss.ca/
+ * Author:            New Local Media
+ * Author URI:        https://newlocalmedia.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       borges-bibliography-builder

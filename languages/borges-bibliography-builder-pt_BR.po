@@ -20,17 +20,17 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: bibliography-builder.php
-msgid "https://github.com/dknauss/Borges/"
+msgid "https://github.com/newlocalmedia/Borges/"
 msgstr ""
 
 #. Author of the plugin
 #: bibliography-builder.php
-msgid "Dan Knauss"
+msgid "New Local Media"
 msgstr ""
 
 #. Author URI of the plugin
 #: bibliography-builder.php
-msgid "https://dan.knauss.ca/"
+msgid "https://newlocalmedia.com/"
 msgstr ""
 
 #. translators: %s: PHP extension name.

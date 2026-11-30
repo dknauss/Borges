@@ -28,7 +28,7 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "url",
-				"url": "https://dknauss.github.io/Borges/main-preview/borges-bibliography-builder.zip"
+				"url": "https://newlocalmedia.github.io/Borges/main-preview/borges-bibliography-builder.zip"
 			},
 			"options": {
 				"activate": true,
@@ -55,7 +55,7 @@
 			"path": "/wordpress/wp-content/mu-plugins/borges-write-api.php",
 			"data": {
 				"resource": "url",
-				"url": "https://raw.githubusercontent.com/dknauss/Borges/main/playground/dev/borges-write-api.php"
+				"url": "https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/dev/borges-write-api.php"
 			}
 		},
 		{
@@ -63,7 +63,7 @@
 			"path": "/wordpress/wp-content/mu-plugins/borges-write-api-console.js",
 			"data": {
 				"resource": "url",
-				"url": "https://raw.githubusercontent.com/dknauss/Borges/main/playground/dev/borges-write-api-console.js"
+				"url": "https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/dev/borges-write-api-console.js"
 			}
 		},
 		{

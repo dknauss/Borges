@@ -2,17 +2,17 @@
 
 ![](.wordpress-org/banner-1544x500.png)
 
-[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/dknauss/Borges)](https://github.com/dknauss/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
-[![WordPress tested](https://img.shields.io/badge/WordPress-6.4%E2%80%937.1-21759b.svg?logo=wordpress&logoColor=white)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![PHP tested](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4.svg?logo=php&logoColor=white)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![CI](https://github.com/dknauss/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/ci.yml)
-[![Runtime matrix](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![CodeQL](https://github.com/dknauss/Borges/actions/workflows/codeql.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/codeql.yml)
+[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/dknauss/Borges)](https://github.com/newlocalmedia/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
+[![WordPress tested](https://img.shields.io/badge/WordPress-6.4%E2%80%937.1-21759b.svg?logo=wordpress&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![PHP tested](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4.svg?logo=php&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![CI](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml)
+[![Runtime matrix](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![CodeQL](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml)
 [![codecov](https://codecov.io/gh/dknauss/Borges/branch/main/graph/badge.svg?token=2MSXL46VTF)](https://codecov.io/gh/dknauss/Borges)
-[![Playground: Release](https://img.shields.io/badge/Playground-Release-3858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json)
-[![Playground: Main build](https://img.shields.io/badge/Playground-Main%20build-8858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-main.json)
+[![Playground: Release](https://img.shields.io/badge/Playground-Release-3858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)
+[![Playground: Main build](https://img.shields.io/badge/Playground-Main%20build-8858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json)
 [![WordPress.org](https://img.shields.io/badge/WordPress.org-Install-21759b.svg?logo=wordpress&logoColor=white)](https://wordpress.org/plugins/borges-bibliography-builder/)
-[![Storybook](https://img.shields.io/badge/Storybook-Components-ff4785.svg?logo=storybook&logoColor=white)](https://dknauss.github.io/Borges/storybook/)
+[![Storybook](https://img.shields.io/badge/Storybook-Components-ff4785.svg?logo=storybook&logoColor=white)](https://newlocalmedia.github.io/Borges/storybook/)
 
 Borges Bibliography Builder is named after Jorge Luis Borges (1899–1986), the Argentine writer, essayist, poet, and librarian whose work imagined infinite libraries, invented books, and self-referential labyrinths.
 
@@ -26,8 +26,8 @@ Just write out your citations or paste DOIs, PubMed/PMID identifiers, and BibTeX
 
 Install the public release from [WordPress.org](https://wordpress.org/plugins/borges-bibliography-builder/), or launch a disposable WordPress instance with the plugin preinstalled — no setup, no database, and gone when you close the tab. Two Playground demos are available:
 
-- **[Try the released version](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json)** — installs the latest GitHub Release ZIP (the same build published to WordPress.org) through the WordPress Playground CORS proxy. Use this to try the current stable plugin.
-- **[Try the current main build](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-main.json)** — installs the development build of the `main` branch from the rolling `main-preview` pre-release, which CI refreshes on every push to `main`. Use this to preview unreleased changes ahead of the next release; it is not a stable build.
+- **[Try the released version](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)** — installs the latest GitHub Release ZIP (the same build published to WordPress.org) through the WordPress Playground CORS proxy. Use this to try the current stable plugin.
+- **[Try the current main build](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json)** — installs the development build of the `main` branch from the rolling `main-preview` pre-release, which CI refreshes on every push to `main`. Use this to preview unreleased changes ahead of the next release; it is not a stable build.
 
 If Playground stops with “Ooops! WordPress Playground had a hiccup!” or the editor opens blank, choose **Try again** or reload. That comes from Playground itself in Chrome and other Chromium browsers ([WordPress/wordpress-playground#4419](https://github.com/WordPress/wordpress-playground/issues/4419)), not from the demo; in Chrome, DevTools → Application → Service Workers → **Update** clears it for good, and Firefox and Safari aren't affected.
 
@@ -410,7 +410,7 @@ Multisite runtime smoke coverage is included in CI. SQLite is not currently part
 - [Plugin specification](./SPEC.md)
 - [Changelog](./CHANGELOG.md)
 - [WordPress.org plugin listing](https://wordpress.org/plugins/borges-bibliography-builder/)
-- [GitHub releases](https://github.com/dknauss/Borges/releases)
+- [GitHub releases](https://github.com/newlocalmedia/Borges/releases)
 - [Release readiness checklist](./docs/release-readiness-checklist.md)
 - [WordPress.org SVN deploy checklist](./docs/wporg-svn-checklist.md) — maintainer-facing notes
 - [Playground blueprint](./playground/blueprint.json) — GitHub demo Blueprint (released version); keep its `features.intl` and `phpExtensionBundles` settings aligned with `.wordpress-org/blueprints/blueprint.json` for WordPress.org previews.
@@ -425,8 +425,8 @@ WordPress.org branding assets live in [.wordpress-org](./.wordpress-org/), and t
 The Playground demos and WordPress.org Preview all rely on the PHP formatter used by the editor REST endpoint. That formatter uses `citeproc-php`, which requires PHP `intl`. Keep the Blueprint files in sync:
 
 - `playground/blueprint.json` powers the GitHub README (Release badge) and WordPress.org readme demo link; it installs the latest GitHub Release ZIP through the WordPress Playground CORS proxy so the demo exercises the packaged release artifact without direct GitHub asset CORS failures.
-- `playground/blueprint-write-api.json` is for development only and is not linked from any badge. It boots the main build with the opt-in citation write routes enabled, and adds a `borgesWrite` helper to the block editor's browser console (`playground/dev/`, fetched from `main`). Open it with `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-write-api.json`.
-- `playground/blueprint-main.json` powers the GitHub README Main-build badge; it installs `borges-bibliography-builder.zip` directly from GitHub Pages (`https://dknauss.github.io/Borges/main-preview/`), which sends CORS headers, so it does not go through the CORS proxy. CI's `publish-main-preview` job refreshes the rolling `main-preview` pre-release on every push to `main` — after the full CI suite passes, and only when the commit is still `main`'s tip — and `publish-main-preview-pages` then deploys the same ZIP to Pages; the `package-release` job just builds and uploads the artifact both consume (`git:directory` is unavailable in live Playground). The release asset, through the proxy, remains a fallback; [docs/playground-main-preview-hosting.md](./docs/playground-main-preview-hosting.md) compares the two and says how to switch.
+- `playground/blueprint-write-api.json` is for development only and is not linked from any badge. It boots the main build with the opt-in citation write routes enabled, and adds a `borgesWrite` helper to the block editor's browser console (`playground/dev/`, fetched from `main`). Open it with `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-write-api.json`.
+- `playground/blueprint-main.json` powers the GitHub README Main-build badge; it installs `borges-bibliography-builder.zip` directly from GitHub Pages (`https://newlocalmedia.github.io/Borges/main-preview/`), which sends CORS headers, so it does not go through the CORS proxy. CI's `publish-main-preview` job refreshes the rolling `main-preview` pre-release on every push to `main` — after the full CI suite passes, and only when the commit is still `main`'s tip — and `publish-main-preview-pages` then deploys the same ZIP to Pages; the `package-release` job just builds and uploads the artifact both consume (`git:directory` is unavailable in live Playground). The release asset, through the proxy, remains a fallback; [docs/playground-main-preview-hosting.md](./docs/playground-main-preview-hosting.md) compares the two and says how to switch.
 - `.wordpress-org/blueprints/blueprint.json` deploys to WordPress.org SVN as `assets/blueprints/blueprint.json` for the plugin-directory Preview button. WordPress.org installs the plugin automatically in that preview, so this blueprint does not install Borges itself.
 - All three files intentionally declare `phpExtensionBundles: ["kitchen-sink"]` and `features: { "networking": true, "intl": true }`. The bundle form follows WordPress.org Preview documentation; the `features.intl` flag is required by the live browser Playground runtime so formatter requests do not fall back with `bibliography_builder_formatter_extension_missing`.
 

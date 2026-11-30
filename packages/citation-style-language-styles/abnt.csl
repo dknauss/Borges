@@ -18,7 +18,7 @@
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="pt-BR" demote-non-dropping-particle="never" page-range-format="expanded">
   <info>
     <title>Borges: ABNT NBR 6023</title>
-    <id>https://github.com/dknauss/Borges/styles/abnt</id>
+    <id>https://github.com/newlocalmedia/Borges/styles/abnt</id>
     <author><name>Borges Bibliography Builder contributors</name></author>
     <category citation-format="author-date"/>
     <updated>2026-10-05T00:00:00+00:00</updated>

@@ -28,7 +28,7 @@ Playground's guide is "Host your own Playground" in its developer docs
   WordPress version and one PHP version the demos use.
 - **Domain root:** the production build uses Vite's base `/`, so it has to be
   served from the root of a domain or subdomain. It cannot live under
-  `dknauss.github.io/Borges/`, beside the main-preview ZIP.
+  `newlocalmedia.github.io/Borges/`, beside the main-preview ZIP.
 - **Hosts:**
   - GitHub Pages caps a site at 1 GB, so only a trimmed build fits. A Pages
     site at a domain root means a new user or organization site
