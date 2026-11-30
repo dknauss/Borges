@@ -293,15 +293,31 @@ function bibliography_builder_get_formatter_style_cache_payload( $style_key, $st
 /**
  * Build a stable cache key for a full bibliography formatting request.
  *
- * @param array  $csl_items CSL-JSON items.
- * @param string $style_key Requested style key.
- * @param array  $style     Formatter style definition.
+ * @since 1.24.0 Accepts `$layout` and `$locators`.
+ *
+ * @param array    $csl_items CSL-JSON items.
+ * @param string   $style_key Requested style key.
+ * @param array    $style     Formatter style definition.
+ * @param string   $layout    `bibliography` (the default) or `citation`.
+ * @param string[] $locators  Pinpoints, by item index (citation layout).
  * @return string
  */
-function bibliography_builder_get_formatter_cache_key( $csl_items, $style_key, $style ) {
+function bibliography_builder_get_formatter_cache_key(
+	$csl_items,
+	$style_key,
+	$style,
+	$layout = 'bibliography',
+	$locators = array()
+) {
 	$payload = array( 'version' => 6 )
 		+ bibliography_builder_get_formatter_style_cache_payload( $style_key, $style )
-		+ array( 'csl_items' => bibliography_builder_sort_for_cache_key( array_values( $csl_items ) ) );
+		+ array( 'csl_items' => bibliography_builder_sort_for_cache_key( array_values( $csl_items ) ) )
+		// Bibliography keys are unchanged from earlier releases, so their
+		// cached responses stay valid.
+		+ ( 'citation' === $layout ? array(
+			'layout'   => 'citation',
+			'locators' => array_values( $locators ),
+		) : array() );
 
 	return 'format_' . bibliography_builder_hash_cache_payload( $payload );
 }
@@ -313,12 +329,18 @@ function bibliography_builder_get_formatter_cache_key( $csl_items, $style_key, $
  * so its text depends only on its own CSL item and the style. The map lets a
  * request whose list changed by one entry render only that entry.
  *
+ * @since 1.24.0 Accepts `$layout`.
+ *
  * @param string $style_key Requested style key.
  * @param array  $style     Formatter style definition.
+ * @param string $layout    `bibliography` (the default) or `citation`.
  * @return string
  */
-function bibliography_builder_get_formatter_entry_map_key( $style_key, $style ) {
-	$payload = array( 'version' => 4 ) + bibliography_builder_get_formatter_style_cache_payload( $style_key, $style );
+function bibliography_builder_get_formatter_entry_map_key( $style_key, $style, $layout = 'bibliography' ) {
+	$payload = array( 'version' => 4 )
+		+ bibliography_builder_get_formatter_style_cache_payload( $style_key, $style )
+		// One map per layout; the bibliography's key is unchanged.
+		+ ( 'citation' === $layout ? array( 'layout' => 'citation' ) : array() );
 
 	return 'entries_' . bibliography_builder_hash_cache_payload( $payload );
 }
@@ -326,12 +348,17 @@ function bibliography_builder_get_formatter_entry_map_key( $style_key, $style ) 
 /**
  * Key for one CSL item in a style's entry map.
  *
- * @param mixed $csl_item CSL-JSON item.
+ * @since 1.24.0 Accepts `$locator`.
+ *
+ * @param mixed  $csl_item CSL-JSON item.
+ * @param string $locator  Pinpoint (citation layout), or ''.
  * @return string
  */
-function bibliography_builder_get_formatter_entry_hash( $csl_item ) {
+function bibliography_builder_get_formatter_entry_hash( $csl_item, $locator = '' ) {
 	return bibliography_builder_hash_cache_payload(
 		array( 'item' => bibliography_builder_sort_for_cache_key( $csl_item ) )
+		// A full note ends with its pinpoint, so it is part of the key.
+		+ ( '' !== $locator ? array( 'locator' => $locator ) : array() )
 	);
 }
 
@@ -768,21 +795,52 @@ function bibliography_builder_assign_year_suffixes( $csl_items, $style_key ) {
 }
 
 /**
- * Format CSL-JSON items as plain-text bibliography entries.
+ * Format CSL-JSON items as plain-text bibliography entries, or, with the
+ * `citation` layout, as full notes.
  *
- * @param array  $csl_items CSL-JSON objects.
- * @param string $style_key Citation style key.
+ * The citation layout is the first note citing a work in a notes style
+ * (Chicago Notes-Bibliography, OSCOLA): each item rendered on its own, with
+ * its pinpoint, as a first citation. Borges works out note positions itself,
+ * so later notes never come from here. Only notes styles have the layout.
+ *
+ * @since 1.24.0 Accepts `$layout` and `$locators`.
+ *
+ * @param array    $csl_items CSL-JSON objects.
+ * @param string   $style_key Citation style key.
+ * @param string   $layout    `bibliography` (the default) or `citation`.
+ * @param string[] $locators  Citation layout: the pinpoint for each item, by
+ *                            index; missing or '' for none.
  * @return array|WP_Error Array of formatted text strings in input order.
  */
-function bibliography_builder_format_csl_items( $csl_items, $style_key ) {
+function bibliography_builder_format_csl_items(
+	$csl_items,
+	$style_key,
+	$layout = 'bibliography',
+	$locators = array()
+) {
 	$style = bibliography_builder_get_formatter_style_definition( sanitize_key( $style_key ) );
+
+	if ( 'citation' === $layout ) {
+		if ( ! bibliography_builder_style_has_note_layout( $style ) ) {
+			return new WP_Error(
+				'bibliography_builder_formatter_no_note_layout',
+				__( 'This citation style has no footnote form.', 'borges-bibliography-builder' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		$locators = bibliography_builder_normalize_format_locators( $locators, count( $csl_items ) );
+	} else {
+		$layout   = 'bibliography';
+		$locators = array();
+	}
 
 	if ( $style['yearSuffix'] ) {
 		$csl_items = bibliography_builder_assign_year_suffixes( $csl_items, sanitize_key( $style_key ) );
 	}
 
 	$started   = microtime( true );
-	$cache_key = bibliography_builder_get_formatter_cache_key( $csl_items, $style_key, $style );
+	$cache_key = bibliography_builder_get_formatter_cache_key( $csl_items, $style_key, $style, $layout, $locators );
 	$cached    = bibliography_builder_cache_get( $cache_key, 'bibliography_builder_formatter' );
 
 	if ( $cached['hit'] && is_array( $cached['value'] ) ) {
@@ -796,7 +854,7 @@ function bibliography_builder_format_csl_items( $csl_items, $style_key ) {
 	}
 
 	// Entries already formatted in this style, from this or another list.
-	$map_key    = bibliography_builder_get_formatter_entry_map_key( $style_key, $style );
+	$map_key    = bibliography_builder_get_formatter_entry_map_key( $style_key, $style, $layout );
 	$map_cached = bibliography_builder_cache_get( $map_key, 'bibliography_builder_formatter' );
 	$entry_map  = $map_cached['hit'] && is_array( $map_cached['value'] ) ? $map_cached['value'] : array();
 	$hashes     = array();
@@ -804,7 +862,10 @@ function bibliography_builder_format_csl_items( $csl_items, $style_key ) {
 	$missing    = array();
 
 	foreach ( array_values( $csl_items ) as $index => $item ) {
-		$hashes[ $index ] = bibliography_builder_get_formatter_entry_hash( $item );
+		$hashes[ $index ] = bibliography_builder_get_formatter_entry_hash(
+			$item,
+			isset( $locators[ $index ] ) ? $locators[ $index ] : ''
+		);
 
 		if ( isset( $entry_map[ $hashes[ $index ] ] ) && is_string( $entry_map[ $hashes[ $index ] ] ) ) {
 			$formatted[ $index ] = $entry_map[ $hashes[ $index ] ];
@@ -821,7 +882,7 @@ function bibliography_builder_format_csl_items( $csl_items, $style_key ) {
 
 	if ( array() !== $missing ) {
 		$started  = microtime( true );
-		$rendered = bibliography_builder_render_csl_items( $missing, $style );
+		$rendered = bibliography_builder_render_csl_items( $missing, $style, $layout, $locators );
 
 		bibliography_builder_format_timing(
 			'render',
@@ -870,11 +931,15 @@ function bibliography_builder_format_csl_items( $csl_items, $style_key ) {
 /**
  * Render CSL-JSON items with citeproc-php, one entry at a time.
  *
- * @param array<int, mixed> $csl_items CSL-JSON objects, keyed by their index in the request.
- * @param array             $style     Formatter style definition.
+ * @since 1.24.0 Accepts `$layout` and `$locators`.
+ *
+ * @param array<int, mixed>  $csl_items CSL-JSON objects, keyed by their index in the request.
+ * @param array              $style     Formatter style definition.
+ * @param string             $layout    `bibliography` (the default) or `citation`.
+ * @param array<int, string> $locators  Citation layout: pinpoints keyed like $csl_items.
  * @return array<int, string>|WP_Error Formatted text keyed like $csl_items.
  */
-function bibliography_builder_render_csl_items( $csl_items, $style ) {
+function bibliography_builder_render_csl_items( $csl_items, $style, $layout = 'bibliography', $locators = array() ) {
 	$available = bibliography_builder_ensure_formatter_available();
 
 	if ( is_wp_error( $available ) ) {
@@ -928,6 +993,10 @@ function bibliography_builder_render_csl_items( $csl_items, $style ) {
 			$item_array['container-title-short'] = str_replace( '.', '', $item_array['container-title-short'] );
 		}
 
+		if ( 'citation' === $layout && isset( $style['template'] ) && 'oscola' === $style['template'] ) {
+			$item_array = bibliography_builder_oscola_note_names( $item_array );
+		}
+
 		$item_array['id']         = 'bibliography-builder-format-' . $index;
 		$prepared_items[ $index ] = $item_array;
 	}
@@ -977,8 +1046,29 @@ function bibliography_builder_render_csl_items( $csl_items, $style ) {
 		$html      = '';
 		$formatter = new Bibliography_Builder_Reusable_CiteProc( $style_xml, $style['locale'], $markup_extension );
 
-		foreach ( $items_for_formatter as $item_for_formatter ) {
-			$html .= $formatter->render( array( $item_for_formatter ), 'bibliography' );
+		$indexes = array_keys( $prepared_items );
+
+		foreach ( $items_for_formatter as $position => $item_for_formatter ) {
+			if ( 'citation' !== $layout ) {
+				$html .= $formatter->render( array( $item_for_formatter ), 'bibliography' );
+				continue;
+			}
+
+			// A citation has no csl-entry wrapper, so add the one the
+			// bibliography gets, for the same extraction.
+			$index         = $indexes[ $position ];
+			$citation_item = array( 'id' => $item_for_formatter->id );
+
+			if ( isset( $locators[ $index ] ) && '' !== $locators[ $index ] ) {
+				// The pinpoint is printed as typed; the layouts add no label.
+				$citation_item['locator'] = $locators[ $index ];
+				$citation_item['label']   = 'page';
+			}
+
+			$html .= '<div class="csl-entry"><span data-borges-csl-id="'
+				. htmlspecialchars( (string) $item_for_formatter->id, ENT_QUOTES, 'UTF-8' ) . '">'
+				. $formatter->render( array( $item_for_formatter ), 'citation', array( (object) $citation_item ) )
+				. '</span></div>';
 		}
 	} catch ( Throwable $error ) {
 		return new WP_Error(
@@ -1010,4 +1100,78 @@ function bibliography_builder_render_csl_items( $csl_items, $style ) {
 	}
 
 	return $formatted;
+}
+
+/**
+ * Whether a style has the full-note (`citation`) layout: the notes styles,
+ * whose CSL files carry a <citation> written for Borges.
+ *
+ * @since 1.24.0
+ *
+ * @param array $style Formatter style definition.
+ * @return bool
+ */
+function bibliography_builder_style_has_note_layout( $style ) {
+	return isset( $style['family'] ) && 'notes' === $style['family'];
+}
+
+/**
+ * Pinpoints for a citation-layout request, one per item.
+ *
+ * Each is plain text, as the writer typed it in the editor's Cite popover
+ * (`data-locator`): tags are stripped, whitespace is collapsed, and it is cut
+ * to BIBLIOGRAPHY_BUILDER_MAX_LOCATOR_LENGTH characters. Anything that is not
+ * a string or number becomes ''.
+ *
+ * @since 1.24.0
+ *
+ * @param mixed $locators Pinpoints by item index.
+ * @param int   $count    Number of items.
+ * @return array<int, string>
+ */
+function bibliography_builder_normalize_format_locators( $locators, $count ) {
+	$locators   = is_array( $locators ) ? array_values( $locators ) : array();
+	$normalized = array();
+
+	for ( $index = 0; $index < $count; $index++ ) {
+		$value = isset( $locators[ $index ] ) ? $locators[ $index ] : '';
+		$value = is_string( $value ) || is_int( $value ) || is_float( $value ) ? (string) $value : '';
+		$value = trim( (string) preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $value ) ) );
+
+		$normalized[ $index ] = mb_substr( $value, 0, BIBLIOGRAPHY_BUILDER_MAX_LOCATOR_LENGTH, 'UTF-8' );
+	}
+
+	return $normalized;
+}
+
+/**
+ * Given names as an OSCOLA footnote writes them: as in the work, but with no
+ * full stops after initials ("H.L.A." becomes "HLA", "Thomas J." becomes
+ * "Thomas J"). citeproc-php ignores `initialize="false"`, which would do this
+ * in the style.
+ *
+ * @since 1.24.0
+ *
+ * @param array $item CSL-JSON item, prepared for the formatter.
+ * @return array
+ */
+function bibliography_builder_oscola_note_names( $item ) {
+	foreach ( array( 'author', 'editor', 'translator', 'reviewed-author' ) as $variable ) {
+		if ( empty( $item[ $variable ] ) || ! is_array( $item[ $variable ] ) ) {
+			continue;
+		}
+
+		foreach ( $item[ $variable ] as $position => $name ) {
+			if ( is_array( $name ) && isset( $name['given'] ) && is_string( $name['given'] ) ) {
+				// An initial is a capital on its own: "H.L.A.", "J.", not "Jr.".
+				$item[ $variable ][ $position ]['given'] = (string) preg_replace(
+					'/(?<!\p{L})(\p{Lu})\./u',
+					'$1',
+					$name['given']
+				);
+			}
+		}
+	}
+
+	return $item;
 }
