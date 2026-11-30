@@ -318,6 +318,39 @@ export async function getPlacedSegments(
 	};
 }
 
+// How long to wait for core's footnote sync before writing the note anyway.
+const SYNC_TIMEOUT = 2000;
+
+/**
+ * Resolve once a condition on the stores holds, or after a timeout.
+ *
+ * @param {Object}        registry  Data registry.
+ * @param {() => boolean} condition Condition.
+ * @param {number}        timeout   Milliseconds.
+ * @return {Promise<boolean>} Whether the condition held.
+ */
+function waitFor( registry, condition, timeout ) {
+	if ( condition() ) {
+		return Promise.resolve( true );
+	}
+
+	return new Promise( ( resolve ) => {
+		let unsubscribe = () => {};
+		const timer = setTimeout( () => {
+			unsubscribe();
+			resolve( false );
+		}, timeout );
+
+		unsubscribe = registry.subscribe( () => {
+			if ( condition() ) {
+				clearTimeout( timer );
+				unsubscribe();
+				resolve( true );
+			}
+		} );
+	} );
+}
+
 /**
  * The first Footnotes block in a block tree, breadth first, as core finds it.
  *
@@ -343,11 +376,12 @@ function findFootnotesBlock( blocks ) {
 /**
  * Add a footnote at the caret holding a citation.
  *
- * The note goes into the `footnotes` meta first, then the marker into the
- * text, both in one batch, so core's footnote sync (which orders the notes
- * by their markers and keeps their content by ID) finds the note already
- * written. A Footnotes block is added at the end of the post when there is
- * none, as core's Footnote button does.
+ * The marker goes into the text first, with a Footnotes block at the end of
+ * the post when there is none, as core's Footnote button does. Core's
+ * footnote sync then adds an empty note for the marker to the `footnotes`
+ * meta, in marker order, and Borges fills it in. (Writing the note first
+ * does not work: the sync writes the meta it last rendered, dropping it.)
+ * Undo takes two steps: the note's text, then the marker.
  *
  * @since 1.24.0
  *
@@ -392,20 +426,6 @@ export async function citeInNewFootnote( {
 	const content = getNewNoteHtml( entry, locator, segments );
 
 	registry.batch( () => {
-		// Read the meta again: the fetch may have taken a moment.
-		const { meta, footnotes } = readFootnotes( registry.select, context );
-		const next = [ ...footnotes ];
-
-		next.splice( Math.min( place.noteIndex, next.length ), 0, {
-			id,
-			content,
-		} );
-		registry
-			.dispatch( CORE_STORE )
-			.editEntityRecord( 'postType', context.postType, context.postId, {
-				meta: { ...meta, footnotes: JSON.stringify( next ) },
-			} );
-
 		const withMarker = insertObject(
 			value,
 			{
@@ -450,6 +470,35 @@ export async function citeInNewFootnote( {
 				);
 		}
 	} );
+
+	// Core's footnote sync writes the `footnotes` meta from the blocks, with
+	// the meta it last rendered, so a note written before the marker is
+	// lost. Write the note once the sync has added the marker's empty entry.
+	await waitFor(
+		registry,
+		() =>
+			readFootnotes( registry.select, context ).footnotes.some(
+				( note ) => note.id === id
+			),
+		SYNC_TIMEOUT
+	);
+
+	const { meta, footnotes } = readFootnotes( registry.select, context );
+	const next = footnotes.some( ( note ) => note.id === id )
+		? footnotes.map( ( note ) =>
+				note.id === id ? { ...note, content } : note
+			)
+		: [
+				...footnotes.slice( 0, place.noteIndex ),
+				{ id, content },
+				...footnotes.slice( place.noteIndex ),
+			];
+
+	registry
+		.dispatch( CORE_STORE )
+		.editEntityRecord( 'postType', context.postType, context.postId, {
+			meta: { ...meta, footnotes: JSON.stringify( next ) },
+		} );
 
 	return { noteNumber: place.noteIndex + 1, fullNoteFailed };
 }

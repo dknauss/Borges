@@ -50,6 +50,7 @@ const paragraph = ( clientId, content ) => ( {
  */
 function fakeRegistry( state ) {
 	const calls = { edits: [], inserted: [] };
+	const listeners = new Set();
 	const stores = {
 		'core/block-editor': {
 			getSelectedBlockClientId: () => state.selected,
@@ -95,6 +96,25 @@ function fakeRegistry( state ) {
 							calls.inserted.push( { block, index, root } ),
 					},
 		batch: ( callback ) => callback(),
+		subscribe: ( listener ) => {
+			listeners.add( listener );
+
+			return () => listeners.delete( listener );
+		},
+		// What core's footnote sync does after a marker is added: an empty
+		// note for it, in marker order, from the meta it last rendered.
+		syncMarker: ( id, index ) => {
+			const notes = state.meta.footnotes
+				? JSON.parse( state.meta.footnotes )
+				: [];
+
+			notes.splice( index, 0, { id, content: '' } );
+			state.meta = {
+				...state.meta,
+				footnotes: JSON.stringify( notes ),
+			};
+			listeners.forEach( ( listener ) => listener() );
+		},
 	};
 }
 
@@ -348,7 +368,9 @@ describe( 'citeInNewFootnote', () => {
 		};
 		const registry = fakeRegistry( state );
 		const value = { ...create( { html: 'Two' } ), start: 3, end: 3 };
-		const onChange = jest.fn();
+		const onChange = jest.fn( () =>
+			setTimeout( () => registry.syncMarker( 'fn-new', 1 ) )
+		);
 		const result = await citeInNewFootnote( {
 			registry,
 			context: getFootnoteContext( registry.select ),
@@ -402,6 +424,7 @@ describe( 'citeInNewFootnote', () => {
 			registry,
 			context: getFootnoteContext( registry.select ),
 			value: { ...create( { html: 'One' } ), start: 3, end: 3 },
+			// No sync: the note is written after the wait, in its place.
 			onChange: jest.fn(),
 			entry: hartEntry,
 			locator: '',

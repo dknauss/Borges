@@ -35,7 +35,7 @@ async function ensurePluginActivated( page ) {
 
 	await expect( row ).toBeVisible();
 
-	const activate = row.getByRole( 'link', { name: /^Activate$/i } );
+	const activate = row.locator( 'a[href*="action=activate"]' );
 
 	if ( await activate.count() ) {
 		await activate.click();
@@ -94,9 +94,9 @@ async function citeInFootnote( page, canvas, clientId, locator ) {
 function readFootnotes( page ) {
 	return page.evaluate( () =>
 		JSON.parse(
-			window.wp.data.select( 'core/editor' ).getEditedPostAttribute(
-				'meta'
-			).footnotes || '[]'
+			window.wp.data
+				.select( 'core/editor' )
+				.getEditedPostAttribute( 'meta' ).footnotes || '[]'
 		)
 	);
 }
@@ -124,14 +124,11 @@ test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', as
 		const second = createBlock( 'core/paragraph', {
 			content: 'Officials accept the rule of recognition',
 		} );
-		const bibliography = createBlock(
-			'bibliography-builder/bibliography',
-			{
-				citationStyle: 'oscola',
-				bibliographyId: 'notes-e2e',
-				citations: [ citation ],
-			}
-		);
+		const bibliography = createBlock( 'bibliography-builder/bibliography', {
+			citationStyle: 'oscola',
+			bibliographyId: 'notes-e2e',
+			citations: [ citation ],
+		} );
 
 		editor.insertBlocks( [ first, second, bibliography ] );
 
@@ -152,9 +149,7 @@ test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', as
 		'<em>The Concept of Law</em> (Clarendon Press 1961) 135</a>.'
 	);
 	await expect( canvas.locator( 'sup.fn[data-fn]' ) ).toHaveCount( 1 );
-	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount(
-		1
-	);
+	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount( 1 );
 
 	await citeInFootnote( page, canvas, ids[ 1 ], '140' );
 
@@ -165,9 +160,37 @@ test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', as
 	expect( notes[ 1 ].content ).toContain( '>Hart (n 1) 140</a>.' );
 	// One Footnotes block, two notes.
 	await expect( canvas.locator( '.wp-block-footnotes' ) ).toHaveCount( 1 );
-	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount(
-		2
-	);
+	await expect( canvas.locator( '.wp-block-footnotes li' ) ).toHaveCount( 2 );
+
+	// Inside a note, Cite inserts the note form: a later citation here.
+	await canvas
+		.locator( '.wp-block-footnotes li' )
+		.nth( 1 )
+		.locator( '[contenteditable]' )
+		.click();
+	await page.keyboard.press( 'End' );
+	await page.keyboard.type( ' See also ' );
+	// Typing hides the block toolbar until the mouse moves.
+	await page.mouse.move( 10, 10 );
+	await page.mouse.move( 200, 200 );
+	await page
+		.getByRole( 'toolbar', { name: 'Block tools' } )
+		.getByRole( 'button', { name: 'More' } )
+		.click();
+	await page.getByRole( 'menuitem', { name: 'Cite' } ).click();
+
+	const popover = page.locator( '.bibliography-builder-citation-popover' );
+
+	await popover.getByRole( 'button', { name: /Hart/ } ).click();
+	await expect( popover.getByLabel( 'In a footnote' ) ).toHaveCount( 0 );
+	await popover
+		.getByLabel( 'Page, chapter or section (optional)' )
+		.fill( '150' );
+	await expect( popover ).toContainText( 'Inserts: Hart (n 1) 150' );
+	await popover.getByRole( 'button', { name: 'Insert citation' } ).click();
+	await expect
+		.poll( async () => ( await readFootnotes( page ) )[ 1 ].content )
+		.toContain( '>Hart (n 1) 150</a>' );
 
 	const link = await page.evaluate( async () => {
 		const { dispatch, select } = window.wp.data;
@@ -189,8 +212,10 @@ test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', as
 	await expect( footnotes.nth( 0 ) ).toContainText(
 		'The Concept of Law (Clarendon Press 1961) 135'
 	);
-	await expect( footnotes.nth( 1 ) ).toContainText( 'Hart (n 1) 140' );
+	await expect( footnotes.nth( 1 ) ).toContainText(
+		'Hart (n 1) 140. See also Hart (n 1) 150'
+	);
 	await expect(
-		footnotes.nth( 1 ).locator( 'a.bibliography-builder-citation' )
+		footnotes.nth( 1 ).locator( 'a.bibliography-builder-citation' ).first()
 	).toHaveAttribute( 'href', '#ref-hart' );
 } );
