@@ -1,5 +1,7 @@
 import {
+	getOscolaPinpoint,
 	getShortFormFamily,
+	getShortFormKind,
 	getShortFormSegments,
 	getShortFormText,
 	getShortName,
@@ -7,6 +9,7 @@ import {
 	getShortTitle,
 	getShortYear,
 	isItalicTitleType,
+	joinOscolaNames,
 	joinShortNames,
 } from './citation-short-form';
 
@@ -171,6 +174,134 @@ describe( 'notes family (Chicago short note)', () => {
 		expect( getShortFormText( single, style, { locator: ' 4 ' } ) ).toBe(
 			'Illich, “Tools for Conviviality,” 4'
 		);
+	} );
+} );
+
+describe( 'OSCOLA short form', () => {
+	const style = 'oscola';
+	const hart = {
+		type: 'book',
+		title: 'The Concept of Law',
+		author: [ { family: 'Hart', given: 'HLA' } ],
+		issued: { 'date-parts': [ [ 2012 ] ] },
+	};
+	const donoghue = {
+		type: 'legal_case',
+		title: 'Donoghue v Stevenson',
+		'title-short': 'Donoghue',
+		issued: { 'date-parts': [ [ 1932 ] ] },
+	};
+	const statute = {
+		type: 'legislation',
+		title: 'Human Rights Act',
+		issued: { 'date-parts': [ [ 1998 ] ] },
+	};
+
+	it( 'is its own kind, though OSCOLA is a notes style', () => {
+		expect( getShortFormKind( style ) ).toBe( 'oscola' );
+		expect( getShortFormFamily( style ) ).toBe( 'notes' );
+		expect( getShortFormKind( 'chicago-notes-bibliography' ) ).toBe(
+			'notes'
+		);
+		expect( getShortFormKind( 'apa-7' ) ).toBe( 'author-date' );
+		expect( getShortFormKind( 'ieee' ) ).toBe( 'numeric' );
+	} );
+
+	it( 'gives the surname, a space, and the pinpoint', () => {
+		expect( getShortFormText( hart, style ) ).toBe( 'Hart' );
+		expect( getShortFormText( hart, style, { locator: '135' } ) ).toBe(
+			'Hart 135'
+		);
+	} );
+
+	it( 'drops "p." and "pp." from the pinpoint and keeps the rest', () => {
+		expect( getShortFormText( hart, style, { locator: 'p. 135' } ) ).toBe(
+			'Hart 135'
+		);
+		expect(
+			getShortFormText( hart, style, { locator: 'pp. 135–40' } )
+		).toBe( 'Hart 135–40' );
+		expect( getOscolaPinpoint( '[47]' ) ).toBe( '[47]' );
+		expect( getOscolaPinpoint( 'ch 3' ) ).toBe( 'ch 3' );
+		expect( getOscolaPinpoint( 'p.' ) ).toBe( 'p.' );
+	} );
+
+	it( 'adds the cross-reference to the first note', () => {
+		expect(
+			getShortFormText( hart, style, { locator: '140', firstNote: 1 } )
+		).toBe( 'Hart (n 1) 140' );
+		expect( getShortFormText( hart, style, { firstNote: 5 } ) ).toBe(
+			'Hart (n 5)'
+		);
+		expect( getShortFormText( hart, style, { firstNote: 0 } ) ).toBe(
+			'Hart'
+		);
+	} );
+
+	it( 'cites a case by its italic short name', () => {
+		expect(
+			getShortFormSegments( donoghue, style, {
+				locator: '580',
+				firstNote: 3,
+			} )
+		).toEqual( [
+			{ text: 'Donoghue', italic: true },
+			{ text: ' (n 3) 580', italic: false },
+		] );
+	} );
+
+	it( 'cites legislation by its title, with no cross-reference', () => {
+		expect(
+			getShortFormSegments( statute, style, {
+				locator: 's 3',
+				firstNote: 2,
+			} )
+		).toEqual( [ { text: 'Human Rights Act 1998, s 3', italic: false } ] );
+		expect(
+			getShortFormText(
+				{
+					type: 'regulation',
+					title: 'Air Navigation Order 2016',
+					issued: { 'date-parts': [ [ 2017 ] ] },
+				},
+				style
+			)
+		).toBe( 'Air Navigation Order 2016' );
+		expect(
+			getShortFormText( { type: 'treaty', title: 'ECHR' }, style, {
+				locator: 'art 8',
+			} )
+		).toBe( 'ECHR, art 8' );
+	} );
+
+	it( 'quotes an untitled-author article in single quotation marks', () => {
+		expect(
+			getShortFormText(
+				{ type: 'article-journal', title: 'Anonymous Note: Part 1' },
+				style,
+				{ locator: '9' }
+			)
+		).toBe( '‘Anonymous Note’ 9' );
+	} );
+
+	it( 'joins names the OSCOLA way', () => {
+		expect( joinOscolaNames( [] ) ).toBe( '' );
+		expect( joinOscolaNames( [ 'Hart' ] ) ).toBe( 'Hart' );
+		expect( joinOscolaNames( [ 'Hart', 'Honoré' ] ) ).toBe(
+			'Hart and Honoré'
+		);
+		expect( joinOscolaNames( [ 'A', 'B', 'C' ] ) ).toBe( 'A, B and C' );
+		expect( joinOscolaNames( [ 'A', 'B', 'C', 'D' ] ) ).toBe(
+			'A and others'
+		);
+		expect( getShortFormText( book, style, { locator: '12' } ) ).toBe(
+			'Booth, Colomb and Williams 12'
+		);
+	} );
+
+	it( 'never returns an empty citation', () => {
+		expect( getShortFormText( {}, style ) ).toBe( '[?]' );
+		expect( getShortFormText( {}, style, { locator: '4' } ) ).toBe( '4' );
 	} );
 } );
 

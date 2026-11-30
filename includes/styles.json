@@ -143,6 +143,7 @@
 			"headingPlaceholder": "Bibliography",
 			"repeatedAuthors": "firstAuthor",
 			"chronologicalAuthors": true,
+			"shortForm": "oscola",
 			"groups": [
 				{
 					"key": "cases",

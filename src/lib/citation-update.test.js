@@ -470,3 +470,66 @@ describe( 'planCitationUpdates', () => {
 		} );
 	} );
 } );
+
+describe( 'OSCOLA citations', () => {
+	const hart = {
+		type: 'book',
+		title: 'The Concept of Law',
+		author: [ { family: 'Hart', given: 'HLA' } ],
+		issued: { 'date-parts': [ [ 2012 ] ] },
+	};
+	const bibliography = entriesFor( 'oscola', [ [ 'hart', hart ] ] );
+
+	it( 'counts the OSCOLA form as generated', () => {
+		expect( isGeneratedText( 'Hart 135', hart, '135' ) ).toBe( true );
+		expect( isGeneratedText( 'Hart 135', hart, '135', 'apa-7' ) ).toBe(
+			true
+		);
+		expect( isGeneratedText( 'Hart', hart, '', 'oscola' ) ).toBe( true );
+		expect( isGeneratedText( 'Hart said', hart, '', 'oscola' ) ).toBe(
+			false
+		);
+	} );
+
+	it( 'counts a bare surname as generated only for OSCOLA', () => {
+		// A writer who links the name in "as Hart argues" keeps it.
+		expect( isGeneratedText( 'Hart', hart, '' ) ).toBe( false );
+		expect( isGeneratedText( 'Hart', hart, '', 'apa-7' ) ).toBe( false );
+		expect(
+			classifyCitation( { text: 'Hart', locator: null }, hart, 'apa-7' )
+		).toEqual( { status: 'reworded', locator: '', recovered: false } );
+		expect(
+			classifyCitation( { text: 'Hart', locator: null }, hart, 'oscola' )
+		).toEqual( { status: 'generated', locator: '', recovered: false } );
+	} );
+
+	it( 'never reads a legacy locator from the OSCOLA form', () => {
+		expect( recoverLocator( 'Hart said so', hart ) ).toBeNull();
+	} );
+
+	it( 'leaves a current OSCOLA citation alone', () => {
+		const html = `${ link( 'hart', '135' ) }Hart 135</a>`;
+		const result = updateCitationsInHtml( html, bibliography );
+
+		expect( result.html ).toBe( html );
+		expect( result.counts ).toMatchObject( { total: 1, unchanged: 1 } );
+	} );
+
+	it( 'updates a citation made with the old Chicago form', () => {
+		const html = `See ${ link(
+			'hart',
+			'135'
+		) }Hart, <em>The Concept of Law</em>, 135</a>.`;
+		const result = updateCitationsInHtml( html, bibliography );
+
+		expect( result.html ).toBe(
+			`See ${ link( 'hart', '135' ) }Hart 135</a>.`
+		);
+		expect( result.counts ).toMatchObject( {
+			total: 1,
+			updated: 1,
+			stale: 1,
+			reworded: 0,
+		} );
+	} );
+} );
