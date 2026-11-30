@@ -495,6 +495,10 @@ export function getFullNoteSegments( csl, text ) {
  * @property {'first'|'subsequent'|'ibid'} position  Where the citation stands.
  * @property {number}                      firstNote Number of the first note
  *                                                   citing the work.
+ * @property {number}                      [note]    This note's number. A
+ *                                                   repeat citation in the
+ *                                                   note that first cites the
+ *                                                   work gets no "(n X)".
  */
 
 /**
@@ -522,7 +526,9 @@ export function getNoteCitationSegments( entry, locator, form ) {
 		locator,
 		number: entry.number,
 		firstNote:
-			isNoteStyle( entry.styleKey ) && form.position !== 'first'
+			isNoteStyle( entry.styleKey ) &&
+			form.position !== 'first' &&
+			form.firstNote !== form.note
 				? form.firstNote
 				: 0,
 	} );
@@ -760,6 +766,7 @@ export function planNoteCitationUpdates( {
 			) || {
 				position: 'first',
 				firstNote: numbers.get( note.id ),
+				note: numbers.get( note.id ),
 			};
 			const segments = getNoteCitationSegments(
 				entry,

@@ -14,11 +14,16 @@
  * rebuilt after a style change (src/lib/citation-update.js). The text is
  * ordinary post content; the short form inserted here is only a starting
  * point (src/lib/citation-short-form.js).
+ *
+ * For the notes styles, Cite can also put the citation in a core footnote,
+ * and inside a note it inserts the note form: the full note for a work's
+ * first citation, the short form after that (./note-insert.js).
  */
 
 import { __, sprintf } from '@wordpress/i18n';
 import { useMemo, useState } from '@wordpress/element';
-import { useSelect } from '@wordpress/data';
+import { useRegistry, useSelect } from '@wordpress/data';
+import { store as noticesStore } from '@wordpress/notices';
 import {
 	RichTextToolbarButton,
 	store as blockEditorStore,
@@ -36,6 +41,7 @@ import {
 	Button,
 	CheckboxControl,
 	Popover,
+	RadioControl,
 	SearchControl,
 	TextControl,
 } from '@wordpress/components';
@@ -51,6 +57,19 @@ import {
 	getShortFormText,
 	normalizeLocator,
 } from '../lib/citation-short-form';
+import {
+	getNoteCitationSegments,
+	isNoteStyle,
+	parseFootnotes,
+} from '../lib/note-citations';
+import {
+	citeInNewFootnote,
+	countCitationsBefore,
+	countMarkersBefore,
+	getFootnoteContext,
+	getSegmentsInNote,
+	placeNoteCitation,
+} from './note-insert';
 
 export const CITATION_FORMAT_NAME = 'bibliography-builder/citation';
 export const CITATION_CLASS_NAME = 'bibliography-builder-citation';
@@ -167,19 +186,23 @@ export function getCitationRange( value, ref ) {
 }
 
 /**
- * The short form as a rich-text value, italics included, linked to the entry.
+ * The short form (or given segments) as a rich-text value, italics included,
+ * linked to the entry.
  *
- * @param {Object} entry   Citable entry.
- * @param {string} locator Locator.
+ * @param {Object} entry      Citable entry.
+ * @param {string} locator    Locator.
+ * @param {Array}  [segments] Text segments to use instead of the short form
+ *                            (a note form).
  * @return {Object} Rich-text value.
  */
-function buildCitationValue( entry, locator ) {
+function buildCitationValue( entry, locator, segments = null ) {
 	let value = create();
 
-	for ( const segment of getShortFormSegments( entry.csl, entry.styleKey, {
-		locator,
-		number: entry.number,
-	} ) ) {
+	for ( const segment of segments ||
+		getShortFormSegments( entry.csl, entry.styleKey, {
+			locator,
+			number: entry.number,
+		} ) ) {
 		let part = create( { text: segment.text } );
 
 		if ( segment.italic ) {
@@ -218,12 +241,14 @@ const LINK_FORMAT_NAME = 'core/link';
  * @param {boolean} [options.replaceText] Replace the text with the short form.
  * @param {Object}  [options.range]       Range to cite (an existing citation's
  *                                        extent); defaults to the selection.
+ * @param {Array}   [options.segments]    Text to insert instead of the short
+ *                                        form (a note form).
  * @return {Object} New value.
  */
 export function applyCitation(
 	value,
 	entry,
-	{ locator = '', replaceText = false, range = null } = {}
+	{ locator = '', replaceText = false, range = null, segments = null } = {}
 ) {
 	const { start, end } = range || { start: value.start, end: value.end };
 	const hasText = end > start;
@@ -242,7 +267,7 @@ export function applyCitation(
 
 	const next = insert(
 		value,
-		buildCitationValue( entry, locator ),
+		buildCitationValue( entry, locator, segments ),
 		start,
 		end
 	);
@@ -290,6 +315,66 @@ function getEntryLabel( entry, family ) {
 	return lead ? `${ lead.replace( /\.$/, '' ) }. ${ title }` : title;
 }
 
+// Where the last citation went, "footnote" or "text", for the rest of the
+// session: a writer citing in notes keeps citing in notes.
+let lastPlacement = 'footnote';
+
+/**
+ * @typedef {Object} NotePickerOptions
+ * @property {boolean}                                             [canFootnote] Footnotes can be added at the caret.
+ * @property {boolean}                                             [inNote]      The caret is inside a note.
+ * @property {(entry: Object, locator: string, inNote: boolean) =>
+ *     ({number: number, text: string|null}|null)} [describe] The note a
+ *                                                                               citation would get: its number and text, or null text while the full
+ *                                                                               note is not fetched yet.
+ */
+
+/**
+ * The preview line for a citation in a note.
+ *
+ * @param {{number: number, text: string|null}|null} note   describe()'s
+ *                                                          result.
+ * @param {boolean}                                  inNote In a note.
+ * @return {string} Preview.
+ */
+function getNotePreview( note, inNote ) {
+	if ( ! note ) {
+		return '';
+	}
+
+	if ( note.text ) {
+		return inNote
+			? sprintf(
+					/* translators: %s: the citation that will be inserted in the footnote. */
+					__( 'Inserts: %s', 'borges-bibliography-builder' ),
+					note.text
+				)
+			: sprintf(
+					/* translators: 1: footnote number, 2: the citation the new footnote will hold. */
+					__(
+						'Adds footnote %1$d: %2$s',
+						'borges-bibliography-builder'
+					),
+					note.number,
+					note.text
+				);
+	}
+
+	return inNote
+		? __(
+				'Inserts the full citation, as this is the first note citing the work.',
+				'borges-bibliography-builder'
+			)
+		: sprintf(
+				/* translators: %d: footnote number. */
+				__(
+					'Adds footnote %d with the full citation, as this is the first note citing the work.',
+					'borges-bibliography-builder'
+				),
+				note.number
+			);
+}
+
 export function CitationPicker( {
 	bibliographies,
 	initialRef,
@@ -298,21 +383,44 @@ export function CitationPicker( {
 	isActive,
 	onApply,
 	onRemove,
+	notes = {},
 } ) {
 	const [ query, setQuery ] = useState( '' );
 	const [ selectedId, setSelectedId ] = useState( initialRef || '' );
 	const [ locator, setLocator ] = useState( initialLocator );
 	const [ replaceText, setReplaceText ] = useState( isActive );
+	const [ placement, setPlacement ] = useState( lastPlacement );
+	const [ isBusy, setIsBusy ] = useState( false );
 	const shown = filterCitableBibliographies( bibliographies, query );
 	const selected = findCitableEntry( bibliographies, selectedId );
-	const willInsert = ! hasText || replaceText;
-	const preview =
-		selected && willInsert
-			? getShortFormText( selected.csl, selected.styleKey, {
-					locator,
-					number: selected.number,
-				} )
-			: '';
+	const isNoteEntry = Boolean( selected ) && isNoteStyle( selected.styleKey );
+	// The footnote choice is for new citations in the text, in notes styles.
+	const offerFootnote =
+		isNoteEntry &&
+		Boolean( notes.canFootnote ) &&
+		! notes.inNote &&
+		! isActive;
+	const inFootnote = offerFootnote && placement === 'footnote';
+	const inNoteForm = isNoteEntry && Boolean( notes.inNote );
+	const willInsert = inFootnote || ! hasText || replaceText;
+	let preview = '';
+
+	if ( selected && willInsert ) {
+		preview =
+			( inFootnote || inNoteForm ) && notes.describe
+				? getNotePreview(
+						notes.describe( selected, locator, inNoteForm ),
+						inNoteForm
+					)
+				: sprintf(
+						/* translators: %s: the short citation that will be inserted. */
+						__( 'Inserts: %s', 'borges-bibliography-builder' ),
+						getShortFormText( selected.csl, selected.styleKey, {
+							locator,
+							number: selected.number,
+						} )
+					);
+	}
 
 	if ( ! bibliographies.length ) {
 		return (
@@ -333,13 +441,26 @@ export function CitationPicker( {
 			onSubmit={ ( event ) => {
 				event.preventDefault();
 
-				if ( selected ) {
-					// The locator field shows only when the text is replaced;
-					// otherwise keep the citation's saved locator, if any.
-					onApply( selected, {
-						locator: willInsert ? locator : initialLocator,
-						replaceText,
-					} );
+				if ( ! selected || isBusy ) {
+					return;
+				}
+
+				if ( offerFootnote ) {
+					lastPlacement = placement;
+				}
+
+				// The locator field shows only when the text is replaced;
+				// otherwise keep the citation's saved locator, if any.
+				const result = onApply( selected, {
+					locator: willInsert ? locator : initialLocator,
+					replaceText: inFootnote ? false : replaceText,
+					placement: inFootnote ? 'footnote' : 'text',
+				} );
+
+				// A full note is fetched first; wait for it.
+				if ( result && typeof result.then === 'function' ) {
+					setIsBusy( true );
+					result.finally( () => setIsBusy( false ) );
 				}
 			} }
 		>
@@ -404,6 +525,29 @@ export function CitationPicker( {
 					</div>
 				) ) }
 			</div>
+			{ offerFootnote ? (
+				<RadioControl
+					label={ __( 'Cite', 'borges-bibliography-builder' ) }
+					selected={ placement }
+					options={ [
+						{
+							label: __(
+								'In a footnote',
+								'borges-bibliography-builder'
+							),
+							value: 'footnote',
+						},
+						{
+							label: __(
+								'In the text',
+								'borges-bibliography-builder'
+							),
+							value: 'text',
+						},
+					] }
+					onChange={ setPlacement }
+				/>
+			) : null }
 			{ willInsert ? (
 				<TextControl
 					__next40pxDefaultSize
@@ -420,7 +564,7 @@ export function CitationPicker( {
 					onChange={ setLocator }
 				/>
 			) : null }
-			{ hasText ? (
+			{ hasText && ! inFootnote ? (
 				<CheckboxControl
 					__nextHasNoMarginBottom
 					label={ __(
@@ -435,13 +579,7 @@ export function CitationPicker( {
 				className="bibliography-builder-citation-picker__preview"
 				aria-live="polite"
 			>
-				{ preview
-					? sprintf(
-							/* translators: %s: the short citation that will be inserted. */
-							__( 'Inserts: %s', 'borges-bibliography-builder' ),
-							preview
-						)
-					: null }
+				{ preview || null }
 			</p>
 			<div className="bibliography-builder-citation-picker__actions">
 				{ isActive ? (
@@ -462,14 +600,18 @@ export function CitationPicker( {
 					variant="primary"
 					type="submit"
 					accessibleWhenDisabled
-					disabled={ ! selected }
+					disabled={ ! selected || isBusy }
+					isBusy={ isBusy }
 				>
 					{ isActive
 						? __( 'Update citation', 'borges-bibliography-builder' )
-						: __(
-								'Insert citation',
-								'borges-bibliography-builder'
-							) }
+						: null }
+					{ ! isActive && inFootnote
+						? __( 'Add footnote', 'borges-bibliography-builder' )
+						: null }
+					{ ! isActive && ! inFootnote
+						? __( 'Insert citation', 'borges-bibliography-builder' )
+						: null }
 				</Button>
 			</div>
 		</form>
@@ -485,9 +627,29 @@ function CitationEdit( {
 	contentRef,
 } ) {
 	const [ isOpen, setIsOpen ] = useState( false );
-	const blocks = useSelect(
-		( select ) =>
-			isOpen ? select( blockEditorStore ).getBlocks() : undefined,
+	const registry = useRegistry();
+	const { blocks, footnoteContext, footnotes } = useSelect(
+		( select ) => {
+			if ( ! isOpen ) {
+				return {};
+			}
+
+			const context = getFootnoteContext( select );
+
+			return {
+				blocks: select( blockEditorStore ).getBlocks(),
+				footnoteContext: context,
+				footnotes: context.postType
+					? parseFootnotes(
+							select( 'core' ).getEditedEntityRecord(
+								'postType',
+								context.postType,
+								context.postId
+							)?.meta
+						)
+					: null,
+			};
+		},
 		[ isOpen ]
 	);
 	const bibliographies = useMemo(
@@ -507,6 +669,122 @@ function CitationEdit( {
 	const close = () => {
 		setIsOpen( false );
 		onFocus();
+	};
+	const inNote = Boolean( footnoteContext?.noteId );
+	const noteOptions = {
+		canFootnote: Boolean( footnoteContext?.supported ),
+		inNote,
+		describe: ( entry, locator, citingInNote ) => {
+			const cleanLocator = normalizeLocator( locator );
+			const place = placeNoteCitation( {
+				blocks: blocks || [],
+				footnotes: footnotes || [],
+				ref: entry.id,
+				locator: cleanLocator,
+				noteId: citingInNote ? footnoteContext.noteId : '',
+				newNoteId: 'borges-new-note',
+				clientId: registry
+					.select( blockEditorStore )
+					.getSelectedBlockClientId(),
+				markersBefore: countMarkersBefore( value, value.end ),
+				citationsBefore: countCitationsBefore(
+					value,
+					range ? range.start : value.start
+				),
+			} );
+			const segments = place.position
+				? getNoteCitationSegments( entry, cleanLocator, place.position )
+				: null;
+
+			return {
+				number: place.noteIndex + 1,
+				text: segments
+					? segments.map( ( segment ) => segment.text ).join( '' )
+					: null,
+			};
+		},
+	};
+	const warnShortForm = () =>
+		registry
+			.dispatch( noticesStore )
+			.createNotice(
+				'warning',
+				__(
+					'The full citation could not be loaded, so the short form was used. Run Update citations in the Bibliography block to fill it in later.',
+					'borges-bibliography-builder'
+				),
+				{ type: 'snackbar', id: 'borges-note-citation' }
+			);
+	const reportError = () =>
+		registry
+			.dispatch( noticesStore )
+			.createNotice(
+				'error',
+				__(
+					'The footnote could not be added.',
+					'borges-bibliography-builder'
+				),
+				{ type: 'snackbar', id: 'borges-note-citation' }
+			);
+	const applyChoice = ( entry, options ) => {
+		const locator = normalizeLocator( options.locator );
+
+		if ( options.placement === 'footnote' ) {
+			return citeInNewFootnote( {
+				registry,
+				context: footnoteContext,
+				value,
+				onChange,
+				entry,
+				locator,
+			} )
+				.then( ( { fullNoteFailed } ) => {
+					if ( fullNoteFailed ) {
+						warnShortForm();
+					}
+				} )
+				.catch( reportError )
+				.finally( close );
+		}
+
+		const willInsert = ! hasText || options.replaceText;
+
+		if ( inNote && willInsert && isNoteStyle( entry.styleKey ) ) {
+			return getSegmentsInNote( {
+				registry,
+				context: footnoteContext,
+				value,
+				start: range ? range.start : value.start,
+				entry,
+				locator,
+			} )
+				.then( ( { segments, fullNoteFailed } ) => {
+					if ( fullNoteFailed ) {
+						warnShortForm();
+					}
+
+					onChange(
+						applyCitation( value, entry, {
+							...options,
+							locator,
+							range,
+							segments,
+						} )
+					);
+				} )
+				.catch( reportError )
+				.finally( close );
+		}
+
+		onChange(
+			applyCitation( value, entry, {
+				...options,
+				range,
+			} )
+		);
+		close();
+
+		return undefined;
 	};
 
 	return (
@@ -533,15 +811,8 @@ function CitationEdit( {
 						}
 						hasText={ hasText }
 						isActive={ isActive }
-						onApply={ ( entry, options ) => {
-							onChange(
-								applyCitation( value, entry, {
-									...options,
-									range,
-								} )
-							);
-							close();
-						} }
+						notes={ noteOptions }
+						onApply={ applyChoice }
 						onRemove={ () => {
 							onChange( removeCitation( value, activeRef ) );
 							close();

@@ -274,6 +274,18 @@ describe( 'getNoteCitationSegments', () => {
 		).toBe( 'Hart (n 1) 140' );
 	} );
 
+	it( 'gives a repeat within the first note no back-reference', () => {
+		expect(
+			segmentsToHtml(
+				getNoteCitationSegments(
+					entry( 'hart', hart, 'oscola' ),
+					'140',
+					{ position: 'subsequent', firstNote: 3, note: 3 }
+				)
+			)
+		).toBe( 'Hart 140' );
+	} );
+
 	it( 'gives a later Chicago citation the short note', () => {
 		expect(
 			segmentsToHtml(
