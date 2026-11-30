@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, references, academic, apa
 Requires at least: 6.4
 Tested up to: 7.1
-Stable tag: 1.22.0
+Stable tag: 1.23.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -214,6 +214,14 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 
 == Changelog ==
 
+= 1.23.0 =
+* **Added:** annotations can set titles in italics. In the Annotation field, put a title between asterisks, *Like This*, and it shows in italics under the entry.
+* **Added:** ABNT and OSCOLA citations paste as text.
+* **Added:** DOIs registered with DataCite, such as datasets and software, now resolve.
+* **Changed:** annotations are set off from their citations: a little smaller, in a softer color, and in roman type, lined up under the entry. Themes can restyle them with the `.bibliography-builder-annotation` class.
+* **Fixed:** confirmations appear in the editor’s notices at the bottom of the screen, so the citation list no longer jumps.
+* **Fixed:** in sentence-case styles, words protected by braces in BibTeX or by Zotero keep their capitals.
+
 = 1.22.0 =
 * **Changed:** Borges now requires PHP 8.1 or later. PHP 7.4 and 8.0 no longer get security fixes. Sites on an older PHP version stay on 1.21.0, because WordPress doesn’t offer an update that needs a newer PHP than the server runs.
 * **Changed:** a link pasted on its own, such as a PDF or a web page with no DOI, opens Manual Entry as a webpage with the URL filled in, and asks for the title. Borges doesn’t fetch the link.
@@ -321,6 +329,9 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/dknauss/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.23.0 =
+Annotations can set titles in italics and are set off from their citations; DataCite DOIs resolve; ABNT and OSCOLA citations paste as text. Existing blocks stay valid. No configuration changes required.
 
 = 1.22.0 =
 Requires PHP 8.1 or later. Sites running PHP 7.4 or 8.0 stay on 1.21.0: WordPress won’t offer this update until the server runs PHP 8.1 or newer. Software entries keep their version and access date, and book reviews print the work they review. Existing blocks stay valid. No configuration changes required.
