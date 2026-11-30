@@ -1,5 +1,6 @@
 import { __ } from '@wordpress/i18n';
 import { validateAndSanitizeCsl } from './csl-sanitize';
+import { annotationFromEditorText } from './annotation';
 import { createCitationId } from './citation-id';
 import { setKeepTitleCase } from './keep-title-case';
 
@@ -244,9 +245,10 @@ export function buildManualCsl( fields ) {
 		};
 	}
 
-	// CSL `annote`; validateAndSanitizeCsl() cleans it or drops it.
+	// CSL `annote`, with `*Title*` as `<i>Title</i>`; validateAndSanitizeCsl()
+	// cleans it or drops it.
 	if ( typeof fields.annotation === 'string' && fields.annotation.trim() ) {
-		csl.annote = fields.annotation;
+		csl.annote = annotationFromEditorText( fields.annotation );
 	}
 
 	return validateAndSanitizeCsl(

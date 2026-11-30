@@ -3,7 +3,9 @@
  * exports, and imports through the real citation-js parser.
  */
 import {
+	annotationToPlainText,
 	getAnnotationParagraphs,
+	getAnnotationSegments,
 	getAnnotationText,
 	getRisAnnotation,
 	normalizeAnnotationText,
@@ -287,6 +289,27 @@ Chapter 3 on envy \\& irritation.}
 		expect( csl.annote ).toBe( 'One.\n\nTwo.' );
 	} );
 
+	it( 'round-trips italic titles through BibTeX as \\textit', async () => {
+		const bibtex = await buildBibtexExportContent(
+			[
+				{
+					csl: {
+						...BOOK,
+						annote: 'Reads <i>The Human Condition</i>.\n\nTwice.',
+					},
+				},
+			],
+			'apa-7'
+		);
+
+		expect( bibtex ).toContain(
+			'annote = {Reads \\textit{The Human Condition}.\n\nTwice.}'
+		);
+		expect( ( await parseSingle( bibtex ) ).annote ).toBe(
+			'Reads <i>The Human Condition</i>.\n\nTwice.'
+		);
+	} );
+
 	it( 'keeps annote from pasted CSL-JSON', async () => {
 		const csl = await parseSingle(
 			JSON.stringify( [ { ...BOOK, id: 'ngai', annote: 'Kept.' } ] )
@@ -303,5 +326,82 @@ Chapter 3 on envy \\& irritation.}
 		expect( csl ).not.toHaveProperty( 'annote' );
 		expect( csl.note ).toBe( 'A note' );
 		expect( csl.abstract ).toBe( 'An abstract' );
+	} );
+} );
+
+describe( 'italic titles in annotations', () => {
+	const ITALIC_INPUT =
+		'Starts from <em>The Human Condition</em> and <i>Deschooling Society</i>, <b>bold</b> dropped.\n\nA <i></i> and a stray <i>tag.';
+
+	it( 'keeps <i> and <em> runs as <i>, and strips other markup', () => {
+		expect( normalizeAnnotationText( ITALIC_INPUT ) ).toBe(
+			'Starts from <i>The Human Condition</i> and <i>Deschooling Society</i>, bold dropped.\n\nA  and a stray tag.'
+		);
+		expect(
+			validateAndSanitizeCsl( { ...BOOK, annote: ITALIC_INPUT } ).annote
+		).toBe(
+			'Starts from <i>The Human Condition</i> and <i>Deschooling Society</i>, bold dropped.\n\nA  and a stray tag.'
+		);
+	} );
+
+	it( 'never keeps markup inside a run or a run across lines', () => {
+		expect(
+			normalizeAnnotationText( '<i>A <b>B</b></i> and <i>one\ntwo</i>' )
+		).toBe( 'A B and one\ntwo' );
+	} );
+
+	it( 'shows runs as *Title* in the field editor and stores them back', () => {
+		const csl = setAnnotation(
+			BOOK,
+			'On *Medical Nemesis* and *Deschooling Society*.\n\nKeep * * *, 2*3*4, and a lone * as typed.'
+		);
+
+		expect( csl.annote ).toBe(
+			'On <i>Medical Nemesis</i> and <i>Deschooling Society</i>.\n\nKeep * * *, 2*3*4, and a lone * as typed.'
+		);
+		expect( getAnnotationText( csl ) ).toBe(
+			'On *Medical Nemesis* and *Deschooling Society*.\n\nKeep * * *, 2*3*4, and a lone * as typed.'
+		);
+	} );
+
+	it( 'splits a paragraph into roman and italic runs', () => {
+		expect(
+			getAnnotationSegments(
+				'From <i>Planet Dialectics</i>, 1999 & <here>.'
+			)
+		).toEqual( [
+			{ text: 'From ', italic: false },
+			{ text: 'Planet Dialectics', italic: true },
+			{ text: ', 1999 & <here>.', italic: false },
+		] );
+		expect( getAnnotationSegments( 'Plain.' ) ).toEqual( [
+			{ text: 'Plain.', italic: false },
+		] );
+	} );
+
+	it( 'writes plain text to RIS and keeps <i> in CSL-JSON', () => {
+		const csl = {
+			...BOOK,
+			annote: 'Reads <i>The Human Condition</i>.\n\nTwice.',
+		};
+
+		expect( getRisAnnotation( csl ) ).toBe(
+			'Reads The Human Condition. Twice.'
+		);
+		expect( annotationToPlainText( csl.annote ) ).toBe(
+			'Reads The Human Condition.\n\nTwice.'
+		);
+	} );
+
+	it( 'stores *Title* typed in manual entry as <i>', () => {
+		const csl = buildManualCsl( {
+			type: 'book',
+			title: 'Earthrise',
+			authors: 'Poole, Robert',
+			year: '2008',
+			annotation: 'Picks up from *Apollo’s Eye*.',
+		} );
+
+		expect( csl.annote ).toBe( 'Picks up from <i>Apollo’s Eye</i>.' );
 	} );
 } );

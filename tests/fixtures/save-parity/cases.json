@@ -3187,6 +3187,50 @@
 			}
 		},
 		{
+			"name": "annotations-italics",
+			"note": "Shown annotations whose paragraphs carry italic titles (<i>…</i>, the only markup an annotation keeps): each run prints as <i>, the rest is escaped as text, so a stray tag or an empty run shows as text. Blocks saved before italics had no <i> in annote, so their markup is unchanged.",
+			"attributes": {
+				"citationStyle": "chicago-notes-bibliography",
+				"headingText": "Annotated Bibliography",
+				"headingLevel": 2,
+				"bibliographyId": "bib-annotated",
+				"outputCoins": true,
+				"outputCslJson": true,
+				"outputCiteExport": true,
+				"citations": [
+					{
+						"id": "ahmed",
+						"csl": {
+							"type": "book",
+							"title": "The Promise of Happiness",
+							"author": [ { "family": "Ahmed", "given": "Sara" } ],
+							"publisher": "Duke University Press",
+							"publisher-place": "Durham",
+							"issued": { "date-parts": [ [ 2010 ] ] },
+							"annote": "Builds on <i>The Human Condition</i> & <i>Medical Nemesis</i>.\n\nAn empty <i></i> run, a stray <i>tag, and <here>."
+						},
+						"formattedText": "Ahmed, Sara. <i>The Promise of Happiness</i>. Durham: Duke University Press, 2010."
+					},
+					{
+						"id": "berlant",
+						"csl": {
+							"type": "article-journal",
+							"title": "Cruel Optimism",
+							"author": [ { "family": "Berlant", "given": "Lauren" } ],
+							"container-title": "Differences",
+							"volume": "17",
+							"issue": "3",
+							"page": "20-36",
+							"issued": { "date-parts": [ [ 2006 ] ] },
+							"DOI": "10.1215/10407391-2006-009"
+						},
+						"formattedText": "Berlant, Lauren. “Cruel Optimism.” <i>Differences</i> 17, no. 3 (2006): 20–36. https://doi.org/10.1215/10407391-2006-009."
+					}
+				],
+				"showAnnotations": true
+			}
+		},
+		{
 			"name": "chicago-repeated-author-dash",
 			"note": "Chicago notes-bibliography with repeatedAuthorMark \"dash\": Chicago 17's 3-em dash (three U+2014) replaces an author list that repeats the entry before it, names kept for screen readers. Covers one author, two authors, manual display text, and editors only (no \"———, ed.\" form).",
 			"attributes": {
