@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-11-30
+
+### Fixed
+
+- **Pasting a long run of initials no longer freezes the editor.** A pasted line with hundreds of dotted initials before a title (“A. A. A. …, ‘Title’ …”) could hold the editor for seconds while the OSCOLA name pattern, which is tried in every style, backtracked through it; a 2.4 KB line took about 9 seconds. A dotted run of initials in a given-name-first name now takes at most four (“J. R. R. R. Tolkien”), and the same line reads in milliseconds. Real names read as before. ([#327](https://github.com/dknauss/Borges/issues/327), [#329](https://github.com/dknauss/Borges/pull/329))
+
 ## [1.23.0] - 2026-11-30
 
 ### Added
