@@ -145,7 +145,7 @@ function bibliography_builder_jetpack_sync_clean_args( $args ) {
 	 * Filters whether to remove bibliography JSON-LD, CSL-JSON, COinS, and
 	 * Cite / Export data from the posts Jetpack Sync sends to Jetpack Search.
 	 *
-	 * @since 1.23.1
+	 * @since 1.24.0
 	 *
 	 * @param bool $clean Whether to clean synced posts. Default true.
 	 */
