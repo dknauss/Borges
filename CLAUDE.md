@@ -140,6 +140,8 @@ The Playground blueprint at `playground/blueprint.json` configures the GitHub/re
 
 ### Release
 
+Versions and `CHANGELOG.md` entries come from changesets. Every pull request adds one with `bin/changeset add` (or `bin/changeset add --empty`), never a version bump or a `CHANGELOG.md` edit; CI's `changeset` job fails without it. A release branch runs `bin/changeset version`, which bumps every version file and writes `CHANGELOG.md`; the `readme.txt` changelog and Upgrade Notice stay hand-written. See README → Releasing.
+
 `npm run package:release` builds the production zip (strips dev dependencies). `release.yml` runs when a push to `main` changes `bibliography-builder.php` (so merging a version bump releases it), when a `v*` tag is pushed, or by hand. It reads the version from the plugin header, fails unless `readme.txt`, `package.json` and `block.json` agree, and does nothing if that version's release exists. Otherwise it builds the ZIP, creates the tag, publishes the GitHub Release (its body is the tag's `CHANGELOG.md` section, extracted by `scripts/extract-changelog-section.js`, followed by GitHub's generated PR list; the job fails if that section is missing), and dispatches `wp-deploy.yml`. `wp-deploy.yml` also runs on published GitHub releases and can be run manually.
 
 ## CI overview

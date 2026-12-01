@@ -84,6 +84,10 @@ describe( 'release workflows', () => {
 			'',
 			'## [Unreleased]',
 			'',
+			'## 1.3.0 (2026-02-03)',
+			'',
+			'- Written by changesets.',
+			'',
 			'## [1.2.0] - 2026-01-02',
 			'',
 			'### Added',
@@ -115,6 +119,9 @@ describe( 'release workflows', () => {
 			expect( extractChangelogSection( changelog, 'v1.1.0' ) ).toBe(
 				'- Earlier.'
 			);
+			expect( extractChangelogSection( changelog, 'v1.3.0' ) ).toBe(
+				'- Written by changesets.'
+			);
 		} );
 
 		test( 'returns null for a missing or empty section', () => {
@@ -134,7 +141,7 @@ describe( 'release workflows', () => {
 			);
 
 			expect( extractChangelogSection( real, `v${ version }` ) ).toMatch(
-				/^### /
+				/^(### |- )/
 			);
 		} );
 	} );

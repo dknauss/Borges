@@ -16,9 +16,10 @@ const path = require( 'path' );
 const CHANGELOG = path.resolve( __dirname, '..', 'CHANGELOG.md' );
 
 /**
- * The body of the `## [version]` section: everything after its heading up to
- * the next `## ` heading, with runs of blank lines collapsed and the ends
- * trimmed.
+ * The body of the version's section: everything after its heading up to the
+ * next `## ` heading, with runs of blank lines collapsed and the ends trimmed.
+ * Releases through 1.23.1 have Keep a Changelog headings, `## [1.23.1] - date`;
+ * later ones have the headings `bin/changeset version` writes, `## 1.24.0 (date)`.
  *
  * @param {string} changelog CHANGELOG.md contents.
  * @param {string} version   Version, with or without a leading "v".
@@ -28,7 +29,8 @@ function extractChangelogSection( changelog, version ) {
 	const wanted = version.replace( /^v/, '' );
 	const lines = changelog.split( /\r?\n/ );
 	const start = lines.findIndex( ( line ) => {
-		const match = line.match( /^## \[([^\]]+)\]/ );
+		const match =
+			line.match( /^## \[([^\]]+)\]/ ) || line.match( /^## v?(\S+) \(/ );
 		return match && match[ 1 ] === wanted;
 	} );
 

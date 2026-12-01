@@ -406,6 +406,16 @@ Each runtime smoke job uploads artifacts, including Docker logs, service status,
 
 Multisite runtime smoke coverage is included in CI. SQLite is not currently part of the GitHub runtime matrix; add it when a compatibility risk justifies the extra lane.
 
+### Releasing
+
+Versions and `CHANGELOG.md` entries come from changesets ([wp-release](https://wpelevator.github.io/docs/js/wp-release/latest/changesets.html), pinned in `bin/changeset`). Pull requests don't edit the version or `CHANGELOG.md`.
+
+1. In each pull request, add a note: `bin/changeset add --bump patch --summary "**What changed.** Details."` Use `--bump minor` for new features, or `bin/changeset add --empty` when nothing ships. CI fails a pull request without one.
+2. To release, on a branch: `bin/changeset version --dry-run`, then `bin/changeset version`. This bumps the plugin header, the `readme.txt` Stable tag, `package.json`, `package-lock.json`, and `block.json`, adds the release to `CHANGELOG.md`, and deletes the notes. Write the `readme.txt` changelog and Upgrade Notice entries by hand, then open it as the release pull request.
+3. Merging it releases it: `release.yml` sees the new version on `main`, creates the tag and GitHub Release, and dispatches the WordPress.org deploy, which waits for approval on the `wordpress-org` environment.
+
+A patch from a release branch, such as `release/1.23`, works the same way: cherry-pick the fix and its changeset onto the branch, run `bin/changeset version` there, and tag the release. Then merge the release branch back into `main`, so `main` has the new version and the changeset is gone from it, and the next version is planned from there.
+
 ## Project Documentation and Operational Files
 
 - [Plugin specification](./SPEC.md)
