@@ -36,6 +36,25 @@ describe( 'parseOscolaNames', () => {
 		] );
 	} );
 
+	it( 'reads dotted initials, up to four', () => {
+		expect( parseOscolaNames( 'H. L. A. Hart' ) ).toEqual( [
+			{ given: 'H. L. A.', family: 'Hart' },
+		] );
+		expect( parseOscolaNames( 'J. R. R. R. Tolkien' ) ).toEqual( [
+			{ given: 'J. R. R. R.', family: 'Tolkien' },
+		] );
+	} );
+
+	it( 'reads a long run of initials without backtracking (#327)', () => {
+		// 801 initials took about 9 seconds before the run was bounded.
+		const input = `${ 'A. '.repeat( 801 ).trim() }, ‘Title’ (2001) 12 LQR 34`;
+		const start = Date.now();
+
+		parseFreeTextCitation( input, { styleKey: 'apa-7' } );
+
+		expect( Date.now() - start ).toBeLessThan( 1000 );
+	} );
+
 	it( 'reads an organization', () => {
 		expect( parseOscolaNames( 'National Library Council' ) ).toEqual( [
 			{ literal: 'National Library Council' },

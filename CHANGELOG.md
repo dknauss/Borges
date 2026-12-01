@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **OSCOLA citations use OSCOLA's short form.** **Cite** gave OSCOLA posts the Chicago short note, “Hart, *The Concept of Law*, 135”, which OSCOLA never uses. An OSCOLA citation is now the author's surname with the pinpoint after a space, “Hart 135”, as OSCOLA 5 writes it: no comma, and a leading “p.” or “pp.” dropped. Two or three authors are joined “Hart and Honoré” and “A, B and C”, more than three give “A and others”; a case is cited by its name in italics (its short title, when the record has one), “*Donoghue v Stevenson* 580”; an Act or statutory instrument by its title and year, with a comma before the section, “Human Rights Act 1998, s 6”. This is the first step toward footnote citations for Chicago and OSCOLA ([#243](https://github.com/newlocalmedia/Borges/issues/243)): the editor can now work out which note first cites a work, for OSCOLA's “Hart (n 1) 140”, though footnotes themselves come in a later release. Existing OSCOLA citations keep their text until you choose **Update citations** in the bibliography's *Citations in this post* panel, which counts them as out of date and rewrites them; a surname you linked by hand in another style (“as Hart argues”) is still left alone. The Playground demo's OSCOLA example adds a paragraph that cites four of its sources.
 
+## [1.23.1] - 2026-11-30
+
+### Fixed
+
+- **Pasting a long run of initials no longer freezes the editor.** A pasted line with hundreds of dotted initials before a title (“A. A. A. …, ‘Title’ …”) could hold the editor for seconds while the OSCOLA name pattern, which is tried in every style, backtracked through it; a 2.4 KB line took about 9 seconds. A dotted run of initials in a given-name-first name now takes at most four (“J. R. R. R. Tolkien”), and the same line reads in milliseconds. Real names read as before. ([#327](https://github.com/dknauss/Borges/issues/327), [#329](https://github.com/dknauss/Borges/pull/329))
+
 ## [1.23.0] - 2026-11-30
 
 ### Added

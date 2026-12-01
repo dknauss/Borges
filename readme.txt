@@ -4,7 +4,7 @@ Donate link: https://github.com/sponsors/dknauss
 Tags: bibliography, citations, references, academic, apa
 Requires at least: 6.4
 Tested up to: 7.1
-Stable tag: 1.23.0
+Stable tag: 1.23.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -218,6 +218,9 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 
 == Changelog ==
 
+= 1.23.1 =
+* **Fixed:** pasting a line with hundreds of initials no longer freezes the editor for several seconds.
+
 = 1.23.0 =
 * **Added:** annotations can set titles in italics. In the Annotation field, put a title between asterisks, *Like This*, and it shows in italics under the entry.
 * **Added:** ABNT and OSCOLA citations paste as text.
@@ -333,6 +336,9 @@ OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's a
 For 1.9.1 and earlier, see the full [changelog on GitHub](https://github.com/newlocalmedia/Borges/blob/main/CHANGELOG.md).
 
 == Upgrade Notice ==
+
+= 1.23.1 =
+Fixes an editor freeze when a pasted citation holds a very long run of initials. No other changes.
 
 = 1.23.0 =
 Annotations can set titles in italics and are set off from their citations; DataCite DOIs resolve; ABNT and OSCOLA citations paste as text. Existing blocks stay valid. No configuration changes required.
