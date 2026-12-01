@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Changesets for this plugin, via wp-release (pinned). Usage:
+#   bin/changeset add --bump patch --summary "**What changed.** Details, for CHANGELOG.md."
+#   bin/changeset add --empty            # a change that needs no release
+#   bin/changeset status --since origin/main
+#   bin/changeset version --dry-run      # then: bin/changeset version
+#
+# `version` bumps the plugin header, the readme Stable tag, package.json and
+# block.json, which release.yml requires to agree, and adds the release to
+# CHANGELOG.md. It then syncs package-lock.json. readme.txt's changelog and
+# Upgrade Notice stay hand-written: they are shorter than CHANGELOG.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cmd="${1:?usage: bin/changeset add|status|version|tag [options]}"
+shift
+npx --yes @wpelevator/wp-release@0.22.0 changeset "$cmd" \
+	--project-name borges-bibliography-builder --base-branch main \
+	--version-from wordpress-plugin \
+	--version-wordpress-plugin bibliography-builder.php \
+	--version-wordpress-stable-tag readme.txt \
+	--version-package-json package.json \
+	--version-package-json block.json \
+	--changelog-insert-after '<!-- bin/changeset version adds each release below this line. -->' \
+	--no-readme-changelog "$@"
+
+if [ "$cmd" = version ] && [[ " $* " != *" --dry-run "* ]]; then
+	version="$(node -p "require('./package.json').version")"
+	npm version "$version" --no-git-tag-version --allow-same-version >/dev/null
+	echo "Synced package-lock.json to $version."
+fi

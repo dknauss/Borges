@@ -59,6 +59,28 @@ jobs:
             - name: Build
               run: npm run build
 
+    # Every pull request says what it releases, or adds an empty changeset, so
+    # versions and CHANGELOG.md entries are set once, at release time.
+    changeset:
+        name: Changeset
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+
+            - name: Require a changeset
+              run: bin/changeset status --since "origin/${{ github.base_ref }}"
+
     phpunit:
         name: PHPUnit
         runs-on: ubuntu-latest
