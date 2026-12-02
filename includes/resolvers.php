@@ -84,6 +84,21 @@ const BIBLIOGRAPHY_BUILDER_ARXIV_ID_PATTERN = '#^(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[
 const BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT = 10;
 
 /**
+ * User-Agent the resolvers send upstream, unless filtered.
+ *
+ * The robot detection on arXiv's API answers anonymous-looking clients with
+ * HTTP 403, and arXiv, NCBI, and Open Library all ask API clients to identify
+ * themselves. WordPress's default (`WordPress/<version>; <site URL>`) names the
+ * site but not the software making the request, so the resolvers name the
+ * plugin and where to find it instead. The site URL is left out on purpose: the upstream
+ * services do not need to know which site is citing a work.
+ *
+ * @link https://info.arxiv.org/help/api/tou.html
+ */
+const BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT = 'BorgesBibliographyBuilder'
+	. ' (WordPress plugin; +https://wordpress.org/plugins/borges-bibliography-builder/)';
+
+/**
  * Largest upstream response body the resolvers read, in bytes. Every record
  * they fetch is a few kilobytes; the cap keeps an unexpectedly large response
  * (an Internet Archive item lists its files, which can run to thousands) from
@@ -360,6 +375,7 @@ function bibliography_builder_resolve_remote_csl( $url, $cache_key, $code_prefix
 			'timeout'             => BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT,
 			'redirection'         => 3,
 			'limit_response_size' => BIBLIOGRAPHY_BUILDER_RESOLVER_MAX_RESPONSE_BYTES,
+			'user-agent'          => bibliography_builder_resolver_user_agent(),
 		)
 	);
 
@@ -486,6 +502,33 @@ function bibliography_builder_rest_resolve_pmid( WP_REST_Request $request ) {
 			),
 		)
 	);
+}
+
+/**
+ * The User-Agent header the resolvers send to every upstream service.
+ *
+ * Defaults to `BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT`. A site that has
+ * arranged access with a provider, or wants to add a contact address as arXiv
+ * and NCBI suggest for heavy use, can change it with the
+ * `bibliography_builder_resolver_user_agent` filter. An empty or non-string
+ * filter result falls back to the default, so no request goes out without
+ * identifying the plugin.
+ *
+ * @return string User-Agent header value.
+ */
+function bibliography_builder_resolver_user_agent() {
+	/**
+	 * Filters the User-Agent sent to the citation metadata services.
+	 *
+	 * @param string $user_agent Default User-Agent naming the plugin.
+	 */
+	$user_agent = apply_filters( 'bibliography_builder_resolver_user_agent', BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT );
+
+	if ( ! is_string( $user_agent ) || '' === trim( $user_agent ) ) {
+		return BIBLIOGRAPHY_BUILDER_RESOLVER_USER_AGENT;
+	}
+
+	return trim( $user_agent );
 }
 
 /**
@@ -815,6 +858,7 @@ function bibliography_builder_open_library_author_names( $isbn13 ) {
 		array(
 			'timeout'     => BIBLIOGRAPHY_BUILDER_PUBMED_TIMEOUT,
 			'redirection' => 3,
+			'user-agent'  => bibliography_builder_resolver_user_agent(),
 		)
 	);
 

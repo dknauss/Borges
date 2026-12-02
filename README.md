@@ -272,6 +272,8 @@ The editor-only library catalog resolver accepts `GET /wp-json/bibliography/v1/c
 
 The editor-only Internet Archive resolver accepts `GET /wp-json/bibliography/v1/archive?id=<identifier or ark:/13960/…>`, requires `edit_posts`, validates the identifier before any outbound request, and reads the item's metadata from the fixed Internet Archive host. If the item lists its Open Library edition, ISBN, or LCCN, that edition record is used (tried in that order); otherwise the scan's own metadata is mapped, with library headings tidied (life dates dropped from creators, ISBD `Place : Publisher` split). The citation URL is always the item's archive.org page. It is used for archive.org item links, `ia:` identifiers, and Internet Archive ARKs.
 
+Every resolver request identifies itself with the User-Agent `BorgesBibliographyBuilder (WordPress plugin; +https://wordpress.org/plugins/borges-bibliography-builder/)` rather than WordPress's default, which names the site's address but not the software asking. arXiv's robot detection refuses anonymous-looking clients with HTTP 403, and arXiv, NCBI, and Open Library ask API clients to identify themselves. The `bibliography_builder_resolver_user_agent` filter changes the header (for example, to add a contact address); an empty result keeps the default.
+
 ## WordPress Abilities
 
 On WordPress 6.9 and later, Borges registers six read-only abilities with the core Abilities API, in a `bibliography` category. Automation tools and AI agents can discover them and run them through `/wp-json/wp-abilities/v1`. On earlier WordPress versions nothing is registered and nothing else changes.
