@@ -1,5 +1,8 @@
 const { test, expect } = require( '@playwright/test' );
 const { insertBlock, waitForEditorReady } = require( './helpers/editor' );
+// What the arXiv route returns for 1706.03762: the PHP Atom mapping's output
+// for that entry (see bibliography_builder_arxiv_atom_to_csl()).
+const ARXIV_FIXTURE = require( '../fixtures/e2e/arxiv-1706.03762.json' );
 
 const DOI_SAMPLES = [ '10.1145/3368089.3409742', '10.1038/s41586-020-2649-2' ];
 const DEMO_IMPORT_INPUT = `${ DOI_SAMPLES.join( '\n\n' ) }
@@ -205,10 +208,22 @@ async function importCitations( page, editorFrame, inputValue, expectedCount ) {
 // warning and stops instead of failing on someone else's outage. 429 and 503
 // are the documented rate-limit answers, arXiv has also answered 406, and no
 // upstream_status means the host could not be reached at all. Every other
-// error, and any wrong data, still fails.
+// error, and any wrong data, still fails. A caller can name further statuses
+// that mean "unavailable" for its one upstream (arXiv's robot detection answers
+// 403), without loosening the check for the others.
 const UPSTREAM_UNAVAILABLE_STATUSES = [ 406, 429, 503 ];
 
-function skipWhenUpstreamUnavailable( label, proxyResult ) {
+/**
+ * Record a warning and report true when a live upstream refused or dropped
+ * the proxy's request, so the calling test can stop instead of failing.
+ *
+ * @param {string}   label         Upstream name for the warning.
+ * @param {Object}   proxyResult   `{ ok, code, message, data }` from apiFetch.
+ * @param {number[]} extraStatuses Upstream statuses that also mean
+ *                                 "unavailable" for this upstream only.
+ * @return {boolean} Whether the upstream was unavailable.
+ */
+function skipWhenUpstreamUnavailable( label, proxyResult, extraStatuses = [] ) {
 	if (
 		proxyResult.ok ||
 		! /_upstream_error$/.test( proxyResult.code || '' )
@@ -219,7 +234,8 @@ function skipWhenUpstreamUnavailable( label, proxyResult ) {
 	const status = proxyResult.data?.upstream_status;
 	if (
 		undefined !== status &&
-		! UPSTREAM_UNAVAILABLE_STATUSES.includes( status )
+		! UPSTREAM_UNAVAILABLE_STATUSES.includes( status ) &&
+		! extraStatuses.includes( status )
 	) {
 		return false;
 	}
@@ -381,14 +397,27 @@ test( 'imported DOI and PMID records keep the journal abbreviation', async ( {
 	}
 } );
 
-// Live check of the arXiv proxy against export.arxiv.org. The direct proxy
-// call comes first so a failure reports the proxy's error code and upstream
-// status rather than only "no entry appeared". An upstream outage or rate
-// limit is a warning, not a failure: see skipWhenUpstreamUnavailable().
-test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
-	test.setTimeout( 120_000 );
+// arXiv's robot detection answers HTTP 403 ("Access Denied") to addresses it
+// has flagged, and GitHub's runners share addresses with every other job on
+// them, so a 403 here says nothing about Borges. The live check treats it like
+// a rate limit: a warning, not a failure.
+const ARXIV_UNAVAILABLE_STATUSES = [ 403 ];
 
-	const editorFrame = await createPostWithBibliographyBlock( page );
+// Live check of the arXiv proxy against export.arxiv.org: the REST route, the
+// PHP resolver's request, and its Atom-to-CSL mapping on a real response. An
+// upstream outage, rate limit, or robot block is a warning, not a failure: see
+// skipWhenUpstreamUnavailable(). The editor import is checked separately below
+// against a fixture, so it runs whatever arXiv answers today.
+test( 'arXiv proxy resolves a preprint from the live arXiv API', async ( {
+	page,
+} ) => {
+	test.setTimeout( 90_000 );
+
+	await ensurePluginActivated( page );
+	await page.goto( '/wp-admin/post-new.php' );
+	await page.waitForFunction(
+		() => typeof window.wp?.apiFetch === 'function'
+	);
 
 	const proxyResult = await page.evaluate( async () => {
 		try {
@@ -406,7 +435,13 @@ test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
 		}
 	} );
 
-	if ( skipWhenUpstreamUnavailable( 'arXiv', proxyResult ) ) {
+	if (
+		skipWhenUpstreamUnavailable(
+			'arXiv',
+			proxyResult,
+			ARXIV_UNAVAILABLE_STATUSES
+		)
+	) {
 		return;
 	}
 
@@ -414,10 +449,65 @@ test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
 		proxyResult.ok,
 		`arXiv proxy failed: ${ JSON.stringify( proxyResult ) }`
 	).toBe( true );
-	expect( proxyResult.title ).toMatch( /Attention/i );
-	expect( proxyResult.doi ).toBe( '10.48550/arXiv.1706.03762' );
+	expect( proxyResult.title ).toBe( ARXIV_FIXTURE.title );
+	expect( proxyResult.doi ).toBe( ARXIV_FIXTURE.DOI );
+} );
 
-	await importCitations( page, editorFrame, 'arXiv:1706.03762', 1 );
+// The editor side of an arXiv import: detecting "arXiv:…" input, calling the
+// plugin's arXiv route, formatting the record through /format, and showing
+// the entry. The browser's request to the arXiv route is answered with the
+// fixture, so this test never depends on export.arxiv.org; the live check
+// above covers the PHP side. Every other request, /format included, still
+// reaches the Playground WordPress.
+test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
+	test.setTimeout( 90_000 );
+
+	const arxivRequests = [];
+	// apiFetch may send the path as /wp-json/… or as an encoded ?rest_route=,
+	// depending on permalinks, so match on the decoded URL.
+	await page.route(
+		( url ) =>
+			decodeURIComponent( url.href ).includes( '/bibliography/v1/arxiv' ),
+		( route ) => {
+			arxivRequests.push( route.request().url() );
+			return route.fulfill( { json: ARXIV_FIXTURE } );
+		}
+	);
+
+	const editorFrame = await createPostWithBibliographyBlock( page );
+	const entries = await importCitations(
+		page,
+		editorFrame,
+		'arXiv:1706.03762',
+		1
+	);
+
+	expect( arxivRequests ).toHaveLength( 1 );
+	expect( decodeURIComponent( arxivRequests[ 0 ] ) ).toContain(
+		'id=1706.03762'
+	);
+	await expect( entries.first() ).toContainText(
+		'Attention Is All You Need'
+	);
+
+	// The block stores the fixture's record: the arXiv DOI, the preprint
+	// number, and every author. Checked on the stored CSL rather than the entry
+	// text, which shows only the bare title until the block has formatted text.
+	const storedCsl = await page.evaluate( () => {
+		const block = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocks()
+			.find(
+				( { name } ) => name === 'bibliography-builder/bibliography'
+			);
+		return block?.attributes?.citations?.[ 0 ]?.csl ?? null;
+	} );
+
+	expect( storedCsl ).toMatchObject( {
+		DOI: ARXIV_FIXTURE.DOI,
+		number: ARXIV_FIXTURE.number,
+		author: ARXIV_FIXTURE.author,
+	} );
 } );
 
 // Live check of the read-only Abilities API integration (WordPress 6.9+).

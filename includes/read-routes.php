@@ -125,7 +125,13 @@ function bibliography_builder_rest_format_citations( WP_REST_Request $request ) 
 		return $sanitized_csl_items;
 	}
 
-	$formatted = bibliography_builder_format_csl_items( $sanitized_csl_items, $style_key );
+	$layout    = isset( $params['layout'] ) && 'citation' === $params['layout'] ? 'citation' : 'bibliography';
+	$formatted = bibliography_builder_format_csl_items(
+		$sanitized_csl_items,
+		$style_key,
+		$layout,
+		isset( $params['locators'] ) ? $params['locators'] : array()
+	);
 
 	if ( is_wp_error( $formatted ) ) {
 		return $formatted;
@@ -134,6 +140,7 @@ function bibliography_builder_rest_format_citations( WP_REST_Request $request ) 
 	$response = new WP_REST_Response(
 		array(
 			'style'   => $style_key,
+			'layout'  => $layout,
 			'entries' => array_map(
 				static function ( $text, $index ) {
 					return array(

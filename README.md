@@ -46,20 +46,20 @@ Both demo Blueprints explicitly request PHP `intl` support because editor-time C
 | ![](.wordpress-org/screenshot-1.png) | ![](.wordpress-org/screenshot-2.png) |
 | The rendered bibliography on the site front end with hanging indents, italic titles, and linked DOIs — all styled by the active theme. | Discover the Bibliography block in the block inserter by searching for "Bibliography." |
 
-| Import form | Manual entry | Structured field editor |
+| Import form | Cite in a paragraph | Manual entry |
 |---|---|---|
 | ![](.wordpress-org/screenshot-3.png) | ![](.wordpress-org/screenshot-4.png) | ![](.wordpress-org/screenshot-5.png) |
-| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. | Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. |
+| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Choose Cite in any paragraph, pick an entry, and add a page or chapter. Borges inserts a short citation in the bibliography's style, such as "(Illich 1973, 12)", that links to its entry. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. |
 
-| Numeric reorder | Settings sidebar | Exports |
+| Structured field editor | Numeric reorder | Settings sidebar |
 |---|---|---|
 | ![](.wordpress-org/screenshot-6.png) | ![](.wordpress-org/screenshot-7.png) | ![](.wordpress-org/screenshot-8.png) |
-| For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. | Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. |
+| Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. | For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. |
 
-| Reader Cite / Export |
-|---|
-| ![](.wordpress-org/screenshot-9.png) |
-| Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
+| Exports | Reader Cite / Export |
+|---|---|
+| ![](.wordpress-org/screenshot-9.png) | ![](.wordpress-org/screenshot-10.png) |
+| Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. | Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
 
 ## Installation
 
@@ -271,6 +271,8 @@ The editor-only ISBN resolver accepts `GET /wp-json/bibliography/v1/isbn/<isbn>`
 The editor-only library catalog resolver accepts `GET /wp-json/bibliography/v1/catalog?id=<key>`, where the key is `OCLC:<number>`, `LCCN:<normalized lccn>`, or `OLID:OL<digits>M`, requires `edit_posts`, validates the key before any outbound request, queries Open Library's fixed Books API, and returns a CSL-JSON book record. It is used for labelled OCLC numbers (`OCLC 4134656`, `(OCoLC)ocm04134656`, `urn:oclc:record:…`, WorldCat links), labelled LCCNs and lccn.loc.gov links, and Open Library edition IDs and links. An Open Library work ID (`OL…W`) is refused with a message asking for the edition.
 
 The editor-only Internet Archive resolver accepts `GET /wp-json/bibliography/v1/archive?id=<identifier or ark:/13960/…>`, requires `edit_posts`, validates the identifier before any outbound request, and reads the item's metadata from the fixed Internet Archive host. If the item lists its Open Library edition, ISBN, or LCCN, that edition record is used (tried in that order); otherwise the scan's own metadata is mapped, with library headings tidied (life dates dropped from creators, ISBD `Place : Publisher` split). The citation URL is always the item's archive.org page. It is used for archive.org item links, `ia:` identifiers, and Internet Archive ARKs.
+
+Every resolver request identifies itself with the User-Agent `BorgesBibliographyBuilder (WordPress plugin; +https://wordpress.org/plugins/borges-bibliography-builder/)` rather than WordPress's default, which names the site's address but not the software asking. arXiv's robot detection refuses anonymous-looking clients with HTTP 403, and arXiv, NCBI, and Open Library ask API clients to identify themselves. The `bibliography_builder_resolver_user_agent` filter changes the header (for example, to add a contact address); an empty result keeps the default.
 
 ## WordPress Abilities
 

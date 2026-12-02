@@ -1,10 +1,14 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { useMemo, useState } from '@wordpress/element';
+import { useEffect, useMemo, useState } from '@wordpress/element';
 import { useSelect } from '@wordpress/data';
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { Button, CheckboxControl, PanelBody } from '@wordpress/components';
 
-import { planCitationUpdates } from '../lib/citation-update';
+import {
+	planAllCitationUpdates,
+	readPostFootnotes,
+} from '../hooks/use-citation-updates';
+import { fetchFullNotes } from '../lib/note-citations';
 
 /**
  * Sidebar panel: how many in-text citations in the post link to this
@@ -14,7 +18,9 @@ import { planCitationUpdates } from '../lib/citation-update';
  * The wording is for authors, not developers: "in-text citations" are the
  * links the Cite tool (the paragraph toolbar's More menu) inserts, "out of
  * date" is the `stale` count, and "edited by hand" is the `reworded` count
- * (src/lib/citation-update.js).
+ * (src/lib/citation-update.js). Citations in footnotes count too, and the
+ * panel says how many of them there are; the full notes they are checked
+ * against are fetched in the background (src/lib/note-citations.js).
  *
  * It lives in its own component so only the panel, not the whole block,
  * re-renders as the post is edited.
@@ -26,29 +32,83 @@ import { planCitationUpdates } from '../lib/citation-update';
  */
 export function CitationUpdatePanel( { clientId, onUpdate } ) {
 	const [ includeReworded, setIncludeReworded ] = useState( false );
-	const blocks = useSelect(
-		( select ) => select( blockEditorStore ).getBlocks(),
+	// Bumped when full notes arrive, so the plan is worked out again.
+	const [ notesVersion, setNotesVersion ] = useState( 0 );
+	const { blocks, footnotes } = useSelect(
+		( select ) => ( {
+			blocks: select( blockEditorStore ).getBlocks(),
+			footnotes: readPostFootnotes( { select } ).footnotes,
+		} ),
 		[]
 	);
-	const { counts } = useMemo(
-		() => planCitationUpdates( blocks, clientId ),
-		[ blocks, clientId ]
+	const { counts, noteCounts, missing } = useMemo(
+		() => planAllCitationUpdates( blocks, footnotes, clientId ),
+		// notesVersion: the full-note cache is outside React.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ blocks, footnotes, clientId, notesVersion ]
 	);
+	const missingKey = missing.length ? JSON.stringify( missing ) : '';
+
+	useEffect( () => {
+		if ( ! missingKey ) {
+			return undefined;
+		}
+
+		let live = true;
+
+		fetchFullNotes( JSON.parse( missingKey ) )
+			.catch( () => {} )
+			.finally( () => {
+				if ( live ) {
+					setNotesVersion( ( version ) => version + 1 );
+				}
+			} );
+
+		return () => {
+			live = false;
+		};
+	}, [ missingKey ] );
 	const lines = [];
 
 	if ( counts.total ) {
 		lines.push(
-			sprintf(
-				/* translators: %d: number of citations. */
-				_n(
-					'%d in-text citation in this post links to this bibliography.',
-					'%d in-text citations in this post link to this bibliography.',
-					counts.total,
-					'borges-bibliography-builder'
-				),
-				counts.total
-			)
+			noteCounts.total
+				? sprintf(
+						/* translators: %d: number of citations, in the text and in footnotes. */
+						_n(
+							'%d citation in this post links to this bibliography.',
+							'%d citations in this post link to this bibliography.',
+							counts.total,
+							'borges-bibliography-builder'
+						),
+						counts.total
+					)
+				: sprintf(
+						/* translators: %d: number of citations. */
+						_n(
+							'%d in-text citation in this post links to this bibliography.',
+							'%d in-text citations in this post link to this bibliography.',
+							counts.total,
+							'borges-bibliography-builder'
+						),
+						counts.total
+					)
 		);
+
+		if ( noteCounts.total ) {
+			lines.push(
+				sprintf(
+					/* translators: %d: number of citations in footnotes. */
+					_n(
+						'%d is in a footnote.',
+						'%d are in footnotes.',
+						noteCounts.total,
+						'borges-bibliography-builder'
+					),
+					noteCounts.total
+				)
+			);
+		}
 
 		lines.push(
 			counts.stale

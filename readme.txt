@@ -1,7 +1,7 @@
-=== Borges Bibliography Builder ===
+=== Borges Bibliography Builder – Citations & References ===
 Contributors: dpknauss, newlocalmedia
 Donate link: https://github.com/sponsors/dknauss
-Tags: bibliography, citations, references, academic, apa
+Tags: bibliography, citations, references, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.1
 Stable tag: 1.23.1
@@ -9,7 +9,7 @@ Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Build correct bibliographies in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats, sorts, and links it for you.
+Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats and links it.
 
 == Description ==
 
@@ -23,11 +23,11 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 = What you can do =
 
-**Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, a BibTeX or RIS export from your reference manager, or a citation typed in any style. Borges looks up the details and fills in the fields. Paste up to 50 at once.
+**Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, or a citation typed in any style, and Borges looks up the details and fills in the fields. Bring records over from Zotero, Mendeley, EndNote, JabRef, or BibDesk as BibTeX, BibLaTeX, RIS, or CSL-JSON. Paste up to 50 at once.
 
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
-**Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it.
+**Cite as you write.** Choose Cite in any paragraph to add a short citation, such as "(Illich 1973, 12)" or a Chicago short note, that links to its entry in the bibliography. It works in running text and in margin notes, and readers need no JavaScript to follow it. In Chicago notes-bibliography and OSCOLA, Cite can put the citation in a footnote instead, written out in full the first time and in short after that.
 
 **Change styles without retyping.** Switch from APA to Chicago and the whole bibliography reformats in seconds. Update citations rewrites your in-text citations to match, keeping every page number and leaving any you reworded alone.
 
@@ -35,17 +35,15 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Write annotated bibliographies.** Add a note of any length under any entry, and turn on Show annotations to publish it. Notes travel with your exports.
 
-**Let readers cite you back.** Turn on a Cite / Export button under each entry, and readers can copy the citation or download it for Zotero, EndNote, Mendeley, or BibTeX.
+**Let readers take your sources with them.** Turn on a Cite / Export button under each entry, and readers can copy that source's citation or download it for Zotero, EndNote, Mendeley, or any reference manager that reads RIS, BibTeX, or CSL-JSON.
 
 **Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin to catch problems before you publish.
 
 **Recognized by search engines and research tools.** Each entry carries structured data (JSON-LD, COinS, and microformats) that Google, Zotero, and citation crawlers read, so your sources are recognized as sources.
 
-**Bring your reference manager.** Import from and export to Zotero, Mendeley, EndNote, JabRef, BibDesk, and LaTeX workflows in BibTeX, BibLaTeX, RIS, and CSL-JSON.
+**Ready for journals and departments.** Borges works on Multisite, including network activation, and has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
 
-**Email and newsletter ready.** Bibliographies read correctly in Jetpack and WordPress.com newsletters and in feeds.
-
-**No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Deactivate Borges and your bibliographies stay put.
+**No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
 
 = Why "Borges"? =
 
@@ -66,15 +64,19 @@ If Borges saves you time and brings a little order to your citations, you can [s
 
 Nine: Chicago Notes-Bibliography, Chicago Author-Date, APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT (NBR 6023:2025). Each follows its manual's current edition, including its sorting, numbering, and repeated-author rules. Every style is a [Citation Style Language](https://citationstyles.org/) file written for Borges.
 
+= What can I paste in? =
+
+Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library edition IDs, Internet Archive items, BibTeX and BibLaTeX, RIS, CSL-JSON, and formatted citations for books, articles, chapters, webpages, reviews, and theses. You can paste up to 50 entries at once, and each bibliography holds up to 200.
+
 = Can I paste citations from Zotero, EndNote, Mendeley, or Google Scholar? =
 
 Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` file) and paste it in. You can also paste a formatted citation copied from Google Scholar, a library catalog, or another document. If it includes a DOI or PubMed ID, Borges looks up the full record; otherwise it reads the citation into fields for you to check.
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
 
-= Why do some titles keep their capitals in APA, Harvard, IEEE, or Vancouver? =
+= Can Borges write my footnotes? =
 
-These styles print titles in sentence case (“The muchness of Madonna”), but Borges leaves alone any word your reference manager marked as protected: BibTeX braces, such as `{Madonna}`, or a CSL-JSON `<span class="nocase">`. Zotero’s built-in BibTeX export braces every capitalized word after the first, so its titles keep title case, as LaTeX would print them. For sentence case from Zotero, export CSL-JSON, which protects only the words Zotero marks, or use Better BibTeX. To keep one entry exactly as entered, tick “Keep title capitalization as entered”.
+Yes, in Chicago notes-bibliography and OSCOLA. Put the cursor where the note belongs, choose Cite, pick the source, add a page if you like, and keep "In a footnote" selected. Borges adds a WordPress footnote holding the citation: in full the first time a note cites a work, such as "HLA Hart, The Concept of Law (Clarendon Press 1961) 135", and in short after that, "Hart (n 1) 140" in OSCOLA or "Hart, The Concept of Law, 140" in Chicago. You can write your own words in the note around it. If you move, add, or delete notes later, choose Update citations in the bibliography's settings to put every full note and note number right again. Footnotes need Borges 1.24.0 or later.
 
 = What happens to my bibliographies if I deactivate or delete Borges? =
 
@@ -84,21 +86,25 @@ They stay in your posts. Bibliographies are saved as plain HTML, not in a databa
 
 Yes, if you want them to. Turn on the per-entry Cite / Export panel in the block settings, and readers can copy any citation or download it as RIS, BibTeX, BibLaTeX, or CSL-JSON. It's off by default, uses a tiny script with no dependencies, and stays out of newsletters and feeds.
 
-= Is Borges accessible? =
-
-Yes. Bibliographies use real list markup and a labeled heading, and every editing action works from the keyboard. Screen readers hear repeated authors' names even where a style prints a dash. With Block Accessibility Checks 4.0 or later active, the block also warns you about a missing heading, citations linked only by a bare URL or DOI, and an empty bibliography.
-
-= What can I paste in? =
-
-Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library edition IDs, Internet Archive items, BibTeX and BibLaTeX, RIS, CSL-JSON, and formatted citations for books, articles, chapters, webpages, reviews, and theses. You can paste up to 50 entries at once, and each bibliography holds up to 200.
-
 = Can I edit the bibliography heading and the entries? =
 
 Yes. Set the heading text and level in the block settings, and center it or align it to the start from the block toolbar. Edit any entry field by field, or reorder entries by hand in numbered styles such as IEEE and Vancouver.
 
+= Is Borges accessible? =
+
+Yes. Bibliographies use real list markup and a labeled heading, and every editing action works from the keyboard. Screen readers hear repeated authors' names even where a style prints a dash. With Block Accessibility Checks 4.0 or later active, the block also warns you about a missing heading, citations linked only by a bare URL or DOI, and an empty bibliography.
+
 = Does the ABNT style implement NBR 6023:2025? =
 
 Yes. The ABNT option targets Associação Brasileira de Normas Técnicas bibliography formatting under NBR 6023:2025, uses the `pt-BR` locale, and defaults new ABNT bibliographies to the heading `Referências`. Always verify institutional or journal-specific ABNT variants before submission.
+
+= How does Borges handle OSCOLA's tables of cases and legislation? =
+
+An OSCOLA bibliography that cites cases, legislation, or treaties lists them in a table of cases, a table of legislation, and a table of treaties before the secondary sources, as OSCOLA 5 asks. The tables are not divided by jurisdiction, statutes have no sub-entries for the sections cited, and "R v" cases file under R, which is OSCOLA's rule for works other than criminal-law works.
+
+= Why do some titles keep their capitals in APA, Harvard, IEEE, or Vancouver? =
+
+These styles print titles in sentence case (“The muchness of Madonna”), but Borges leaves alone any word your reference manager marked as protected: BibTeX braces, such as `{Madonna}`, or a CSL-JSON `<span class="nocase">`. Zotero’s built-in BibTeX export braces every capitalized word after the first, so its titles keep title case, as LaTeX would print them. For sentence case from Zotero, export CSL-JSON, which protects only the words Zotero marks, or use Better BibTeX. To keep one entry exactly as entered, tick “Keep title capitalization as entered”.
 
 = ISBN lookups sometimes fail with a Google Books error. What can I do? =
 
@@ -126,19 +132,20 @@ Yes. Borges offers read-only REST endpoints for every bibliography in a post (as
 
 = Which translations are available? =
 
-The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on translate.wordpress.org. See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.
+The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/borges-bibliography-builder/). See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.
 
 == Screenshots ==
 
 1. A finished bibliography on the published page: hanging indents, italic titles, and linked DOIs, styled by your theme.
 2. Find the Bibliography block by searching for "Bibliography" in the block inserter.
 3. Paste DOIs, PubMed IDs, BibTeX, RIS, or plain citations, and Borges fills in the details. Hover any entry to copy, edit, or delete it.
-4. No identifier? Build a citation field by field with Manual Entry.
-5. Fix any field of an imported citation in place, without retyping the whole entry.
-6. Set the numbering for IEEE and Vancouver by moving entries up and down, with the mouse or Alt+Arrow keys.
-7. Pick the citation style, the heading, and what readers and search engines get, all from the block sidebar.
-8. Take your bibliography with you: copy it as text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS.
-9. Readers can open Cite / Export under any entry to copy the citation or download it for their reference manager.
+4. Cite as you write: choose Cite in any paragraph, pick an entry, add a page or chapter, and Borges inserts a short citation that links to its entry.
+5. No identifier? Build a citation field by field with Manual Entry.
+6. Fix any field of an imported citation in place, without retyping the whole entry.
+7. Set the numbering for IEEE and Vancouver by moving entries up and down, with the mouse or Alt+Arrow keys.
+8. Pick the citation style, the heading, and what readers and search engines get, all from the block sidebar.
+9. Take your bibliography with you: copy it as text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS.
+10. Readers can open Cite / Export under any entry to copy the citation or download it for their reference manager.
 
 == Lightweight by design ==
 
@@ -150,71 +157,23 @@ Borges formats your bibliography in the editor and saves it as plain HTML in you
 
 Details, including installed size, are in the [Footprint & Performance section of the README](https://github.com/newlocalmedia/Borges#footprint--performance).
 
-== Known Limitations ==
-
-**OSCOLA tables** — An OSCOLA bibliography that cites cases, legislation, or treaties lists them in a table of cases, a table of legislation, and a table of treaties before the secondary sources, as OSCOLA 5 asks. The tables are not divided by jurisdiction, statutes have no sub-entries for the sections cited, and "R v" cases file under R, which is OSCOLA's rule for works other than criminal-law works.
-
 == Development ==
 
-Full developer documentation, source code, issue tracker, and contribution guidelines are on GitHub:
+Developer documentation, source code, the issue tracker, and contribution guidelines are in the [Borges repository on GitHub](https://github.com/newlocalmedia/Borges).
 
-[https://github.com/newlocalmedia/Borges](https://github.com/newlocalmedia/Borges)
-
-Bug reports, feature requests, and pull requests are welcome. See CONTRIBUTING.md in the repository for development setup, coding standards, and the PR process.
+Bug reports, feature requests, and pull requests are welcome. See [`CONTRIBUTING.md`](https://github.com/newlocalmedia/Borges/blob/main/CONTRIBUTING.md) for development setup, coding standards, and the pull request process.
 
 == External Services ==
 
-This plugin connects to fixed scholarly metadata services only when you explicitly add an identifier in the block editor — no citation data is sent automatically or in the background. No account or API key is required for any of the supported DOI, PMID, PMCID, arXiv, ISBN, library catalog, or Internet Archive lookups.
+Borges looks up citation metadata only when you add an identifier in the block editor. Nothing is sent automatically, in the background, or from your site's public pages, and no account is needed. Each lookup sends only the identifier, after Borges checks that it is valid, to a fixed host. Crossref is called from the editor in your browser; every other service is called by your site, through a REST route that only signed-in editors can use.
 
-**DOI metadata**
-
-DOI input connects to the **Crossref REST API** (https://api.crossref.org/) to resolve citation metadata.
-
-* Crossref service: https://www.crossref.org/
-* Crossref REST API documentation: https://api.crossref.org/swagger-ui/index.html
-* Crossref privacy policy: https://www.crossref.org/privacy/
-* Crossref terms of service: https://www.crossref.org/terms/
-
-When Crossref has no record for a DOI, as for most datasets, software releases, and repository deposits (Zenodo, figshare, Dryad), the DOI is looked up through the plugin's authenticated WordPress REST proxy in **DataCite's content negotiation service** (https://api.datacite.org/dois/). The proxy uses a fixed upstream host and validates the DOI before making the outbound request. Only the DOI is sent.
-
-* DataCite content negotiation: https://support.datacite.org/docs/datacite-content-resolver
-* DataCite privacy policy: https://datacite.org/privacy-policy/
-* DataCite terms and conditions: https://datacite.org/terms-and-conditions/
-
-**PubMed/PMID and PubMed Central/PMCID metadata**
-
-PubMed/PMID and PubMed Central/PMCID input connects through the plugin's authenticated WordPress REST proxy to the **NCBI/PMC Literature Citation Exporter** CSL endpoints. The proxy uses a fixed upstream host and validates the identifier as numeric before making the outbound request. Only the identifier is sent.
-
-* NCBI APIs: https://www.ncbi.nlm.nih.gov/home/develop/api/
-* NCBI/PMC Literature Citation Exporter: https://pmc.ncbi.nlm.nih.gov/api/ctxp/
-* NLM Web Policies: https://www.nlm.nih.gov/web_policies.html
-
-**arXiv metadata**
-
-arXiv IDs, arxiv.org links, and arXiv DOIs connect through the plugin's authenticated WordPress REST proxy to the **arXiv API** (https://export.arxiv.org/api/query). The proxy uses a fixed upstream host and validates the arXiv ID pattern before making the outbound request. Only the arXiv ID is sent.
-
-* arXiv API: https://info.arxiv.org/help/api/index.html
-* arXiv API Terms of Use: https://info.arxiv.org/help/api/tou.html
-* arXiv privacy policy: https://info.arxiv.org/help/policies/privacy_policy.html
-
-**ISBN metadata**
-
-ISBN input connects through the plugin's authenticated WordPress REST proxy to **Open Library** (https://openlibrary.org), run by the Internet Archive: its ISBN edition endpoint (https://openlibrary.org/isbn/) for the book record and its search API (https://openlibrary.org/search.json) for author names. If Open Library has no record or cannot be reached, the proxy falls back to the **Google Books API** (https://www.googleapis.com/books/v1/volumes). All upstream hosts are fixed, and the ISBN checksum is verified before any outbound request. Only the ISBN is sent, plus the site's own Google Books API key if one is defined in `wp-config.php` (the `BIBLIOGRAPHY_BUILDER_GOOGLE_BOOKS_API_KEY` constant). The key goes only to Google Books and is never sent to the browser.
-
-* Open Library Books API (ISBN endpoint): https://openlibrary.org/dev/docs/api/books
-* Open Library Search API: https://openlibrary.org/dev/docs/api/search
-* Internet Archive terms of use: https://archive.org/about/terms.php
-* Google Books APIs: https://developers.google.com/books
-* Google APIs Terms of Service: https://developers.google.com/terms
-* Google Privacy Policy: https://policies.google.com/privacy
-
-**Library catalog numbers and Internet Archive items**
-
-OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's authenticated WordPress REST proxy to **Open Library's Books API** (https://openlibrary.org/api/books). Internet Archive item links, `ia:` identifiers, and Internet Archive ARKs connect to the **Internet Archive** item metadata API (https://archive.org/metadata/); an ARK is first matched to its item through the Internet Archive's advanced search (https://archive.org/advancedsearch.php). When the item lists its Open Library edition, ISBN, or LCCN, that identifier is then looked up through Open Library (with the Google Books fallback for an ISBN). All upstream hosts are fixed, and each identifier is validated before any outbound request. Only the identifier is sent.
-
-* Open Library Books API: https://openlibrary.org/dev/docs/api/books
-* Internet Archive developer documentation: https://archive.org/developers/
-* Internet Archive terms of use: https://archive.org/about/terms.php
+* **Crossref** (`api.crossref.org`), for DOIs. [Terms of service](https://www.crossref.org/terms/), [privacy policy](https://www.crossref.org/privacy/), [API documentation](https://api.crossref.org/swagger-ui/index.html).
+* **DataCite** (`api.datacite.org`), for DOIs Crossref has no record of, such as datasets, software, and Zenodo, figshare, or Dryad deposits. [Terms and conditions](https://datacite.org/terms-and-conditions/), [privacy policy](https://datacite.org/privacy-policy/), [content negotiation documentation](https://support.datacite.org/docs/datacite-content-resolver).
+* **NCBI Literature Citation Exporter** (`pmc.ncbi.nlm.nih.gov`), run by the U.S. National Library of Medicine, for PubMed IDs (PMIDs) and PubMed Central IDs (PMCIDs). [NLM web policies](https://www.nlm.nih.gov/web_policies.html), [Citation Exporter documentation](https://pmc.ncbi.nlm.nih.gov/api/ctxp/), [NCBI APIs](https://www.ncbi.nlm.nih.gov/home/develop/api/).
+* **arXiv** (`export.arxiv.org`), for arXiv IDs, arxiv.org links, and arXiv DOIs. [API terms of use](https://info.arxiv.org/help/api/tou.html), [privacy policy](https://info.arxiv.org/help/policies/privacy_policy.html), [API documentation](https://info.arxiv.org/help/api/index.html).
+* **Open Library** (`openlibrary.org`), run by the Internet Archive, for ISBNs, OCLC numbers, LCCNs, and Open Library edition IDs, and for the author names of an ISBN's book. [Internet Archive terms of use](https://archive.org/about/terms.php), [Books API](https://openlibrary.org/dev/docs/api/books), [Search API](https://openlibrary.org/dev/docs/api/search).
+* **Internet Archive** (`archive.org`), for Internet Archive item links, `ia:` identifiers, and ARKs (an ARK is first matched to its item through the Archive's advanced search). When the item lists an Open Library edition, ISBN, or LCCN, Borges then looks that up in Open Library. [Terms of use](https://archive.org/about/terms.php), [developer documentation](https://archive.org/developers/).
+* **Google Books** (`www.googleapis.com`), for ISBNs Open Library has no record of or can't answer. Borges sends the ISBN, plus your site's own Google Books API key if you define the `BIBLIOGRAPHY_BUILDER_GOOGLE_BOOKS_API_KEY` constant in `wp-config.php`. The key goes only to Google Books and never to the browser. [Google APIs terms of service](https://developers.google.com/terms), [Google privacy policy](https://policies.google.com/privacy), [Google Books APIs](https://developers.google.com/books).
 
 == Changelog ==
 

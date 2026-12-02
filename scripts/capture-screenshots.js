@@ -8,12 +8,13 @@
  *   1  Front-end rendered bibliography (the payoff)
  *   2  Block inserter (discovery)
  *   3  Paste / Import form with imported citations + hover actions
- *   4  Manual Entry form
- *   5  Structured field editor (fixing an imported / free-text entry in place)
- *   6  Numeric reorder controls (IEEE / Vancouver)
- *   7  Block settings sidebar (style, heading, metadata toggles)
- *   8  Exports panel (copy + downloads)
- *   9  Front-end per-entry Cite / Export panel (reader-facing)
+ *   4  Cite in a paragraph: the in-text citation picker
+ *   5  Manual Entry form
+ *   6  Structured field editor (fixing an imported / free-text entry in place)
+ *   7  Numeric reorder controls (IEEE / Vancouver)
+ *   8  Block settings sidebar (style, heading, metadata toggles)
+ *   9  Exports panel (copy + downloads)
+ *  10  Front-end per-entry Cite / Export panel (reader-facing)
  *
  * Capture happens in an efficient editor-driven order; each shot is written to
  * its narrative-numbered file regardless of when it is taken.
@@ -70,7 +71,7 @@ const SAMPLE_BIBTEX = [
 // A real reference pasted as plain text, with no DOI or other identifier. The
 // free-text parser imports it heuristically (inputFormat 'freetext'), which is
 // what surfaces the structured-field "Edit fields" affordance used for
-// screenshot 5.
+// screenshot 6.
 const SAMPLE_FREETEXT =
 	'Vannevar Bush, "As We May Think," The Atlantic Monthly 176, no. 1 (1945): 101-108.';
 
@@ -185,6 +186,118 @@ async function addCitations( page, editorFrame, text ) {
 	await page.waitForTimeout( 3000 );
 }
 
+// The paragraph for screenshot 4. The first sentence gets a finished in-text
+// citation; the picker is left open on the second.
+const CITE_FIRST_SENTENCE =
+	'Illich argued that a tool should extend what people can do for themselves, not what is done to them';
+const CITE_PARAGRAPH = `${ CITE_FIRST_SENTENCE }. Grafton shows how the footnote became the scholar\u2019s proof of work.`;
+const CITE_BIBTEX = [
+	'@book{illich1973tools, author = {Illich, Ivan}, title = {Tools for Conviviality}, publisher = {Harper \\& Row}, address = {New York}, year = {1973}}',
+	'',
+	'@book{grafton1997footnote, author = {Grafton, Anthony}, title = {The Footnote: A Curious History}, publisher = {Harvard University Press}, address = {Cambridge, MA}, year = {1997}}',
+].join( '\n' );
+
+/**
+ * Screenshot 4: the Cite picker open in a paragraph of a new post.
+ *
+ * Runs last, in a post of its own, so the paragraph and the Chicago
+ * Author-Date style it uses do not change the other shots.
+ *
+ * @param {import('playwright').Page} page Logged-in page.
+ */
+async function captureCiteInParagraph( page ) {
+	await page.goto( `${ BASE_URL }/wp-admin/post-new.php` );
+	await page.waitForFunction( () =>
+		window.wp?.data?.select( 'core/block-editor' )
+	);
+	await page.waitForTimeout( 1500 );
+	await closeAnyModal( page );
+	const editorFrame = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	await editorFrame
+		.getByRole( 'textbox', { name: /Add title/i } )
+		.fill( 'Tools and Their Limits' );
+	await page.evaluate( ( content ) => {
+		const { createBlock } = window.wp.blocks;
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.insertBlocks( [
+				createBlock( 'core/paragraph', { content } ),
+				createBlock( 'bibliography-builder/bibliography' ),
+			] );
+	}, CITE_PARAGRAPH );
+	await addCitations( page, editorFrame, CITE_BIBTEX );
+
+	// "(Illich 1973, 12)" reads better in running text than a short note.
+	const textarea = editorFrame.locator( 'textarea' ).first();
+	await textarea.fill( '' );
+	await textarea.click();
+	await openBlockSidebar( page );
+	await selectStyle( page, 'chicago-author-date' );
+	await page.waitForTimeout( 1000 );
+	await page
+		.getByRole( 'button', { name: /^Settings$/i } )
+		.first()
+		.click();
+
+	// With the toolbar fixed to the top bar, it does not cover the title.
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/preferences' )
+			.set( 'core', 'fixedToolbar', true )
+	);
+
+	const paragraph = editorFrame
+		.locator( 'p[data-type="core/paragraph"]' )
+		.first();
+	// Put the caret where `placeCaret` leaves it, add a space, and open Cite
+	// from the toolbar's "More" rich-text menu.
+	const openCite = async ( placeCaret ) => {
+		await paragraph.click();
+		await placeCaret();
+		await page.keyboard.type( ' ' );
+		await page
+			.getByRole( 'toolbar', { name: /Block tools/i } )
+			.getByRole( 'button', { name: /^More$/i } )
+			.click();
+		await page.getByRole( 'menuitem', { name: /Cite/i } ).click();
+		await page.waitForTimeout( 500 );
+	};
+	const locatorField = page.getByLabel( /Page, chapter or section/i );
+
+	// A finished citation before the first sentence's full stop.
+	await openCite( async () => {
+		await page.keyboard.press( 'Control+Home' );
+		for ( let i = 0; i < CITE_FIRST_SENTENCE.length; i++ ) {
+			await page.keyboard.press( 'ArrowRight' );
+		}
+	} );
+	await page.getByRole( 'button', { name: /Illich/ } ).click();
+	await locatorField.fill( '12' );
+	await page.getByRole( 'button', { name: /Insert citation/i } ).click();
+	await page.waitForTimeout( 500 );
+
+	// The picker, open before the last full stop, with an entry chosen.
+	await openCite( async () => {
+		await page.keyboard.press( 'Control+End' );
+		await page.keyboard.press( 'ArrowLeft' );
+	} );
+	await page.getByRole( 'button', { name: /Grafton/ } ).click();
+	await locatorField.fill( 'chap. 1' );
+	await editorFrame
+		.locator( 'html' )
+		.evaluate( ( el ) => el.ownerDocument.defaultView.scrollTo( 0, 0 ) );
+	await page.mouse.move( 200, 600 );
+	await page.waitForTimeout( 800 );
+	await page.screenshot( { path: shot( 'screenshot-4.png' ) } );
+	console.log( 'Screenshot 4: Cite in a paragraph' );
+
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/preferences' )
+			.set( 'core', 'fixedToolbar', false )
+	);
+}
+
 ( async () => {
 	const browser = await chromium.launch();
 	const context = await browser.newContext( {
@@ -277,7 +390,7 @@ async function addCitations( page, editorFrame, text ) {
 	await page.screenshot( { path: shot( 'screenshot-3.png' ) } );
 	console.log( 'Screenshot 3: Import form with citations and hover actions' );
 
-	// --- Screenshot 4: Manual Entry form ---
+	// --- Screenshot 5: Manual Entry form ---
 	const manualTab = page
 		.getByRole( 'button', { name: /Manual Entry/i } )
 		.first();
@@ -285,8 +398,8 @@ async function addCitations( page, editorFrame, text ) {
 		await manualTab.click();
 		await page.waitForTimeout( 1000 );
 	}
-	await page.screenshot( { path: shot( 'screenshot-4.png' ) } );
-	console.log( 'Screenshot 4: Manual Entry form' );
+	await page.screenshot( { path: shot( 'screenshot-5.png' ) } );
+	console.log( 'Screenshot 5: Manual Entry form' );
 
 	// Back to the paste/import mode for the in-list editing shots.
 	const pasteTab = page
@@ -297,7 +410,7 @@ async function addCitations( page, editorFrame, text ) {
 		await page.waitForTimeout( 500 );
 	}
 
-	// --- Screenshot 5: Structured field editor (in place) ---
+	// --- Screenshot 6: Structured field editor (in place) ---
 	// The free-text entry exposes an "Edit fields for …" button on hover.
 	const freetextEntry = editorFrame
 		.locator( '.bibliography-builder-entry, li' )
@@ -318,8 +431,8 @@ async function addCitations( page, editorFrame, text ) {
 				.waitFor( { state: 'visible', timeout: 5000 } )
 				.catch( () => {} );
 			await page.waitForTimeout( 500 );
-			await page.screenshot( { path: shot( 'screenshot-5.png' ) } );
-			console.log( 'Screenshot 5: Structured field editor' );
+			await page.screenshot( { path: shot( 'screenshot-6.png' ) } );
+			console.log( 'Screenshot 6: Structured field editor' );
 			// Close the editor without saving.
 			const cancelBtn = editorFrame
 				.getByRole( 'button', { name: /^Cancel$/i } )
@@ -330,7 +443,7 @@ async function addCitations( page, editorFrame, text ) {
 			}
 		} else {
 			console.warn(
-				'Screenshot 5 SKIPPED: structured-edit affordance not found'
+				'Screenshot 6 SKIPPED: structured-edit affordance not found'
 			);
 		}
 	}
@@ -338,7 +451,7 @@ async function addCitations( page, editorFrame, text ) {
 	// Open the sidebar (needed for style selection and toggles).
 	await openBlockSidebar( page );
 
-	// --- Screenshot 6: Numeric reorder controls (IEEE) ---
+	// --- Screenshot 7: Numeric reorder controls (IEEE) ---
 	await selectStyle( page, 'ieee' );
 	const reorderEntry = editorFrame
 		.locator( '.bibliography-builder-entry, li' )
@@ -353,16 +466,16 @@ async function addCitations( page, editorFrame, text ) {
 		await moveBtn
 			.waitFor( { state: 'visible', timeout: 4000 } )
 			.catch( () =>
-				console.warn( 'Screenshot 6: reorder buttons not visible' )
+				console.warn( 'Screenshot 7: reorder buttons not visible' )
 			);
-		await page.screenshot( { path: shot( 'screenshot-6.png' ) } );
-		console.log( 'Screenshot 6: Numeric reorder controls (IEEE)' );
+		await page.screenshot( { path: shot( 'screenshot-7.png' ) } );
+		console.log( 'Screenshot 7: Numeric reorder controls (IEEE)' );
 	}
 
 	// Return to the default style for the configuration and front-end shots.
 	await selectStyle( page, 'chicago-notes-bibliography' );
 
-	// --- Screenshot 7: Block settings sidebar ---
+	// --- Screenshot 8: Block settings sidebar ---
 	// Enable the per-entry Cite / Export panel (also needed for the front-end
 	// shot) and capture the full settings panel.
 	const citeToggle = page
@@ -388,10 +501,10 @@ async function addCitations( page, editorFrame, text ) {
 		.evaluate( ( el ) => el.scrollIntoView( { block: 'start' } ) )
 		.catch( () => {} );
 	await page.waitForTimeout( 300 );
-	await page.screenshot( { path: shot( 'screenshot-7.png' ) } );
-	console.log( 'Screenshot 7: Block settings sidebar' );
+	await page.screenshot( { path: shot( 'screenshot-8.png' ) } );
+	console.log( 'Screenshot 8: Block settings sidebar' );
 
-	// --- Screenshot 8: Exports panel ---
+	// --- Screenshot 9: Exports panel ---
 	const copyBibliography = page
 		.getByRole( 'button', { name: /Copy bibliography/i } )
 		.first();
@@ -404,10 +517,10 @@ async function addCitations( page, editorFrame, text ) {
 			} )
 		);
 		await page.waitForTimeout( 400 );
-		await page.screenshot( { path: shot( 'screenshot-8.png' ) } );
-		console.log( 'Screenshot 8: Exports panel' );
+		await page.screenshot( { path: shot( 'screenshot-9.png' ) } );
+		console.log( 'Screenshot 9: Exports panel' );
 	} else {
-		console.warn( 'Screenshot 8 SKIPPED: Exports panel not found' );
+		console.warn( 'Screenshot 9 SKIPPED: Exports panel not found' );
 	}
 
 	// --- Publish for the front-end shots ---
@@ -473,7 +586,7 @@ async function addCitations( page, editorFrame, text ) {
 			: 'Screenshot 1: Homepage (could not resolve published post URL)'
 	);
 
-	// --- Screenshot 9: Front-end Cite / Export panel (expanded) ---
+	// --- Screenshot 10: Front-end Cite / Export panel (expanded) ---
 	const citeExport = page
 		.locator( '.bibliography-builder-cite-export' )
 		.first();
@@ -484,13 +597,15 @@ async function addCitations( page, editorFrame, text ) {
 			await summary.click();
 			await page.waitForTimeout( 600 );
 		}
-		await page.screenshot( { path: shot( 'screenshot-9.png' ) } );
-		console.log( 'Screenshot 9: Front-end Cite / Export panel' );
+		await page.screenshot( { path: shot( 'screenshot-10.png' ) } );
+		console.log( 'Screenshot 10: Front-end Cite / Export panel' );
 	} else {
 		console.warn(
-			'Screenshot 9 SKIPPED: front-end Cite / Export panel not found'
+			'Screenshot 10 SKIPPED: front-end Cite / Export panel not found'
 		);
 	}
+
+	await captureCiteInParagraph( page );
 
 	await browser.close();
 	console.log( `\nAll screenshots saved to ${ OUTPUT_DIR }/` );

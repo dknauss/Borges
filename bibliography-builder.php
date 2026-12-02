@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Borges Bibliography Builder
  * Plugin URI:        https://github.com/newlocalmedia/Borges/
- * Description:       Create accessible bibliographies from DOI, PubMed, BibTeX, CSL-JSON, and free text; export RIS.
+ * Description:       Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI.
  * Version:           1.23.1
  * Requires at least: 6.4
  * Tested up to:      7.1
@@ -41,6 +41,13 @@ const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_ITEMS = 200;
  * Maximum formatter request payload size.
  */
 const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_BYTES = 1048576;
+
+/**
+ * Maximum length, in characters, of one pinpoint in a full-note request.
+ *
+ * @since 1.24.0
+ */
+const BIBLIOGRAPHY_BUILDER_MAX_LOCATOR_LENGTH = 100;
 
 /**
  * Maximum length of any single CSL string field.
@@ -284,6 +291,21 @@ function bibliography_builder_register_rest_routes() {
 						'borges-bibliography-builder'
 					),
 					'type'        => 'string',
+				),
+				'layout'   => array(
+					'description' => __(
+						'"bibliography" (the default), or "citation" for full footnotes (notes styles only).',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'string',
+					'enum'        => array( 'bibliography', 'citation' ),
+				),
+				'locators' => array(
+					'description' => __(
+						'With "citation": a pinpoint per item, by position; "" for none.',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'array',
 				),
 			),
 		)
