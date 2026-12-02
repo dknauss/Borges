@@ -5,7 +5,7 @@ import {
 	unregisterFormatType,
 } from '@wordpress/rich-text';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import {
 	CITATION_FORMAT_NAME,
@@ -391,5 +391,149 @@ describe( 'CitationPicker', () => {
 		expect(
 			screen.getByLabelText( 'Page, chapter or section (optional)' )
 		).toHaveProperty( 'value', '' );
+	} );
+
+	it( 'offers a footnote in notes styles and adds one', () => {
+		const onApply = jest.fn();
+		const describe = jest.fn( () => ( { number: 2, text: null } ) );
+
+		render(
+			<CitationPicker
+				bibliographies={ bibliographies }
+				initialRef={ ID }
+				hasText
+				isActive={ false }
+				onApply={ onApply }
+				onRemove={ () => {} }
+				notes={ { canFootnote: true, inNote: false, describe } }
+			/>
+		);
+
+		expect( screen.getByLabelText( 'In a footnote' ) ).toHaveProperty(
+			'checked',
+			true
+		);
+		// The selected text stays; the citation goes in the note.
+		expect(
+			screen.queryByLabelText( 'Replace the text with a short citation' )
+		).toBeNull();
+		expect(
+			screen.getByText(
+				'Adds footnote 2 with the full citation, as this is the first note citing the work.'
+			)
+		).toBeTruthy();
+
+		fireEvent.change(
+			screen.getByLabelText( 'Page, chapter or section (optional)' ),
+			{ target: { value: '12' } }
+		);
+		fireEvent.click( screen.getByText( 'Add footnote' ) );
+
+		expect( onApply ).toHaveBeenCalledWith(
+			expect.objectContaining( { id: ID } ),
+			{ locator: '12', replaceText: false, placement: 'footnote' }
+		);
+	} );
+
+	it( 'cites in the text when asked', () => {
+		const onApply = jest.fn();
+
+		render(
+			<CitationPicker
+				bibliographies={ bibliographies }
+				initialRef={ ID }
+				hasText={ false }
+				isActive={ false }
+				onApply={ onApply }
+				onRemove={ () => {} }
+				notes={ {
+					canFootnote: true,
+					describe: () => ( { number: 1, text: 'x' } ),
+				} }
+			/>
+		);
+
+		fireEvent.click( screen.getByLabelText( 'In the text' ) );
+
+		expect(
+			screen.getByText( 'Inserts: Illich, Tools for Conviviality' )
+		).toBeTruthy();
+
+		fireEvent.click( screen.getByText( 'Insert citation' ) );
+
+		expect( onApply.mock.calls[ 0 ][ 1 ] ).toMatchObject( {
+			placement: 'text',
+		} );
+
+		// The choice holds for the next citation in this session.
+		render(
+			<CitationPicker
+				bibliographies={ bibliographies }
+				initialRef={ ID }
+				hasText={ false }
+				isActive={ false }
+				onApply={ () => {} }
+				onRemove={ () => {} }
+				notes={ { canFootnote: true } }
+			/>
+		);
+
+		expect( screen.getAllByLabelText( 'In the text' )[ 1 ] ).toHaveProperty(
+			'checked',
+			true
+		);
+	} );
+
+	it( 'shows the note form inside a note, with no footnote choice', () => {
+		render(
+			<CitationPicker
+				bibliographies={ bibliographies }
+				initialRef={ ID }
+				hasText={ false }
+				isActive={ false }
+				onApply={ () => {} }
+				onRemove={ () => {} }
+				notes={ {
+					canFootnote: true,
+					inNote: true,
+					describe: () => ( {
+						number: 3,
+						text: 'Illich, Tools for Conviviality',
+					} ),
+				} }
+			/>
+		);
+
+		expect( screen.queryByLabelText( 'In a footnote' ) ).toBeNull();
+		expect(
+			screen.getByText( 'Inserts: Illich, Tools for Conviviality' )
+		).toBeTruthy();
+	} );
+
+	it( 'offers no footnote for other styles', () => {
+		render(
+			<CitationPicker
+				bibliographies={ [
+					{
+						...bibliographies[ 0 ],
+						family: 'author-date',
+						entries: [
+							{
+								...bibliographies[ 0 ].entries[ 0 ],
+								styleKey: 'apa-7',
+							},
+						],
+					},
+				] }
+				initialRef={ ID }
+				hasText={ false }
+				isActive={ false }
+				onApply={ () => {} }
+				onRemove={ () => {} }
+				notes={ { canFootnote: true } }
+			/>
+		);
+
+		expect( screen.queryByLabelText( 'In a footnote' ) ).toBeNull();
 	} );
 } );

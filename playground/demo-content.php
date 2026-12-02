@@ -9,7 +9,10 @@
  * - $borges_demo_intro An HTML lead paragraph for that blueprint.
  *
  * It rewrites post 1 as the demo page the blueprint lands on, and turns off
- * the editor's Welcome Guide so the page is visible straight away. Example
+ * the editor's Welcome Guide so the page is visible straight away. An
+ * example's `notesProse` paragraphs mark core footnotes with `{{fn}}`; its
+ * `notes` give the notes' content, in order, and they go into post 1's
+ * `footnotes` meta with a Footnotes block at the end of the page. Example
  * bibliographies are formatted with the plugin's own citeproc formatter and
  * rendered with its PHP port of save(), so they validate against whatever
  * version is installed. A release without that port (before 1.7.0) gets a
@@ -162,7 +165,30 @@ $content .= $borges_demo_list( $borges_demo['features'] );
 
 $content .= $borges_demo_heading( '3. Example bibliographies', 2 );
 
-$borges_demo_examples = '';
+$borges_demo_examples  = '';
+$borges_demo_footnotes = array();
+
+// A paragraph with core footnote markers where it says {{fn}}, as core saves
+// them; the notes go into $borges_demo_footnotes in the same order.
+$borges_demo_note_paragraph = static function ( $html, $notes ) use ( &$borges_demo_footnotes, $borges_demo_paragraph ) {
+	$html = preg_replace_callback(
+		'/\{\{fn\}\}/',
+		static function () use ( &$borges_demo_footnotes, &$notes ) {
+			$number = count( $borges_demo_footnotes ) + 1;
+			$id     = 'borges-demo-fn-' . $number;
+
+			$borges_demo_footnotes[] = array(
+				'id'      => $id,
+				'content' => (string) array_shift( $notes ),
+			);
+
+			return '<sup data-fn="' . $id . '" class="fn"><a href="#' . $id . '" id="' . $id . '-link">' . $number . '</a></sup>';
+		},
+		$html
+	);
+
+	return $borges_demo_paragraph( $html );
+};
 
 foreach ( $borges_demo['examples'] as $example ) {
 	$block = $borges_demo_bibliography( $example );
@@ -180,12 +206,21 @@ foreach ( $borges_demo['examples'] as $example ) {
 		$borges_demo_examples .= $borges_demo_paragraph( $prose );
 	}
 
+	foreach ( isset( $example['notesProse'] ) ? $example['notesProse'] : array() as $prose ) {
+		$borges_demo_examples .= $borges_demo_note_paragraph( $prose, isset( $example['notes'] ) ? $example['notes'] : array() );
+	}
+
 	$borges_demo_examples .= $block;
 }
 
 $content .= '' !== $borges_demo_examples
 	? $borges_demo_paragraph( 'One example per citation style, each built from CSL-JSON. Under each title, <strong>Settings</strong> names the block settings it shows. Select a block to change them, or <a href="/?p=1">view the published page</a> to see them as readers do.' ) . $borges_demo_examples
 	: $borges_demo_paragraph( 'Pre-built examples need Borges 1.7.0 or later. Paste a few samples from section 1 to build your own.' );
+
+if ( $borges_demo_footnotes ) {
+	$content .= $borges_demo_heading( 'Notes', 2 );
+	$content .= "<!-- wp:footnotes /-->\n\n";
+}
 
 wp_update_post(
 	array(
@@ -194,6 +229,9 @@ wp_update_post(
 		'post_content' => wp_slash( $content ),
 	)
 );
+
+// Core keeps footnotes in post meta, in marker order.
+update_post_meta( 1, 'footnotes', wp_slash( wp_json_encode( $borges_demo_footnotes ) ) );
 
 // Skip the block editor's Welcome Guide so the demo page is what opens.
 $borges_demo_meta_key    = $GLOBALS['wpdb']->get_blog_prefix() . 'persisted_preferences';

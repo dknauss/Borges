@@ -5,6 +5,9 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { CitationUpdatePanel } from './citation-update-panel';
 
 let mockCounts = {};
+let mockNoteCounts = { total: 0 };
+let mockMissing = [];
+const mockFetchFullNotes = jest.fn( () => Promise.resolve() );
 
 jest.mock( '@wordpress/data', () => ( {
 	useSelect: () => [],
@@ -14,8 +17,17 @@ jest.mock( '@wordpress/block-editor', () => ( {
 	store: 'core/block-editor',
 } ) );
 
-jest.mock( '../lib/citation-update', () => ( {
-	planCitationUpdates: () => ( { counts: mockCounts } ),
+jest.mock( '../hooks/use-citation-updates', () => ( {
+	planAllCitationUpdates: () => ( {
+		counts: mockCounts,
+		noteCounts: mockNoteCounts,
+		missing: mockMissing,
+	} ),
+	readPostFootnotes: () => ( { footnotes: null } ),
+} ) );
+
+jest.mock( '../lib/note-citations', () => ( {
+	fetchFullNotes: ( ...args ) => mockFetchFullNotes( ...args ),
 } ) );
 
 jest.mock( '@wordpress/components', () => {
@@ -69,6 +81,27 @@ function counts( values = {} ) {
 }
 
 describe( 'CitationUpdatePanel', () => {
+	beforeEach( () => {
+		mockNoteCounts = { total: 0 };
+		mockMissing = [];
+		mockFetchFullNotes.mockClear();
+	} );
+
+	it( 'counts citations in footnotes and fetches the full notes', async () => {
+		mockCounts = counts( { total: 3, stale: 1 } );
+		mockNoteCounts = { total: 2 };
+		mockMissing = [ { styleKey: 'oscola', csl: {}, locator: '' } ];
+		render( <CitationUpdatePanel clientId="a" onUpdate={ jest.fn() } /> );
+
+		expect(
+			screen.getByText(
+				'3 citations in this post link to this bibliography. 2 are in footnotes. 1 is out of date with the current style or numbering.'
+			)
+		).toBeInTheDocument();
+		expect( mockFetchFullNotes ).toHaveBeenCalledWith( mockMissing );
+		await screen.findByText( /2 are in footnotes/ );
+	} );
+
 	it( 'tells an author with no citations where Cite is', () => {
 		mockCounts = counts();
 		render( <CitationUpdatePanel clientId="a" onUpdate={ jest.fn() } /> );

@@ -1146,8 +1146,9 @@ function bibliography_builder_normalize_format_locators( $locators, $count ) {
 
 /**
  * Given names as an OSCOLA footnote writes them: as in the work, but with no
- * full stops after initials ("H.L.A." becomes "HLA", "Thomas J." becomes
- * "Thomas J"). citeproc-php ignores `initialize="false"`, which would do this
+ * full stops after initials and no spaces between them ("H.L.A." and
+ * "H. L. A." both become "HLA", "Thomas J." becomes "Thomas J"), as OSCOLA
+ * writes them. citeproc-php ignores `initialize="false"`, which would do this
  * in the style.
  *
  * @since 1.24.0
@@ -1164,10 +1165,17 @@ function bibliography_builder_oscola_note_names( $item ) {
 		foreach ( $item[ $variable ] as $position => $name ) {
 			if ( is_array( $name ) && isset( $name['given'] ) && is_string( $name['given'] ) ) {
 				// An initial is a capital on its own: "H.L.A.", "J.", not "Jr.".
-				$item[ $variable ][ $position ]['given'] = (string) preg_replace(
+				$given = (string) preg_replace(
 					'/(?<!\p{L})(\p{Lu})\./u',
 					'$1',
 					$name['given']
+				);
+				// Then close up runs of initials: "H L A" becomes "HLA", while
+				// "A Mary" and "Thomas J" keep their space.
+				$item[ $variable ][ $position ]['given'] = (string) preg_replace(
+					'/(?<!\p{L})(\p{Lu})\s+(?=\p{Lu}(?!\p{L}))/u',
+					'$1',
+					$given
 				);
 			}
 		}

@@ -219,13 +219,20 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 		queueFocus,
 	} );
 
-	const { getPlan, updateCitations } = useCitationUpdates( clientId );
+	const { getPlan, prepareNotes, updateCitations } =
+		useCitationUpdates( clientId );
 	const { createNotice, removeNotice } = useDispatch( noticesStore );
 
 	// After a style change, offer to bring the post's citations along.
 	const handleStyleSelect = useCallback(
 		async ( nextStyle ) => {
 			await handleCitationStyleChange( nextStyle );
+
+			// Citations in footnotes are judged against full notes, which
+			// may have to be fetched first; without them, count the rest.
+			try {
+				await prepareNotes();
+			} catch {}
 
 			const { counts } = getPlan();
 
@@ -269,6 +276,7 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 			createNotice,
 			getPlan,
 			handleCitationStyleChange,
+			prepareNotes,
 			removeNotice,
 			updateCitations,
 		]
