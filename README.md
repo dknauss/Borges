@@ -2,17 +2,17 @@
 
 ![](.wordpress-org/banner-1544x500.png)
 
-[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/dknauss/Borges)](https://github.com/dknauss/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
-[![WordPress tested](https://img.shields.io/badge/WordPress-6.4%E2%80%937.1-21759b.svg?logo=wordpress&logoColor=white)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![PHP tested](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4.svg?logo=php&logoColor=white)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![CI](https://github.com/dknauss/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/ci.yml)
-[![Runtime matrix](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/runtime-matrix.yml)
-[![CodeQL](https://github.com/dknauss/Borges/actions/workflows/codeql.yml/badge.svg)](https://github.com/dknauss/Borges/actions/workflows/codeql.yml)
+[![License: GPL v2+](https://img.shields.io/badge/License-GPLv2%2B-blue.svg)](https://www.gnu.org/licenses/gpl-2.0.html) [![Latest Release](https://img.shields.io/github/v/release/dknauss/Borges)](https://github.com/newlocalmedia/Borges/releases) [![Security Policy](https://img.shields.io/badge/security-policy-4c1)](SECURITY.md) [![Docs](https://img.shields.io/badge/docs-available-0a7ea4.svg)](docs/)
+[![WordPress tested](https://img.shields.io/badge/WordPress-6.4%E2%80%937.1-21759b.svg?logo=wordpress&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![PHP tested](https://img.shields.io/badge/PHP-8.1%E2%80%938.5-777bb4.svg?logo=php&logoColor=white)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![CI](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/ci.yml)
+[![Runtime matrix](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/runtime-matrix.yml)
+[![CodeQL](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml/badge.svg)](https://github.com/newlocalmedia/Borges/actions/workflows/codeql.yml)
 [![codecov](https://codecov.io/gh/dknauss/Borges/branch/main/graph/badge.svg?token=2MSXL46VTF)](https://codecov.io/gh/dknauss/Borges)
-[![Playground: Release](https://img.shields.io/badge/Playground-Release-3858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json)
-[![Playground: Main build](https://img.shields.io/badge/Playground-Main%20build-8858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-main.json)
+[![Playground: Release](https://img.shields.io/badge/Playground-Release-3858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)
+[![Playground: Main build](https://img.shields.io/badge/Playground-Main%20build-8858e9.svg?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json)
 [![WordPress.org](https://img.shields.io/badge/WordPress.org-Install-21759b.svg?logo=wordpress&logoColor=white)](https://wordpress.org/plugins/borges-bibliography-builder/)
-[![Storybook](https://img.shields.io/badge/Storybook-Components-ff4785.svg?logo=storybook&logoColor=white)](https://dknauss.github.io/Borges/storybook/)
+[![Storybook](https://img.shields.io/badge/Storybook-Components-ff4785.svg?logo=storybook&logoColor=white)](https://newlocalmedia.github.io/Borges/storybook/)
 
 Borges Bibliography Builder is named after Jorge Luis Borges (1899–1986), the Argentine writer, essayist, poet, and librarian whose work imagined infinite libraries, invented books, and self-referential labyrinths.
 
@@ -26,8 +26,8 @@ Just write out your citations or paste DOIs, PubMed/PMID identifiers, and BibTeX
 
 Install the public release from [WordPress.org](https://wordpress.org/plugins/borges-bibliography-builder/), or launch a disposable WordPress instance with the plugin preinstalled — no setup, no database, and gone when you close the tab. Two Playground demos are available:
 
-- **[Try the released version](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint.json)** — installs the latest GitHub Release ZIP (the same build published to WordPress.org) through the WordPress Playground CORS proxy. Use this to try the current stable plugin.
-- **[Try the current main build](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-main.json)** — installs the development build of the `main` branch from the rolling `main-preview` pre-release, which CI refreshes on every push to `main`. Use this to preview unreleased changes ahead of the next release; it is not a stable build.
+- **[Try the released version](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint.json)** — installs the latest GitHub Release ZIP (the same build published to WordPress.org) through the WordPress Playground CORS proxy. Use this to try the current stable plugin.
+- **[Try the current main build](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-main.json)** — installs the development build of the `main` branch from the rolling `main-preview` pre-release, which CI refreshes on every push to `main`. Use this to preview unreleased changes ahead of the next release; it is not a stable build.
 
 If Playground stops with “Ooops! WordPress Playground had a hiccup!” or the editor opens blank, choose **Try again** or reload. That comes from Playground itself in Chrome and other Chromium browsers ([WordPress/wordpress-playground#4419](https://github.com/WordPress/wordpress-playground/issues/4419)), not from the demo; in Chrome, DevTools → Application → Service Workers → **Update** clears it for good, and Firefox and Safari aren't affected.
 
@@ -46,20 +46,20 @@ Both demo Blueprints explicitly request PHP `intl` support because editor-time C
 | ![](.wordpress-org/screenshot-1.png) | ![](.wordpress-org/screenshot-2.png) |
 | The rendered bibliography on the site front end with hanging indents, italic titles, and linked DOIs — all styled by the active theme. | Discover the Bibliography block in the block inserter by searching for "Bibliography." |
 
-| Import form | Manual entry | Structured field editor |
+| Import form | Cite in a paragraph | Manual entry |
 |---|---|---|
 | ![](.wordpress-org/screenshot-3.png) | ![](.wordpress-org/screenshot-4.png) | ![](.wordpress-org/screenshot-5.png) |
-| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. | Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. |
+| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Choose Cite in any paragraph, pick an entry, and add a page or chapter. Borges inserts a short citation in the bibliography's style, such as "(Illich 1973, 12)", that links to its entry. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. |
 
-| Numeric reorder | Settings sidebar | Exports |
+| Structured field editor | Numeric reorder | Settings sidebar |
 |---|---|---|
 | ![](.wordpress-org/screenshot-6.png) | ![](.wordpress-org/screenshot-7.png) | ![](.wordpress-org/screenshot-8.png) |
-| For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. | Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. |
+| Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. | For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. |
 
-| Reader Cite / Export |
-|---|
-| ![](.wordpress-org/screenshot-9.png) |
-| Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
+| Exports | Reader Cite / Export |
+|---|---|
+| ![](.wordpress-org/screenshot-9.png) | ![](.wordpress-org/screenshot-10.png) |
+| Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. | Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
 
 ## Installation
 
@@ -97,6 +97,7 @@ Editor-time PMID and formatting results are cached in the object cache and in sh
 
 ## Recent Release Highlights
 
+- **1.23.1** — Fixes an editor freeze on pastes with a very long run of initials.
 - **1.23.0** — Italic titles in annotations, which are now set off from their citations; DataCite DOIs for datasets and software; ABNT and OSCOLA citations paste as text.
 - **1.22.0** — Requires PHP 8.1; software entries print their version and access date in every style; a link pasted on its own opens Manual Entry; webpage citations keep a day-less date; no PHP 8.5 deprecation notices from formatting.
 - **1.21.0** — Bibliographies in emails built from the saved post (WordPress.com and Jetpack newsletters) without bullets; heading alignment in the block toolbar.
@@ -271,6 +272,8 @@ The editor-only library catalog resolver accepts `GET /wp-json/bibliography/v1/c
 
 The editor-only Internet Archive resolver accepts `GET /wp-json/bibliography/v1/archive?id=<identifier or ark:/13960/…>`, requires `edit_posts`, validates the identifier before any outbound request, and reads the item's metadata from the fixed Internet Archive host. If the item lists its Open Library edition, ISBN, or LCCN, that edition record is used (tried in that order); otherwise the scan's own metadata is mapped, with library headings tidied (life dates dropped from creators, ISBD `Place : Publisher` split). The citation URL is always the item's archive.org page. It is used for archive.org item links, `ia:` identifiers, and Internet Archive ARKs.
 
+Every resolver request identifies itself with the User-Agent `BorgesBibliographyBuilder (WordPress plugin; +https://wordpress.org/plugins/borges-bibliography-builder/)` rather than WordPress's default, which names the site's address but not the software asking. arXiv's robot detection refuses anonymous-looking clients with HTTP 403, and arXiv, NCBI, and Open Library ask API clients to identify themselves. The `bibliography_builder_resolver_user_agent` filter changes the header (for example, to add a contact address); an empty result keeps the default.
+
 ## WordPress Abilities
 
 On WordPress 6.9 and later, Borges registers six read-only abilities with the core Abilities API, in a `bibliography` category. Automation tools and AI agents can discover them and run them through `/wp-json/wp-abilities/v1`. On earlier WordPress versions nothing is registered and nothing else changes.
@@ -405,12 +408,22 @@ Each runtime smoke job uploads artifacts, including Docker logs, service status,
 
 Multisite runtime smoke coverage is included in CI. SQLite is not currently part of the GitHub runtime matrix; add it when a compatibility risk justifies the extra lane.
 
+### Releasing
+
+Versions and `CHANGELOG.md` entries come from changesets ([wp-release](https://wpelevator.github.io/docs/js/wp-release/latest/changesets.html), pinned in `bin/changeset`). Pull requests don't edit the version or `CHANGELOG.md`.
+
+1. In each pull request, add a note: `bin/changeset add --bump patch --summary "**What changed.** Details."` Use `--bump minor` for new features, or `bin/changeset add --empty` when nothing ships. CI fails a pull request without one.
+2. To release, on a branch: `bin/changeset version --dry-run`, then `bin/changeset version`. This bumps the plugin header, the `readme.txt` Stable tag, `package.json`, `package-lock.json`, and `block.json`, adds the release to `CHANGELOG.md`, and deletes the notes. Write the `readme.txt` changelog and Upgrade Notice entries by hand, then open it as the release pull request.
+3. Merging it releases it: `release.yml` sees the new version on `main`, creates the tag and GitHub Release, and dispatches the WordPress.org deploy, which waits for approval on the `wordpress-org` environment.
+
+A patch from a release branch, such as `release/1.23`, works the same way: cherry-pick the fix and its changeset onto the branch, run `bin/changeset version` there, and tag the release. Then merge the release branch back into `main`, so `main` has the new version and the changeset is gone from it, and the next version is planned from there.
+
 ## Project Documentation and Operational Files
 
 - [Plugin specification](./SPEC.md)
 - [Changelog](./CHANGELOG.md)
 - [WordPress.org plugin listing](https://wordpress.org/plugins/borges-bibliography-builder/)
-- [GitHub releases](https://github.com/dknauss/Borges/releases)
+- [GitHub releases](https://github.com/newlocalmedia/Borges/releases)
 - [Release readiness checklist](./docs/release-readiness-checklist.md)
 - [WordPress.org SVN deploy checklist](./docs/wporg-svn-checklist.md) — maintainer-facing notes
 - [Playground blueprint](./playground/blueprint.json) — GitHub demo Blueprint (released version); keep its `features.intl` and `phpExtensionBundles` settings aligned with `.wordpress-org/blueprints/blueprint.json` for WordPress.org previews.
@@ -425,8 +438,8 @@ WordPress.org branding assets live in [.wordpress-org](./.wordpress-org/), and t
 The Playground demos and WordPress.org Preview all rely on the PHP formatter used by the editor REST endpoint. That formatter uses `citeproc-php`, which requires PHP `intl`. Keep the Blueprint files in sync:
 
 - `playground/blueprint.json` powers the GitHub README (Release badge) and WordPress.org readme demo link; it installs the latest GitHub Release ZIP through the WordPress Playground CORS proxy so the demo exercises the packaged release artifact without direct GitHub asset CORS failures.
-- `playground/blueprint-write-api.json` is for development only and is not linked from any badge. It boots the main build with the opt-in citation write routes enabled, and adds a `borgesWrite` helper to the block editor's browser console (`playground/dev/`, fetched from `main`). Open it with `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/dknauss/Borges/main/playground/blueprint-write-api.json`.
-- `playground/blueprint-main.json` powers the GitHub README Main-build badge; it installs `borges-bibliography-builder.zip` directly from GitHub Pages (`https://dknauss.github.io/Borges/main-preview/`), which sends CORS headers, so it does not go through the CORS proxy. CI's `publish-main-preview` job refreshes the rolling `main-preview` pre-release on every push to `main` — after the full CI suite passes, and only when the commit is still `main`'s tip — and `publish-main-preview-pages` then deploys the same ZIP to Pages; the `package-release` job just builds and uploads the artifact both consume (`git:directory` is unavailable in live Playground). The release asset, through the proxy, remains a fallback; [docs/playground-main-preview-hosting.md](./docs/playground-main-preview-hosting.md) compares the two and says how to switch.
+- `playground/blueprint-write-api.json` is for development only and is not linked from any badge. It boots the main build with the opt-in citation write routes enabled, and adds a `borgesWrite` helper to the block editor's browser console (`playground/dev/`, fetched from `main`). Open it with `https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/newlocalmedia/Borges/main/playground/blueprint-write-api.json`.
+- `playground/blueprint-main.json` powers the GitHub README Main-build badge; it installs `borges-bibliography-builder.zip` directly from GitHub Pages (`https://newlocalmedia.github.io/Borges/main-preview/`), which sends CORS headers, so it does not go through the CORS proxy. CI's `publish-main-preview` job refreshes the rolling `main-preview` pre-release on every push to `main` — after the full CI suite passes, and only when the commit is still `main`'s tip — and `publish-main-preview-pages` then deploys the same ZIP to Pages; the `package-release` job just builds and uploads the artifact both consume (`git:directory` is unavailable in live Playground). The release asset, through the proxy, remains a fallback; [docs/playground-main-preview-hosting.md](./docs/playground-main-preview-hosting.md) compares the two and says how to switch.
 - `.wordpress-org/blueprints/blueprint.json` deploys to WordPress.org SVN as `assets/blueprints/blueprint.json` for the plugin-directory Preview button. WordPress.org installs the plugin automatically in that preview, so this blueprint does not install Borges itself.
 - All three files intentionally declare `phpExtensionBundles: ["kitchen-sink"]` and `features: { "networking": true, "intl": true }`. The bundle form follows WordPress.org Preview documentation; the `features.intl` flag is required by the live browser Playground runtime so formatter requests do not fall back with `bibliography_builder_formatter_extension_missing`.
 

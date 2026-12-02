@@ -11,7 +11,7 @@
 <style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" default-locale="en-GB" demote-non-dropping-particle="never" initialize-with-hyphen="true">
   <info>
     <title>Borges: Harvard (Cite Them Right)</title>
-    <id>https://github.com/dknauss/Borges/styles/harvard1</id>
+    <id>https://github.com/newlocalmedia/Borges/styles/harvard1</id>
     <author><name>Borges Bibliography Builder contributors</name></author>
     <category citation-format="author-date"/>
     <updated>2026-10-05T00:00:00+00:00</updated>

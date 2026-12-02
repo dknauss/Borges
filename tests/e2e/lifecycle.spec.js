@@ -69,18 +69,18 @@ async function getPluginRow( page ) {
 	return page
 		.locator(
 			[
-				'tr[data-slug="borges-bibliography-builder"]',
-				'tr[data-slug="bibliography-builder"]',
-				'tr[data-slug="Bibliography-Builder"]',
-				'tr[data-plugin="borges-bibliography-builder/bibliography-builder.php"]',
-				'tr[data-plugin="bibliography-builder/bibliography-builder.php"]',
-				'tr[data-plugin="Bibliography-Builder/bibliography-builder.php"]',
-				'tr[data-plugin$="/bibliography-builder.php"]',
+				'tr[data-slug="borges-bibliography-builder"]:not(.plugin-update-tr)',
+				'tr[data-slug="bibliography-builder"]:not(.plugin-update-tr)',
+				'tr[data-slug="Bibliography-Builder"]:not(.plugin-update-tr)',
+				'tr[data-plugin="borges-bibliography-builder/bibliography-builder.php"]:not(.plugin-update-tr)',
+				'tr[data-plugin="bibliography-builder/bibliography-builder.php"]:not(.plugin-update-tr)',
+				'tr[data-plugin="Bibliography-Builder/bibliography-builder.php"]:not(.plugin-update-tr)',
+				'tr[data-plugin$="/bibliography-builder.php"]:not(.plugin-update-tr)',
 			].join( ', ' )
 		)
 		.first()
 		.or(
-			page.locator( 'tr', {
+			page.locator( 'tr:not(.plugin-update-tr)', {
 				hasText:
 					/Borges Bibliography Builder|Bibliography Builder|Bibliography/i,
 			} )

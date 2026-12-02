@@ -56,7 +56,7 @@ rsvg-convert -w 772 -h 250 borges-banner-c-index.svg -o borges-banner-c-index-77
 
 ## Adoption
 
-Folio was adopted in [#298](https://github.com/dknauss/Borges/pull/298). The
+Folio was adopted in [#298](https://github.com/newlocalmedia/Borges/pull/298). The
 production script draws the same banner and adds the square icon (SVG, 128, 256,
 and 512px) and a favicon set, so it, not this folder, is the source for the live
 assets.

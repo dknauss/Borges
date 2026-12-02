@@ -24,7 +24,7 @@
 <style xmlns="http://purl.org/net/xbiblio/csl" class="note" version="1.0" default-locale="en-US" demote-non-dropping-particle="display-and-sort">
   <info>
     <title>Borges: Chicago Notes and Bibliography</title>
-    <id>https://github.com/dknauss/Borges/styles/chicago-notes-bibliography</id>
+    <id>https://github.com/newlocalmedia/Borges/styles/chicago-notes-bibliography</id>
     <author><name>Borges Bibliography Builder contributors</name></author>
     <category citation-format="note"/>
     <updated>2026-10-05T00:00:00+00:00</updated>

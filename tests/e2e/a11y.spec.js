@@ -58,11 +58,11 @@ async function dismissEditorOverlay( page ) {
 function getPluginRow( page ) {
 	return page
 		.locator(
-			'tr[data-slug="borges-bibliography-builder"], tr[data-plugin="borges-bibliography-builder/bibliography-builder.php"]'
+			'tr[data-slug="borges-bibliography-builder"]:not(.plugin-update-tr), tr[data-plugin="borges-bibliography-builder/bibliography-builder.php"]:not(.plugin-update-tr)'
 		)
 		.first()
 		.or(
-			page.locator( 'tr', {
+			page.locator( 'tr:not(.plugin-update-tr)', {
 				hasText: 'Bibliography',
 			} )
 		);

@@ -12,8 +12,8 @@ Source and LOC figures last verified: **2026-10-06** against the heading-level b
 | Metric | Value | Re-derivation command |
 |---|---|---|
 | Main plugin file (`bibliography-builder.php`) | **920** | `wc -l bibliography-builder.php` |
-| All first-party PHP (excl. vendor, tests, scripts, playground, packages, output, node_modules, generated `build/`) | **19859** | `find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tests/*' -not -path './packages/*' -not -path './scripts/*' -not -path './playground/*' -not -path './output/*' -not -path './build/*' -print0 \| xargs -0 wc -l \| tail -1` |
-| JS source (`src/`, excl. `*.test.js` and `*.stories.js`) | **21844** | `find ./src -name '*.js' -not -name '*.test.js' -not -name '*.stories.js' -print0 \| xargs -0 wc -l \| tail -1` |
+| All first-party PHP (excl. vendor, tests, scripts, playground, packages, output, node_modules, generated `build/`) | **19903** | `find . -name '*.php' -not -path './vendor/*' -not -path './node_modules/*' -not -path './tests/*' -not -path './packages/*' -not -path './scripts/*' -not -path './playground/*' -not -path './output/*' -not -path './build/*' -print0 \| xargs -0 wc -l \| tail -1` |
+| JS source (`src/`, excl. `*.test.js` and `*.stories.js`) | **21849** | `find ./src -name '*.js' -not -name '*.test.js' -not -name '*.stories.js' -print0 \| xargs -0 wc -l \| tail -1` |
 | Shipped frontend runtime (`build/view.js`, minified) | **3,183 bytes** | `npm run build` then `wc -c < build/view.js` |
 
 The only PHP that executes at runtime on a visitor request path is `bibliography-builder.php`
@@ -77,7 +77,7 @@ otherwise `package:release` (and the `du -sh build` row below) fails with `canno
 | `build/` — editor + frontend assets | **324 KB** | `du -sh build` |
 | PHP + `block.json` + `readme.txt` + `LICENSE` + `THIRD-PARTY-NOTICES.txt` | **~230 KB** | `cat *.php includes/*.php block.json readme.txt LICENSE THIRD-PARTY-NOTICES.txt \| wc -c` |
 | **Total installed** | **~1.9 MB** | `du -sh output/release/borges-bibliography-builder` (after `npm run package:release`) |
-| Distributed ZIP (v1.7.0 release) | **~541 KB** (553,699 bytes) | GitHub release asset metadata for [v1.7.0](https://github.com/dknauss/Borges/releases/tag/v1.7.0) |
+| Distributed ZIP (v1.7.0 release) | **~541 KB** (553,699 bytes) | GitHub release asset metadata for [v1.7.0](https://github.com/newlocalmedia/Borges/releases/tag/v1.7.0) |
 
 The source tree's `packages/` directory (60 KB) is **not** a separate shipped component: the
 release script (`scripts/package-release.sh`) Composer-installs those path packages into

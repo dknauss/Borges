@@ -65,7 +65,7 @@ jobs:
                   PROBE_RUNS: ${{ github.event.inputs.runs || '3' }}
                   PROBE_ANY_BLOCK: '1'
                   PROBE_RESULTS: probe-results-${{ matrix.browser }}.jsonl
-              run: node scripts/playground-live-probe.mjs "https://raw.githubusercontent.com/dknauss/Borges/${{ github.sha }}/scripts/probe-fixtures/control-blueprint.json"
+              run: node scripts/playground-live-probe.mjs "https://raw.githubusercontent.com/newlocalmedia/Borges/${{ github.sha }}/scripts/probe-fixtures/control-blueprint.json"
 
             - name: Upload results
               if: always()

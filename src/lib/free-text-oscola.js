@@ -68,9 +68,14 @@ const ORGANIZATION_WORD =
 /**
  * One name given name first, as footnotes print it: "HLA Hart", "Chidi
  * Okafor", "Mary O’Brien", "Jean-Paul Sartre".
+ *
+ * A dotted run of initials takes at most four ("J. R. R. R."). Left
+ * unbounded, the run and the repeated given-name group around it could split
+ * a long line of initials in many ways, and a 2.4 KB paste took seconds
+ * (#327).
  */
 const GIVEN_FIRST_NAME =
-	/^(?<given>(?:(?:\p{Lu}{1,3}|\p{Lu}\.(?:\s?\p{Lu}\.)*|\p{Lu}[\p{Ll}'’]+(?:-\p{Lu}[\p{Ll}'’]+)?)\s+){1,3})(?<family>(?:(?:van der|van|von|de|du|da|di|le|la)\s+)?\p{Lu}[\p{Ll}'’]*(?:[-'’]\p{Lu}[\p{Ll}'’]+)*)$/u;
+	/^(?<given>(?:(?:\p{Lu}{1,3}|\p{Lu}\.(?:\s?\p{Lu}\.){0,3}|\p{Lu}[\p{Ll}'’]+(?:-\p{Lu}[\p{Ll}'’]+)?)\s+){1,3})(?<family>(?:(?:van der|van|von|de|du|da|di|le|la)\s+)?\p{Lu}[\p{Ll}'’]*(?:[-'’]\p{Lu}[\p{Ll}'’]+)*)$/u;
 
 /**
  * Read a date: `10 January 2024`, `January 2024`, `2024`.

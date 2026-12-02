@@ -1,7 +1,7 @@
 # Original Borges art (retired 2026-11-23)
 
 The WordPress.org banner, icon, and their sources as they were before the
-"Folio" rebrand ([#298](https://github.com/dknauss/Borges/pull/298)): the
+"Folio" rebrand ([#298](https://github.com/newlocalmedia/Borges/pull/298)): the
 handwritten "Borges" signature over a shelf of three books, with the Library of
 Babel hexagons behind it and the line "The library will endure; it is the
 universe...".

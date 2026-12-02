@@ -1060,7 +1060,7 @@ PMID support shipped in 1.2; PMCID, arXiv, and ISBN in 1.6.0; library catalog nu
 
 ### Future: In-Text Citation Integration
 
-The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Note citations (full and short notes in core footnotes, for Chicago Notes-Bibliography and OSCOLA) are planned in `docs/planning/note-citations-plan.md` ([#243](https://github.com/dknauss/Borges/issues/243)). Still to do:
+The inline and margin citation format shipped (see [In-Text and Margin Citations](#in-text-and-margin-citations)). Note citations (full and short notes in core footnotes, for Chicago Notes-Bibliography and OSCOLA) are planned in `docs/planning/note-citations-plan.md` ([#243](https://github.com/newlocalmedia/Borges/issues/243)). Still to do:
 
 -   **Back-links.** A link from each bibliography entry back to its first (or every) in-text citation. It needs an `id` on each citation link, unique per occurrence, which the format does not write; a render-time filter could add both without changing `save()`.
 -   **Editor navigation.** Selecting a citation in the editor could scroll to and highlight its entry in the bibliography block.
@@ -1069,7 +1069,7 @@ The inline and margin citation format shipped (see [In-Text and Margin Citations
 
 ### Repeated-Author Mark (implemented, 1.20.0)
 
-Some writers, editors, and journals still want the mark an earlier edition of their style used for an entry by the same authors as the one before it; others find any mark unclear. A block setting, **Repeated authors** (`repeatedAuthorMark`, string, default `style`), chooses ([#242](https://github.com/dknauss/Borges/issues/242)).
+Some writers, editors, and journals still want the mark an earlier edition of their style used for an entry by the same authors as the one before it; others find any mark unclear. A block setting, **Repeated authors** (`repeatedAuthorMark`, string, default `style`), chooses ([#242](https://github.com/newlocalmedia/Borges/issues/242)).
 
 -   **Values:** `style` applies the style's own rule (MLA 9's three hyphens, OSCOLA 5's double em dash, names written out elsewhere); `none` writes names out everywhere; `dash` is Chicago 17's 3-em dash (three U+2014), offered by both Chicago styles; `underscore` is NBR 6023:2002's six underscores, offered by ABNT. Which style offers which is `repeatedAuthorMarks` in `includes/styles.json`, and a mark a style does not offer falls back to `style` (`getRepeatedAuthorRule()` / `bibliography_builder_save_repeated_author_rule()`).
 -   **Editor:** a select under Citation Style, shown only for a style with a choice (MLA, OSCOLA, Chicago, ABNT; `src/components/repeated-author-mark-control.js`).

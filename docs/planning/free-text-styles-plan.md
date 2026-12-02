@@ -1,6 +1,6 @@
 # Free-text parser: more input styles (scope)
 
-Scoping for [#231](https://github.com/dknauss/Borges/issues/231): teaching
+Scoping for [#231](https://github.com/newlocalmedia/Borges/issues/231): teaching
 `parseFreeTextCitation()` (`src/lib/free-text-parser.js`) to read Harvard,
 IEEE, Vancouver, ABNT, and OSCOLA citations, which Borges formats but cannot
 read back. Proposed 2026-11-09.

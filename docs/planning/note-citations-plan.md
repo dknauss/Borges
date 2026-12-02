@@ -5,7 +5,7 @@
 | Drafted | 2026-11-29, against `main` at `49aac55` (1.22.0 plus #314, #316) |
 | Status | Approved 2026-11-29 with D1–D6 as recommended (§9). Build not scheduled: no code until Dan asks for it |
 | Owner | TBD |
-| Tracks | [#243](https://github.com/dknauss/Borges/issues/243) (Stages 2–3 and the Stage 1 back-links); the roadmap entry "Note and footnote mode (to consider)" in `.planning/ROADMAP.md` |
+| Tracks | [#243](https://github.com/newlocalmedia/Borges/issues/243) (Stages 2–3 and the Stage 1 back-links); the roadmap entry "Note and footnote mode (to consider)" in `.planning/ROADMAP.md` |
 | Builds on | Stage 1, the **Cite** rich-text format (#256, 1.19.0); SPEC.md, "In-Text and Margin Citations" |
 
 ## TL;DR

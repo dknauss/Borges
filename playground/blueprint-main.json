@@ -28,7 +28,7 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "url",
-				"url": "https://dknauss.github.io/Borges/main-preview/borges-bibliography-builder.zip"
+				"url": "https://newlocalmedia.github.io/Borges/main-preview/borges-bibliography-builder.zip"
 			},
 			"options": {
 				"activate": true,

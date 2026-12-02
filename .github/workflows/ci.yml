@@ -59,6 +59,28 @@ jobs:
             - name: Build
               run: npm run build
 
+    # Every pull request says what it releases, or adds an empty changeset, so
+    # versions and CHANGELOG.md entries are set once, at release time.
+    changeset:
+        name: Changeset
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: 22
+
+            - name: Require a changeset
+              run: bin/changeset status --since "origin/${{ github.base_ref }}"
+
     phpunit:
         name: PHPUnit
         runs-on: ubuntu-latest
@@ -302,7 +324,7 @@ jobs:
               uses: codecov/codecov-action@v5
               with:
                   files: ./coverage/clover.xml,./build/logs/phpunit-clover.xml
-                  slug: dknauss/Borges
+                  slug: newlocalmedia/Borges
                   use_oidc: true
                   fail_ci_if_error: false
 
@@ -396,7 +418,7 @@ jobs:
                   echo "published=true" >> "$GITHUB_OUTPUT"
 
     # Also serve the same main-preview ZIP from GitHub Pages, at
-    # https://dknauss.github.io/Borges/main-preview/borges-bibliography-builder.zip.
+    # https://newlocalmedia.github.io/Borges/main-preview/borges-bibliography-builder.zip.
     # Pages answers with `Access-Control-Allow-Origin: *`, so the Main build
     # and write-API Playground blueprints fetch it directly instead of through
     # Playground's CORS proxy, which sometimes stalls and makes the demo fail
@@ -473,7 +495,7 @@ jobs:
                   <meta charset="utf-8">
                   <title>Borges main preview</title>
                   <p>This site serves the rolling build of the <code>main</code> branch of
-                  <a href="https://github.com/dknauss/Borges">Borges Bibliography Builder</a>
+                  <a href="https://github.com/newlocalmedia/Borges">Borges Bibliography Builder</a>
                   for its WordPress Playground demo:
                   <a href="main-preview/borges-bibliography-builder.zip">main-preview/borges-bibliography-builder.zip</a>.
                   It is not a stable release.</p>
