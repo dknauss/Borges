@@ -26,6 +26,10 @@ const HART = {
 	displayOverride: null,
 };
 
+// What `/format` returns for HART's OSCOLA full note, before the pinpoint:
+// plain text, which the editor italicizes. CslNoteGoldenTest pins the formatter.
+const HART_FULL_NOTE = 'HLA Hart, The Concept of Law (Clarendon Press 1961)';
+
 async function ensurePluginActivated( page ) {
 	await page.goto( '/wp-admin/plugins.php' );
 
@@ -101,9 +105,57 @@ function readFootnotes( page ) {
 	);
 }
 
+/**
+ * Answer the editor's full-note request (`/format` with `layout: "citation"`)
+ * with what the formatter returns for HART, and let every other request reach
+ * WordPress.
+ *
+ * CI's Playground mounts the checkout without `vendor/` (the Playwright job
+ * runs no `composer install`), so citeproc-php is missing there and the real
+ * route fails; the editor would then fall back to the short form. PHPUnit
+ * (`CslNoteGoldenTest`) pins the formatter's notes, so this spec checks what
+ * only the editor does with one: the footnote, its marker, and the page.
+ *
+ * @param {import('@playwright/test').Page} page Page.
+ * @return {Promise<Array<Object>>} The request bodies answered.
+ */
+async function answerFullNotes( page ) {
+	const answered = [];
+
+	// apiFetch may send the path as /wp-json/… or as an encoded ?rest_route=,
+	// depending on permalinks, so match on the decoded URL.
+	await page.route(
+		( url ) =>
+			decodeURIComponent( url.href ).includes(
+				'/bibliography/v1/format'
+			),
+		( route ) => {
+			const body = route.request().postDataJSON() || {};
+
+			if ( body.layout !== 'citation' ) {
+				return route.continue();
+			}
+
+			answered.push( body );
+
+			return route.fulfill( {
+				json: {
+					entries: ( body.locators || [] ).map( ( locator ) => ( {
+						text: `${ HART_FULL_NOTE } ${ locator }`.trim(),
+					} ) ),
+				},
+			} );
+		}
+	);
+
+	return answered;
+}
+
 test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', async ( {
 	page,
 } ) => {
+	const fullNoteRequests = await answerFullNotes( page );
+
 	await ensurePluginActivated( page );
 	await page.goto( '/wp-admin/post-new.php' );
 	await waitForEditorReady( page );
@@ -144,6 +196,12 @@ test( 'Cite adds OSCOLA footnotes: full first note, then the back-reference', as
 
 	let notes = await readFootnotes( page );
 
+	// One full-note request, for OSCOLA, with the pinpoint.
+	expect( fullNoteRequests ).toHaveLength( 1 );
+	expect( fullNoteRequests[ 0 ] ).toMatchObject( {
+		style: 'oscola',
+		locators: [ '135' ],
+	} );
 	expect( notes[ 0 ].content ).toContain( 'data-locator="135"' );
 	expect( notes[ 0 ].content ).toContain(
 		'<em>The Concept of Law</em> (Clarendon Press 1961) 135</a>.'

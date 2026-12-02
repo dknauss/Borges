@@ -165,4 +165,34 @@ final class CslNoteGoldenTest extends TestCase {
 		$this->assertSame( 'Thomas J', $item['author'][1]['given'] );
 		$this->assertSame( array( 'family' => 'Org' ), $item['author'][2] );
 	}
+
+	public function test_oscola_notes_close_up_spaced_initials() {
+		$item = bibliography_builder_oscola_note_names(
+			array(
+				'author' => array(
+					array(
+						'family' => 'Hart',
+						'given'  => 'H. L. A.',
+					),
+					array(
+						'family' => 'Tolkien',
+						'given'  => 'J. R. R.',
+					),
+					array(
+						'family' => 'Smith',
+						'given'  => 'A. Mary',
+					),
+					array(
+						'family' => 'Jones',
+						'given'  => 'Mary A. B.',
+					),
+				),
+			)
+		);
+
+		$this->assertSame( 'HLA', $item['author'][0]['given'] );
+		$this->assertSame( 'JRR', $item['author'][1]['given'] );
+		$this->assertSame( 'A Mary', $item['author'][2]['given'] );
+		$this->assertSame( 'Mary AB', $item['author'][3]['given'] );
+	}
 }
