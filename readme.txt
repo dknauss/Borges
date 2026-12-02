@@ -1,7 +1,7 @@
 === Borges Bibliography Builder – Citations & References ===
 Contributors: dpknauss, newlocalmedia
 Donate link: https://github.com/sponsors/dknauss
-Tags: bibliography, citations, references, academic, zotero
+Tags: bibliography, citations, footnotes, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.1
 Stable tag: 1.23.1
