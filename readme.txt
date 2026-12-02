@@ -1,7 +1,7 @@
-=== Borges Bibliography Builder ===
+=== Borges Bibliography Builder – Citations & References ===
 Contributors: dpknauss, newlocalmedia
 Donate link: https://github.com/sponsors/dknauss
-Tags: bibliography, citations, references, academic, apa
+Tags: bibliography, citations, references, academic, zotero
 Requires at least: 6.4
 Tested up to: 7.1
 Stable tag: 1.23.1
@@ -9,7 +9,7 @@ Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Build correct bibliographies in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats, sorts, and links it for you.
+Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats and links it.
 
 == Description ==
 
@@ -23,7 +23,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 = What you can do =
 
-**Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, a BibTeX or RIS export from your reference manager, or a citation typed in any style. Borges looks up the details and fills in the fields. Paste up to 50 at once.
+**Paste it, done.** Drop in a DOI, a PubMed ID, an arXiv ID, an ISBN, or a citation typed in any style, and Borges looks up the details and fills in the fields. Bring records over from Zotero, Mendeley, EndNote, JabRef, or BibDesk as BibTeX, BibLaTeX, RIS, or CSL-JSON. Paste up to 50 at once.
 
 **Use the style your field requires.** Chicago (notes-bibliography and author-date), APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT, each following its current manual. Sorting, numbering, and repeated-author rules are handled for you.
 
@@ -41,11 +41,9 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Recognized by search engines and research tools.** Each entry carries structured data (JSON-LD, COinS, and microformats) that Google, Zotero, and citation crawlers read, so your sources are recognized as sources.
 
-**Bring your reference manager.** Import from and export to Zotero, Mendeley, EndNote, JabRef, BibDesk, and LaTeX workflows in BibTeX, BibLaTeX, RIS, and CSL-JSON.
+**Ready for journals and departments.** Borges works on Multisite, including network activation, and has no settings for editors to get wrong. A developer can check or restyle every bibliography on a site with `wp borges` commands.
 
-**Email and newsletter ready.** Bibliographies read correctly in Jetpack and WordPress.com newsletters and in feeds.
-
-**No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Deactivate Borges and your bibliographies stay put.
+**No lock-in, no bloat.** No shortcodes, no database tables, no settings to manage, and nothing loaded on pages without a bibliography. Download any bibliography as BibTeX, BibLaTeX, RIS, or CSL-JSON for Zotero, EndNote, or LaTeX. Bibliographies are plain HTML, so they read correctly in newsletters and feeds, and they stay put if you deactivate Borges.
 
 = Why "Borges"? =
 
@@ -66,15 +64,15 @@ If Borges saves you time and brings a little order to your citations, you can [s
 
 Nine: Chicago Notes-Bibliography, Chicago Author-Date, APA 7, MLA 9, Harvard, Vancouver, IEEE, OSCOLA, and ABNT (NBR 6023:2025). Each follows its manual's current edition, including its sorting, numbering, and repeated-author rules. Every style is a [Citation Style Language](https://citationstyles.org/) file written for Borges.
 
+= What can I paste in? =
+
+Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library edition IDs, Internet Archive items, BibTeX and BibLaTeX, RIS, CSL-JSON, and formatted citations for books, articles, chapters, webpages, reviews, and theses. You can paste up to 50 entries at once, and each bibliography holds up to 200.
+
 = Can I paste citations from Zotero, EndNote, Mendeley, or Google Scholar? =
 
 Yes. Export BibTeX or RIS from any of them (a single record or a whole `.ris` file) and paste it in. You can also paste a formatted citation copied from Google Scholar, a library catalog, or another document. If it includes a DOI or PubMed ID, Borges looks up the full record; otherwise it reads the citation into fields for you to check.
 
 To take a bibliography back out, download it as BibTeX, BibLaTeX, RIS, or CSL-JSON. Zotero can also pick up entries straight from the published page.
-
-= Why do some titles keep their capitals in APA, Harvard, IEEE, or Vancouver? =
-
-These styles print titles in sentence case (“The muchness of Madonna”), but Borges leaves alone any word your reference manager marked as protected: BibTeX braces, such as `{Madonna}`, or a CSL-JSON `<span class="nocase">`. Zotero’s built-in BibTeX export braces every capitalized word after the first, so its titles keep title case, as LaTeX would print them. For sentence case from Zotero, export CSL-JSON, which protects only the words Zotero marks, or use Better BibTeX. To keep one entry exactly as entered, tick “Keep title capitalization as entered”.
 
 = What happens to my bibliographies if I deactivate or delete Borges? =
 
@@ -84,21 +82,25 @@ They stay in your posts. Bibliographies are saved as plain HTML, not in a databa
 
 Yes, if you want them to. Turn on the per-entry Cite / Export panel in the block settings, and readers can copy any citation or download it as RIS, BibTeX, BibLaTeX, or CSL-JSON. It's off by default, uses a tiny script with no dependencies, and stays out of newsletters and feeds.
 
-= Is Borges accessible? =
-
-Yes. Bibliographies use real list markup and a labeled heading, and every editing action works from the keyboard. Screen readers hear repeated authors' names even where a style prints a dash. With Block Accessibility Checks 4.0 or later active, the block also warns you about a missing heading, citations linked only by a bare URL or DOI, and an empty bibliography.
-
-= What can I paste in? =
-
-Bare DOIs and DOI links, PubMed PMIDs and PubMed Central PMCIDs, arXiv IDs and links, ISBNs, OCLC numbers, LCCNs, Open Library edition IDs, Internet Archive items, BibTeX and BibLaTeX, RIS, CSL-JSON, and formatted citations for books, articles, chapters, webpages, reviews, and theses. You can paste up to 50 entries at once, and each bibliography holds up to 200.
-
 = Can I edit the bibliography heading and the entries? =
 
 Yes. Set the heading text and level in the block settings, and center it or align it to the start from the block toolbar. Edit any entry field by field, or reorder entries by hand in numbered styles such as IEEE and Vancouver.
 
+= Is Borges accessible? =
+
+Yes. Bibliographies use real list markup and a labeled heading, and every editing action works from the keyboard. Screen readers hear repeated authors' names even where a style prints a dash. With Block Accessibility Checks 4.0 or later active, the block also warns you about a missing heading, citations linked only by a bare URL or DOI, and an empty bibliography.
+
 = Does the ABNT style implement NBR 6023:2025? =
 
 Yes. The ABNT option targets Associação Brasileira de Normas Técnicas bibliography formatting under NBR 6023:2025, uses the `pt-BR` locale, and defaults new ABNT bibliographies to the heading `Referências`. Always verify institutional or journal-specific ABNT variants before submission.
+
+= How does Borges handle OSCOLA's tables of cases and legislation? =
+
+An OSCOLA bibliography that cites cases, legislation, or treaties lists them in a table of cases, a table of legislation, and a table of treaties before the secondary sources, as OSCOLA 5 asks. The tables are not divided by jurisdiction, statutes have no sub-entries for the sections cited, and "R v" cases file under R, which is OSCOLA's rule for works other than criminal-law works.
+
+= Why do some titles keep their capitals in APA, Harvard, IEEE, or Vancouver? =
+
+These styles print titles in sentence case (“The muchness of Madonna”), but Borges leaves alone any word your reference manager marked as protected: BibTeX braces, such as `{Madonna}`, or a CSL-JSON `<span class="nocase">`. Zotero’s built-in BibTeX export braces every capitalized word after the first, so its titles keep title case, as LaTeX would print them. For sentence case from Zotero, export CSL-JSON, which protects only the words Zotero marks, or use Better BibTeX. To keep one entry exactly as entered, tick “Keep title capitalization as entered”.
 
 = ISBN lookups sometimes fail with a Google Books error. What can I do? =
 
@@ -133,12 +135,13 @@ The Languages list on this page shows the published language packs. Borges's int
 1. A finished bibliography on the published page: hanging indents, italic titles, and linked DOIs, styled by your theme.
 2. Find the Bibliography block by searching for "Bibliography" in the block inserter.
 3. Paste DOIs, PubMed IDs, BibTeX, RIS, or plain citations, and Borges fills in the details. Hover any entry to copy, edit, or delete it.
-4. No identifier? Build a citation field by field with Manual Entry.
-5. Fix any field of an imported citation in place, without retyping the whole entry.
-6. Set the numbering for IEEE and Vancouver by moving entries up and down, with the mouse or Alt+Arrow keys.
-7. Pick the citation style, the heading, and what readers and search engines get, all from the block sidebar.
-8. Take your bibliography with you: copy it as text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS.
-9. Readers can open Cite / Export under any entry to copy the citation or download it for their reference manager.
+4. Cite as you write: choose Cite in any paragraph, pick an entry, add a page or chapter, and Borges inserts a short citation that links to its entry.
+5. No identifier? Build a citation field by field with Manual Entry.
+6. Fix any field of an imported citation in place, without retyping the whole entry.
+7. Set the numbering for IEEE and Vancouver by moving entries up and down, with the mouse or Alt+Arrow keys.
+8. Pick the citation style, the heading, and what readers and search engines get, all from the block sidebar.
+9. Take your bibliography with you: copy it as text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS.
+10. Readers can open Cite / Export under any entry to copy the citation or download it for their reference manager.
 
 == Lightweight by design ==
 
@@ -149,10 +152,6 @@ Borges formats your bibliography in the editor and saves it as plain HTML in you
 * **Nothing left behind.** No settings, custom tables, post types, or scheduled tasks. Lookups made while editing are cached briefly and cleared on delete.
 
 Details, including installed size, are in the [Footprint & Performance section of the README](https://github.com/newlocalmedia/Borges#footprint--performance).
-
-== Known Limitations ==
-
-**OSCOLA tables** — An OSCOLA bibliography that cites cases, legislation, or treaties lists them in a table of cases, a table of legislation, and a table of treaties before the secondary sources, as OSCOLA 5 asks. The tables are not divided by jurisdiction, statutes have no sub-entries for the sections cited, and "R v" cases file under R, which is OSCOLA's rule for works other than criminal-law works.
 
 == Development ==
 

@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: bibliography-builder.php
-msgid "Create accessible bibliographies from DOI, PubMed, BibTeX, CSL-JSON, and free text; export RIS."
+msgid "Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats and links it."
 msgstr ""
 
 #. Author of the plugin

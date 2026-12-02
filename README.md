@@ -46,20 +46,20 @@ Both demo Blueprints explicitly request PHP `intl` support because editor-time C
 | ![](.wordpress-org/screenshot-1.png) | ![](.wordpress-org/screenshot-2.png) |
 | The rendered bibliography on the site front end with hanging indents, italic titles, and linked DOIs — all styled by the active theme. | Discover the Bibliography block in the block inserter by searching for "Bibliography." |
 
-| Import form | Manual entry | Structured field editor |
+| Import form | Cite in a paragraph | Manual entry |
 |---|---|---|
 | ![](.wordpress-org/screenshot-3.png) | ![](.wordpress-org/screenshot-4.png) | ![](.wordpress-org/screenshot-5.png) |
-| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. | Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. |
+| Paste DOIs, PubMed/PMID identifiers, BibTeX, RIS, or free-text citations into the import form. Hover any entry to reveal copy, edit, and delete actions. | Choose Cite in any paragraph, pick an entry, and add a page or chapter. Borges inserts a short citation in the bibliography's style, such as "(Illich 1973, 12)", that links to its entry. | Switch to Manual Entry to build a citation field by field: Publication Type, Author, Title, Container, Publisher, Year, Pages, DOI, and URL. These fields are populated automatically from DOIs, PubMed/PMID records, and any pasted input that can be parsed. |
 
-| Numeric reorder | Settings sidebar | Exports |
+| Structured field editor | Numeric reorder | Settings sidebar |
 |---|---|---|
 | ![](.wordpress-org/screenshot-6.png) | ![](.wordpress-org/screenshot-7.png) | ![](.wordpress-org/screenshot-8.png) |
-| For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. | Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. |
+| Correct imported or free-text citations in place with the structured field editor — fix individual fields without retyping the whole entry. | For numbered styles such as IEEE and Vancouver, reorder entries with the up and down controls (or Alt+Arrow keys) to set citation numbering. | Choose the citation style, the visible heading and its heading level, and toggle metadata output — JSON-LD, COinS, CSL-JSON, and the per-entry Cite / Export panel — from the block settings sidebar. |
 
-| Reader Cite / Export |
-|---|
-| ![](.wordpress-org/screenshot-9.png) |
-| Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
+| Exports | Reader Cite / Export |
+|---|---|
+| ![](.wordpress-org/screenshot-9.png) | ![](.wordpress-org/screenshot-10.png) |
+| Export the whole bibliography from the sidebar: copy as plain text, or download CSL-JSON, BibTeX, BibLaTeX, or RIS. | Readers can expand the per-entry Cite / Export panel on the published page to copy a citation or download it as RIS, CSL-JSON, BibTeX, or BibLaTeX. |
 
 ## Installation
 
