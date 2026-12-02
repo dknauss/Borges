@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: bibliography-builder.php
-msgid "Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Paste a DOI or citation, and Borges formats and links it."
+msgid "Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI."
 msgstr ""
 
 #. Author of the plugin
