@@ -1,0 +1,19 @@
+{
+	"type": "article",
+	"title": "Attention Is All You Need",
+	"publisher": "arXiv",
+	"number": "arXiv:1706.03762",
+	"DOI": "10.48550/arXiv.1706.03762",
+	"URL": "https://arxiv.org/abs/1706.03762",
+	"author": [
+		{ "family": "Vaswani", "given": "Ashish" },
+		{ "family": "Shazeer", "given": "Noam" },
+		{ "family": "Parmar", "given": "Niki" },
+		{ "family": "Uszkoreit", "given": "Jakob" },
+		{ "family": "Jones", "given": "Llion" },
+		{ "family": "Gomez", "given": "Aidan N." },
+		{ "family": "Kaiser", "given": "Lukasz" },
+		{ "family": "Polosukhin", "given": "Illia" }
+	],
+	"issued": { "date-parts": [ [ 2017, 6, 12 ] ] }
+}
