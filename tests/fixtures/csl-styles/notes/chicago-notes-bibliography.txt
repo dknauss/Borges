@@ -1,0 +1,54 @@
+book-one-author		Marta Inés Alvarez, The Architecture of Small Libraries, 3rd ed. (Northfield University Press, 2019)
+book-two-authors		Thomas J. Becker and Yuki Nakamura, Reading Machines: Catalogues, Indexes, and the Order of Knowledge (Harbor House, 2021)
+book-translated		João Paulo Ferreira, The Garden of Forking Paths, trans. Helen Wright (Meridian Books, 2015)
+book-edited		Chidi Okafor and Anna Lindqvist, eds., Essays on Classification (Delta Academic, 2018)
+chapter		Claire Dubois, “Indexing the Infinite,” in Essays on Classification, ed. Chidi Okafor and Anna Lindqvist (Delta Academic, 2018)
+article-one-author		Samuel Green, “Metadata Drift in Institutional Repositories,” Journal of Library Systems 27, no. 2 (2020): 97–111, https://doi.org/10.1234/jls.2020.0027
+article-three-authors		Rebecca Hughes, Omar Iqbal, and Lars Jensen, “Citation Styles as Data,” Scholarly Communication Review 12, no. 4 (2022): 301–322, https://doi.org/10.5555/scr.12.4.301
+article-eight-authors		Ji-woo Kim et al., “A Shared Corpus of Reference Metadata,” Data in Brief 41 (2023): 107–118
+article-twenty-two-authors		A. Abbott et al., “Large Collaborations and Author Lists,” Physical Review Letters 130, no. 5 (2023): 051801, https://doi.org/10.1103/example.130.051801
+article-magazine		Emi Tanaka, “The Return of the Card Catalogue,” The Atlantic Review, March 15, 2021, https://example.com/magazine/card-catalogue
+article-newspaper		Bola Usman, “City Library Opens New Wing,” The Daily Courier, November 2, 2022
+webpage-organization		Open Research Alliance, “Guide to Persistent Identifiers,” Open Research Alliance, January 10, 2024, https://example.org/guides/pids
+webpage-no-date		“About the Collection,” Museum of Printed Books, accessed February 14, 2025, https://example.org/about
+thesis		Dóra Varga, “Authority Control in Multilingual Catalogues” (PhD diss., University of Toronto, 2017)
+report		National Library Council, State of Open Metadata, NLC-2020-4 (National Library Council, 2020)
+paper-conference		Jonas Weber and Li Xu, “Fast Deduplication of Bibliographic Records,” in Proceedings of the Conference on Digital Libraries (ACM, 2019), https://doi.org/10.1145/0000000.0000001
+preprint		Grace Young and Wei Zhao, “Learning Citation Formats from Examples” (preprint, arXiv, 2024), https://doi.org/10.48550/arXiv.2401.01234
+book-no-author-no-date		A Handbook of Bookbinding (Guild Press, n.d.)
+legal-case		Smith v Jones, UKSC 12 (2019)
+legislation		Copyright, Designs and Patents Act (1988)
+regulation		Air Navigation Order 2016, SI 2016/765
+software-undated-online		WordPress.org, Migrate to WordPress.com, version 1.0, accessed November 24, 2026, https://wordpress.org/plugins/wpcom-migration/
+software-dated		John MacFarlane, Pandoc, version 3.1.11 (Pandoc, 2024), https://github.com/jgm/pandoc
+software-undated-offline		Corporation for Digital Scholarship, Zotero (Corporation for Digital Scholarship, n.d.)
+review-book-newspaper		Alexandra Jacobs, “The Muchness of Madonna,” review of Madonna: A Rebel Life, by Mary Gabriel, New York Times, October 8, 2023
+review-book-journal		Ngozi Okafor, “Reading the Borderlands,” review of Borders and Belonging: A History, by Elena Martín, Journal of Modern History 95, no. 2 (2023): 410–412
+review-no-reviewed-author		Richard Brody, “A Bomb in the Desert,” review of Oppenheimer, The New Yorker, July 21, 2023
+book-one-author	12	Marta Inés Alvarez, The Architecture of Small Libraries, 3rd ed. (Northfield University Press, 2019), 12
+book-two-authors	12	Thomas J. Becker and Yuki Nakamura, Reading Machines: Catalogues, Indexes, and the Order of Knowledge (Harbor House, 2021), 12
+book-translated	12	João Paulo Ferreira, The Garden of Forking Paths, trans. Helen Wright (Meridian Books, 2015), 12
+book-edited	12	Chidi Okafor and Anna Lindqvist, eds., Essays on Classification (Delta Academic, 2018), 12
+chapter	12	Claire Dubois, “Indexing the Infinite,” in Essays on Classification, ed. Chidi Okafor and Anna Lindqvist (Delta Academic, 2018), 12
+article-one-author	12	Samuel Green, “Metadata Drift in Institutional Repositories,” Journal of Library Systems 27, no. 2 (2020): 12, https://doi.org/10.1234/jls.2020.0027
+article-three-authors	12	Rebecca Hughes, Omar Iqbal, and Lars Jensen, “Citation Styles as Data,” Scholarly Communication Review 12, no. 4 (2022): 12, https://doi.org/10.5555/scr.12.4.301
+article-eight-authors	12	Ji-woo Kim et al., “A Shared Corpus of Reference Metadata,” Data in Brief 41 (2023): 12
+article-twenty-two-authors	12	A. Abbott et al., “Large Collaborations and Author Lists,” Physical Review Letters 130, no. 5 (2023): 12, https://doi.org/10.1103/example.130.051801
+article-magazine	12	Emi Tanaka, “The Return of the Card Catalogue,” The Atlantic Review, March 15, 2021, 12, https://example.com/magazine/card-catalogue
+article-newspaper	12	Bola Usman, “City Library Opens New Wing,” The Daily Courier, November 2, 2022, 12
+webpage-organization	12	Open Research Alliance, “Guide to Persistent Identifiers,” Open Research Alliance, January 10, 2024, 12, https://example.org/guides/pids
+webpage-no-date	12	“About the Collection,” Museum of Printed Books, accessed February 14, 2025, 12, https://example.org/about
+thesis	12	Dóra Varga, “Authority Control in Multilingual Catalogues” (PhD diss., University of Toronto, 2017), 12
+report	12	National Library Council, State of Open Metadata, NLC-2020-4 (National Library Council, 2020), 12
+paper-conference	12	Jonas Weber and Li Xu, “Fast Deduplication of Bibliographic Records,” in Proceedings of the Conference on Digital Libraries (ACM, 2019), 12, https://doi.org/10.1145/0000000.0000001
+preprint	12	Grace Young and Wei Zhao, “Learning Citation Formats from Examples” (preprint, arXiv, 2024), 12, https://doi.org/10.48550/arXiv.2401.01234
+book-no-author-no-date	12	A Handbook of Bookbinding (Guild Press, n.d.), 12
+legal-case	12	Smith v Jones, UKSC 12 (2019), 12
+legislation	12	Copyright, Designs and Patents Act (1988), 12
+regulation	12	Air Navigation Order 2016, SI 2016/765, 12
+software-undated-online	12	WordPress.org, Migrate to WordPress.com, version 1.0, 12, accessed November 24, 2026, https://wordpress.org/plugins/wpcom-migration/
+software-dated	12	John MacFarlane, Pandoc, version 3.1.11 (Pandoc, 2024), 12, https://github.com/jgm/pandoc
+software-undated-offline	12	Corporation for Digital Scholarship, Zotero (Corporation for Digital Scholarship, n.d.), 12
+review-book-newspaper	12	Alexandra Jacobs, “The Muchness of Madonna,” review of Madonna: A Rebel Life, by Mary Gabriel, New York Times, October 8, 2023, 12
+review-book-journal	12	Ngozi Okafor, “Reading the Borderlands,” review of Borders and Belonging: A History, by Elena Martín, Journal of Modern History 95, no. 2 (2023): 12
+review-no-reviewed-author	12	Richard Brody, “A Bomb in the Desert,” review of Oppenheimer, The New Yorker, July 21, 2023, 12

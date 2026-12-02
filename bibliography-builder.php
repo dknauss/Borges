@@ -43,6 +43,13 @@ const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_ITEMS = 200;
 const BIBLIOGRAPHY_BUILDER_MAX_FORMAT_BYTES = 1048576;
 
 /**
+ * Maximum length, in characters, of one pinpoint in a full-note request.
+ *
+ * @since 1.24.0
+ */
+const BIBLIOGRAPHY_BUILDER_MAX_LOCATOR_LENGTH = 100;
+
+/**
  * Maximum length of any single CSL string field.
  *
  * Every CSL string field is run through a looped wp_strip_all_tags, and core's
@@ -284,6 +291,21 @@ function bibliography_builder_register_rest_routes() {
 						'borges-bibliography-builder'
 					),
 					'type'        => 'string',
+				),
+				'layout'   => array(
+					'description' => __(
+						'"bibliography" (the default), or "citation" for full footnotes (notes styles only).',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'string',
+					'enum'        => array( 'bibliography', 'citation' ),
+				),
+				'locators' => array(
+					'description' => __(
+						'With "citation": a pinpoint per item, by position; "" for none.',
+						'borges-bibliography-builder'
+					),
+					'type'        => 'array',
 				),
 			),
 		)

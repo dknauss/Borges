@@ -1,0 +1,5 @@
+---
+"borges-bibliography-builder": minor
+---
+
+**Full footnote forms for Chicago and OSCOLA.** The next step toward footnote citations ([#243](https://github.com/newlocalmedia/Borges/issues/243)): the two notes styles can now format the full note a footnote gives the first time it cites a work, with its page or other pinpoint, in each style's own form. Chicago: “Ivan Illich, *Tools for Conviviality* (Harper & Row, 1973), 12”, names in natural order, publication facts in parentheses, and an article's page after the colon, “*Journal of Library Systems* 27, no. 2 (2020): 100”. OSCOLA 5: “HLA Hart, *The Concept of Law* (3rd edn, OUP 2012) 135”, initials without full stops, a comma before the pinpoint after an article's first page or a statute's title, and no full stop at the end. For developers, `POST /bibliography/v1/format` takes `"layout": "citation"` and an optional `locators` list for the notes styles (other styles get `400`), and its response names the `layout`. Existing requests, cached bibliographies, and saved blocks are unchanged. The editor starts using the full forms when **Cite** learns to insert footnotes, in a later change.

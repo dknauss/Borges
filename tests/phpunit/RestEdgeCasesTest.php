@@ -107,6 +107,81 @@ final class RestEdgeCasesTest extends TestCase {
 		$this->assertStringContainsString( 'Filler 200', $entries[199]['text'] );
 	}
 
+	public function test_format_citations_renders_full_notes_with_pinpoints(): void {
+		bibliography_builder_test_grant_cap( 7, 'edit_posts', 0 );
+		bibliography_builder_test_set_current_user( 7 );
+
+		$book    = array(
+			'type'      => 'book',
+			'title'     => 'Tools for Conviviality',
+			'author'    => array( array( 'family' => 'Illich', 'given' => 'Ivan' ) ),
+			'publisher' => 'Harper & Row',
+			'issued'    => array( 'date-parts' => array( array( 1973 ) ) ),
+		);
+		$request = new WP_REST_Request( 'POST', '/bibliography/v1/format' );
+		$request->set_body_params(
+			array(
+				'style'    => 'chicago-notes-bibliography',
+				'layout'   => 'citation',
+				'cslItems' => array( $book, $book ),
+				'locators' => array( '12', '' ),
+			)
+		);
+
+		$result = bibliography_builder_rest_format_citations( $request );
+
+		$this->assertNotInstanceOf( WP_Error::class, $result );
+		$data = $result->get_data();
+		$this->assertSame( 'citation', $data['layout'] );
+		$this->assertSame( 'Ivan Illich, Tools for Conviviality (Harper & Row, 1973), 12', $data['entries'][0]['text'] );
+		$this->assertSame( 'Ivan Illich, Tools for Conviviality (Harper & Row, 1973)', $data['entries'][1]['text'] );
+	}
+
+	public function test_format_citations_defaults_to_the_bibliography_layout(): void {
+		bibliography_builder_test_grant_cap( 7, 'edit_posts', 0 );
+		bibliography_builder_test_set_current_user( 7 );
+
+		$request = new WP_REST_Request( 'POST', '/bibliography/v1/format' );
+		$request->set_body_params(
+			array(
+				'style'    => 'chicago-notes-bibliography',
+				'layout'   => 'something-else',
+				'cslItems' => array(
+					array(
+						'type'   => 'book',
+						'title'  => 'Ficciones',
+						'author' => array( array( 'family' => 'Borges', 'given' => 'Jorge Luis' ) ),
+					),
+				),
+			)
+		);
+
+		$data = bibliography_builder_rest_format_citations( $request )->get_data();
+
+		$this->assertSame( 'bibliography', $data['layout'] );
+		$this->assertStringStartsWith( 'Borges, Jorge Luis. Ficciones.', $data['entries'][0]['text'] );
+	}
+
+	public function test_format_citations_refuses_full_notes_for_other_styles(): void {
+		bibliography_builder_test_grant_cap( 7, 'edit_posts', 0 );
+		bibliography_builder_test_set_current_user( 7 );
+
+		$request = new WP_REST_Request( 'POST', '/bibliography/v1/format' );
+		$request->set_body_params(
+			array(
+				'style'    => 'apa-7',
+				'layout'   => 'citation',
+				'cslItems' => array( array( 'type' => 'book', 'title' => 'X' ) ),
+			)
+		);
+
+		$result = bibliography_builder_rest_format_citations( $request );
+
+		$this->assertInstanceOf( WP_Error::class, $result );
+		$this->assertSame( 'bibliography_builder_formatter_no_note_layout', $result->get_error_code() );
+		$this->assertSame( 400, $result->get_error_data()['status'] );
+	}
+
 	public function test_format_citations_returns_413_when_body_too_large(): void {
 		bibliography_builder_test_grant_cap( 7, 'edit_posts', 0 );
 		bibliography_builder_test_set_current_user( 7 );

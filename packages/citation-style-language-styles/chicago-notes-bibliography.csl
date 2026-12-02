@@ -217,6 +217,62 @@
     </choose>
   </macro>
 
+  <!-- Note macros (the <citation> layout below). A note gives names in
+       natural order, joins its parts with commas, and puts the publication
+       facts in parentheses (CMOS 18, ch. 13). -->
+  <macro name="note-creators">
+    <names variable="author">
+      <name and="text" delimiter=", " delimiter-precedes-last="contextual"/>
+      <label form="short" prefix=", "/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <macro name="note-editors">
+    <group delimiter=" ">
+      <text term="editor" form="short"/>
+      <names variable="editor">
+        <name and="text" delimiter=", " delimiter-precedes-last="contextual"/>
+      </names>
+    </group>
+  </macro>
+
+  <macro name="note-translators">
+    <group delimiter=" ">
+      <text term="translator" form="short"/>
+      <names variable="translator">
+        <name and="text" delimiter=", " delimiter-precedes-last="contextual"/>
+      </names>
+    </group>
+  </macro>
+
+  <macro name="note-publication">
+    <group delimiter=", " prefix="(" suffix=")">
+      <text variable="publisher"/>
+      <text macro="year"/>
+    </group>
+  </macro>
+
+  <!-- The pinpoint, as the writer typed it, with no "p." added: Chicago
+       gives page numbers bare. -->
+  <macro name="note-locator">
+    <text variable="locator"/>
+  </macro>
+
+  <macro name="note-accessed">
+    <group delimiter=" ">
+      <text term="accessed"/>
+      <date variable="accessed">
+        <date-part name="month" suffix=" "/>
+        <date-part name="day" suffix=", "/>
+        <date-part name="year"/>
+      </date>
+    </group>
+  </macro>
+
   <!-- Sort keys for the PHP/JS sort-coordination tests. Output order is not
        used by the block (it sorts entries itself), and these macros share no
        elements with the display macros, whose name state they would disturb. -->
@@ -236,6 +292,255 @@
       <date-part name="year"/>
     </date>
   </macro>
+
+  <!-- Full notes: the first note citing a work (CMOS 18, ch. 13). Borges
+       works out note positions itself (src/lib/note-positions.js) and builds
+       short notes in the editor, so this layout is only ever the full form
+       and needs no position tests. One to three authors are listed, four or
+       more as the first and "et al." The pinpoint (`locator`) replaces a
+       chapter's or an article's page range. No final period: the editor
+       ends the note. -->
+  <citation et-al-min="4" et-al-use-first="1">
+    <layout>
+      <choose>
+        <if type="article-journal">
+          <group delimiter=" ">
+            <text macro="note-creators" suffix=","/>
+            <text variable="title" quotes="true" suffix=","/>
+            <group delimiter=", ">
+              <group delimiter=": ">
+                <group delimiter=" ">
+                  <text variable="container-title"/>
+                  <group delimiter=", ">
+                    <text variable="volume"/>
+                    <group delimiter=" ">
+                      <text term="issue" form="short"/>
+                      <text variable="issue"/>
+                    </group>
+                  </group>
+                  <text macro="journal-date" prefix="(" suffix=")"/>
+                </group>
+                <choose>
+                  <if variable="locator">
+                    <text macro="note-locator"/>
+                  </if>
+                  <else>
+                    <text variable="page"/>
+                  </else>
+                </choose>
+              </group>
+              <text macro="access"/>
+            </group>
+          </group>
+        </if>
+        <else-if type="review review-book" match="any">
+          <group delimiter=" ">
+            <text macro="note-creators" suffix=","/>
+            <text variable="title" quotes="true" suffix=","/>
+            <group delimiter=", ">
+              <choose>
+                <if variable="reviewed-title">
+                  <group delimiter=", ">
+                    <group delimiter=" ">
+                      <text value="review of"/>
+                      <text variable="reviewed-title"/>
+                    </group>
+                    <group delimiter=" ">
+                      <text term="reviewed-author" form="verb"/>
+                      <names variable="reviewed-author">
+                        <name and="text" delimiter=", " delimiter-precedes-last="contextual"/>
+                      </names>
+                    </group>
+                  </group>
+                </if>
+              </choose>
+              <choose>
+                <if variable="volume issue" match="any">
+                  <group delimiter=": ">
+                    <group delimiter=" ">
+                      <text variable="container-title"/>
+                      <group delimiter=", ">
+                        <text variable="volume"/>
+                        <group delimiter=" ">
+                          <text term="issue" form="short"/>
+                          <text variable="issue"/>
+                        </group>
+                      </group>
+                      <text macro="journal-date" prefix="(" suffix=")"/>
+                    </group>
+                    <choose>
+                      <if variable="locator">
+                        <text macro="note-locator"/>
+                      </if>
+                      <else>
+                        <text variable="page"/>
+                      </else>
+                    </choose>
+                  </group>
+                </if>
+                <else>
+                  <group delimiter=", ">
+                    <text variable="container-title"/>
+                    <text macro="full-date"/>
+                    <text macro="note-locator"/>
+                  </group>
+                </else>
+              </choose>
+              <text macro="access"/>
+            </group>
+          </group>
+        </else-if>
+        <else-if type="article-magazine article-newspaper webpage post post-weblog" match="any">
+          <group delimiter=" ">
+            <text macro="note-creators" suffix=","/>
+            <text variable="title" quotes="true" suffix=","/>
+            <group delimiter=", ">
+              <text variable="container-title"/>
+              <choose>
+                <if variable="issued">
+                  <text macro="full-date"/>
+                </if>
+                <else-if variable="accessed">
+                  <text macro="note-accessed"/>
+                </else-if>
+                <else-if type="webpage post post-weblog" match="any">
+                  <text term="no date" form="short"/>
+                </else-if>
+              </choose>
+              <text macro="note-locator"/>
+              <text macro="access"/>
+            </group>
+          </group>
+        </else-if>
+        <else-if type="chapter paper-conference entry entry-encyclopedia entry-dictionary" match="any">
+          <group delimiter=" ">
+            <text macro="note-creators" suffix=","/>
+            <text variable="title" quotes="true" suffix=","/>
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <group delimiter=", ">
+                  <group delimiter=" ">
+                    <text term="in"/>
+                    <text variable="container-title"/>
+                  </group>
+                  <text macro="note-editors"/>
+                  <text macro="note-translators"/>
+                </group>
+                <text macro="note-publication"/>
+              </group>
+              <text macro="note-locator"/>
+              <text macro="access"/>
+            </group>
+          </group>
+        </else-if>
+        <else-if type="thesis article" match="any">
+          <group delimiter=" ">
+            <text macro="note-creators" suffix=","/>
+            <group delimiter=", ">
+              <group delimiter=" ">
+                <text variable="title" quotes="true"/>
+                <group delimiter=", " prefix="(" suffix=")">
+                  <choose>
+                    <if type="thesis">
+                      <text variable="genre"/>
+                    </if>
+                    <else>
+                      <text value="preprint"/>
+                    </else>
+                  </choose>
+                  <text variable="publisher"/>
+                  <text macro="year"/>
+                </group>
+              </group>
+              <text macro="note-locator"/>
+              <text macro="access"/>
+            </group>
+          </group>
+        </else-if>
+        <else-if type="legal_case">
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text variable="title" suffix=","/>
+              <text variable="container-title"/>
+              <text variable="number"/>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+            <text macro="note-locator"/>
+          </group>
+        </else-if>
+        <else-if type="legislation">
+          <group delimiter=", ">
+            <group delimiter=" ">
+              <text variable="title"/>
+              <text macro="year" prefix="(" suffix=")"/>
+            </group>
+            <text macro="note-locator"/>
+          </group>
+        </else-if>
+        <else-if type="regulation">
+          <!-- A statutory instrument's title carries its year. -->
+          <group delimiter=", ">
+            <text variable="title"/>
+            <text variable="number"/>
+            <text macro="note-locator"/>
+          </group>
+        </else-if>
+        <else>
+          <group delimiter=", ">
+            <text macro="note-creators"/>
+            <group delimiter=" ">
+              <group delimiter=", ">
+                <text variable="title"/>
+                <choose>
+                  <if variable="author">
+                    <text macro="note-editors"/>
+                  </if>
+                </choose>
+                <choose>
+                  <if variable="author editor" match="any">
+                    <text macro="note-translators"/>
+                  </if>
+                </choose>
+                <text macro="edition"/>
+                <group delimiter=" ">
+                  <text term="volume" form="short"/>
+                  <number variable="volume"/>
+                </group>
+                <text variable="number"/>
+                <group delimiter=" ">
+                  <text term="version"/>
+                  <text variable="version"/>
+                </group>
+              </group>
+              <choose>
+                <if type="software">
+                  <choose>
+                    <if variable="publisher issued" match="any">
+                      <text macro="note-publication"/>
+                    </if>
+                  </choose>
+                </if>
+                <else>
+                  <text macro="note-publication"/>
+                </else>
+              </choose>
+            </group>
+            <text macro="note-locator"/>
+            <choose>
+              <if type="software">
+                <choose>
+                  <if variable="issued" match="none">
+                    <text macro="note-accessed"/>
+                  </if>
+                </choose>
+              </if>
+            </choose>
+            <text macro="access"/>
+          </group>
+        </else>
+      </choose>
+    </layout>
+  </citation>
 
   <bibliography hanging-indent="true" et-al-min="7" et-al-use-first="3">
     <sort>
