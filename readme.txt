@@ -35,7 +35,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Write annotated bibliographies.** Add a note of any length under any entry, and turn on Show annotations to publish it. Notes travel with your exports.
 
-**Let readers cite you back.** Turn on a Cite / Export button under each entry, and readers can copy the citation or download it for Zotero, EndNote, Mendeley, or BibTeX.
+**Let readers take your sources with them.** Turn on a Cite / Export button under each entry, and readers can copy that source's citation or download it for Zotero, EndNote, Mendeley, or any reference manager that reads RIS, BibTeX, or CSL-JSON.
 
 **Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin to catch problems before you publish.
 
