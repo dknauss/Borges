@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Borges Bibliography Builder
  * Plugin URI:        https://github.com/newlocalmedia/Borges/
- * Description:       Create accessible bibliographies from DOI, PubMed, BibTeX, CSL-JSON, and free text; export RIS.
+ * Description:       Bibliographies and in-text citations in APA, Chicago, MLA, and six more styles. Just paste a DOI.
  * Version:           1.23.1
  * Requires at least: 6.4
  * Tested up to:      7.1
