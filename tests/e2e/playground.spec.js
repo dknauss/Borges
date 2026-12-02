@@ -489,7 +489,25 @@ test( 'bibliography block imports an arXiv preprint', async ( { page } ) => {
 	await expect( entries.first() ).toContainText(
 		'Attention Is All You Need'
 	);
-	await expect( entries.first() ).toContainText( 'Vaswani' );
+
+	// The block stores the fixture's record: the arXiv DOI, the preprint
+	// number, and every author. Checked on the stored CSL rather than the entry
+	// text, which shows only the bare title until the block has formatted text.
+	const storedCsl = await page.evaluate( () => {
+		const block = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocks()
+			.find(
+				( { name } ) => name === 'bibliography-builder/bibliography'
+			);
+		return block?.attributes?.citations?.[ 0 ]?.csl ?? null;
+	} );
+
+	expect( storedCsl ).toMatchObject( {
+		DOI: ARXIV_FIXTURE.DOI,
+		number: ARXIV_FIXTURE.number,
+		author: ARXIV_FIXTURE.author,
+	} );
 } );
 
 // Live check of the read-only Abilities API integration (WordPress 6.9+).
