@@ -35,7 +35,7 @@ Borges is for writers, scholars, students, journals, libraries, and anyone publi
 
 **Write annotated bibliographies.** Add a note of any length under any entry, and turn on Show annotations to publish it. Notes travel with your exports.
 
-**Let readers cite you back.** Turn on a Cite / Export button under each entry, and readers can copy the citation or download it for Zotero, EndNote, Mendeley, or BibTeX.
+**Let readers take your sources with them.** Turn on a Cite / Export button under each entry, and readers can copy that source's citation or download it for Zotero, EndNote, Mendeley, or any reference manager that reads RIS, BibTeX, or CSL-JSON.
 
 **Accessible by default.** Real list markup, full keyboard support (including Alt+Arrow to reorder numbered entries), visible focus, and screen-reader-friendly output. Works with the Block Accessibility Checks plugin to catch problems before you publish.
 
@@ -126,7 +126,7 @@ Yes. Borges offers read-only REST endpoints for every bibliography in a post (as
 
 = Which translations are available? =
 
-The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on translate.wordpress.org. See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.
+The Languages list on this page shows the published language packs. Borges's interface is translation-ready, and new languages appear as community translations are approved on [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/borges-bibliography-builder/). See [Language Support](https://github.com/newlocalmedia/Borges#language-support) in the README for the seed translation files included with the plugin.
 
 == Screenshots ==
 
@@ -156,65 +156,21 @@ Details, including installed size, are in the [Footprint & Performance section o
 
 == Development ==
 
-Full developer documentation, source code, issue tracker, and contribution guidelines are on GitHub:
+Developer documentation, source code, the issue tracker, and contribution guidelines are in the [Borges repository on GitHub](https://github.com/newlocalmedia/Borges).
 
-[https://github.com/newlocalmedia/Borges](https://github.com/newlocalmedia/Borges)
-
-Bug reports, feature requests, and pull requests are welcome. See CONTRIBUTING.md in the repository for development setup, coding standards, and the PR process.
+Bug reports, feature requests, and pull requests are welcome. See [`CONTRIBUTING.md`](https://github.com/newlocalmedia/Borges/blob/main/CONTRIBUTING.md) for development setup, coding standards, and the pull request process.
 
 == External Services ==
 
-This plugin connects to fixed scholarly metadata services only when you explicitly add an identifier in the block editor — no citation data is sent automatically or in the background. No account or API key is required for any of the supported DOI, PMID, PMCID, arXiv, ISBN, library catalog, or Internet Archive lookups.
+Borges looks up citation metadata only when you add an identifier in the block editor. Nothing is sent automatically, in the background, or from your site's public pages, and no account is needed. Each lookup sends only the identifier, after Borges checks that it is valid, to a fixed host. Crossref is called from the editor in your browser; every other service is called by your site, through a REST route that only signed-in editors can use.
 
-**DOI metadata**
-
-DOI input connects to the **Crossref REST API** (https://api.crossref.org/) to resolve citation metadata.
-
-* Crossref service: https://www.crossref.org/
-* Crossref REST API documentation: https://api.crossref.org/swagger-ui/index.html
-* Crossref privacy policy: https://www.crossref.org/privacy/
-* Crossref terms of service: https://www.crossref.org/terms/
-
-When Crossref has no record for a DOI, as for most datasets, software releases, and repository deposits (Zenodo, figshare, Dryad), the DOI is looked up through the plugin's authenticated WordPress REST proxy in **DataCite's content negotiation service** (https://api.datacite.org/dois/). The proxy uses a fixed upstream host and validates the DOI before making the outbound request. Only the DOI is sent.
-
-* DataCite content negotiation: https://support.datacite.org/docs/datacite-content-resolver
-* DataCite privacy policy: https://datacite.org/privacy-policy/
-* DataCite terms and conditions: https://datacite.org/terms-and-conditions/
-
-**PubMed/PMID and PubMed Central/PMCID metadata**
-
-PubMed/PMID and PubMed Central/PMCID input connects through the plugin's authenticated WordPress REST proxy to the **NCBI/PMC Literature Citation Exporter** CSL endpoints. The proxy uses a fixed upstream host and validates the identifier as numeric before making the outbound request. Only the identifier is sent.
-
-* NCBI APIs: https://www.ncbi.nlm.nih.gov/home/develop/api/
-* NCBI/PMC Literature Citation Exporter: https://pmc.ncbi.nlm.nih.gov/api/ctxp/
-* NLM Web Policies: https://www.nlm.nih.gov/web_policies.html
-
-**arXiv metadata**
-
-arXiv IDs, arxiv.org links, and arXiv DOIs connect through the plugin's authenticated WordPress REST proxy to the **arXiv API** (https://export.arxiv.org/api/query). The proxy uses a fixed upstream host and validates the arXiv ID pattern before making the outbound request. Only the arXiv ID is sent.
-
-* arXiv API: https://info.arxiv.org/help/api/index.html
-* arXiv API Terms of Use: https://info.arxiv.org/help/api/tou.html
-* arXiv privacy policy: https://info.arxiv.org/help/policies/privacy_policy.html
-
-**ISBN metadata**
-
-ISBN input connects through the plugin's authenticated WordPress REST proxy to **Open Library** (https://openlibrary.org), run by the Internet Archive: its ISBN edition endpoint (https://openlibrary.org/isbn/) for the book record and its search API (https://openlibrary.org/search.json) for author names. If Open Library has no record or cannot be reached, the proxy falls back to the **Google Books API** (https://www.googleapis.com/books/v1/volumes). All upstream hosts are fixed, and the ISBN checksum is verified before any outbound request. Only the ISBN is sent, plus the site's own Google Books API key if one is defined in `wp-config.php` (the `BIBLIOGRAPHY_BUILDER_GOOGLE_BOOKS_API_KEY` constant). The key goes only to Google Books and is never sent to the browser.
-
-* Open Library Books API (ISBN endpoint): https://openlibrary.org/dev/docs/api/books
-* Open Library Search API: https://openlibrary.org/dev/docs/api/search
-* Internet Archive terms of use: https://archive.org/about/terms.php
-* Google Books APIs: https://developers.google.com/books
-* Google APIs Terms of Service: https://developers.google.com/terms
-* Google Privacy Policy: https://policies.google.com/privacy
-
-**Library catalog numbers and Internet Archive items**
-
-OCLC numbers, LCCNs, and Open Library edition IDs connect through the plugin's authenticated WordPress REST proxy to **Open Library's Books API** (https://openlibrary.org/api/books). Internet Archive item links, `ia:` identifiers, and Internet Archive ARKs connect to the **Internet Archive** item metadata API (https://archive.org/metadata/); an ARK is first matched to its item through the Internet Archive's advanced search (https://archive.org/advancedsearch.php). When the item lists its Open Library edition, ISBN, or LCCN, that identifier is then looked up through Open Library (with the Google Books fallback for an ISBN). All upstream hosts are fixed, and each identifier is validated before any outbound request. Only the identifier is sent.
-
-* Open Library Books API: https://openlibrary.org/dev/docs/api/books
-* Internet Archive developer documentation: https://archive.org/developers/
-* Internet Archive terms of use: https://archive.org/about/terms.php
+* **Crossref** (`api.crossref.org`), for DOIs. [Terms of service](https://www.crossref.org/terms/), [privacy policy](https://www.crossref.org/privacy/), [API documentation](https://api.crossref.org/swagger-ui/index.html).
+* **DataCite** (`api.datacite.org`), for DOIs Crossref has no record of, such as datasets, software, and Zenodo, figshare, or Dryad deposits. [Terms and conditions](https://datacite.org/terms-and-conditions/), [privacy policy](https://datacite.org/privacy-policy/), [content negotiation documentation](https://support.datacite.org/docs/datacite-content-resolver).
+* **NCBI Literature Citation Exporter** (`pmc.ncbi.nlm.nih.gov`), run by the U.S. National Library of Medicine, for PubMed IDs (PMIDs) and PubMed Central IDs (PMCIDs). [NLM web policies](https://www.nlm.nih.gov/web_policies.html), [Citation Exporter documentation](https://pmc.ncbi.nlm.nih.gov/api/ctxp/), [NCBI APIs](https://www.ncbi.nlm.nih.gov/home/develop/api/).
+* **arXiv** (`export.arxiv.org`), for arXiv IDs, arxiv.org links, and arXiv DOIs. [API terms of use](https://info.arxiv.org/help/api/tou.html), [privacy policy](https://info.arxiv.org/help/policies/privacy_policy.html), [API documentation](https://info.arxiv.org/help/api/index.html).
+* **Open Library** (`openlibrary.org`), run by the Internet Archive, for ISBNs, OCLC numbers, LCCNs, and Open Library edition IDs, and for the author names of an ISBN's book. [Internet Archive terms of use](https://archive.org/about/terms.php), [Books API](https://openlibrary.org/dev/docs/api/books), [Search API](https://openlibrary.org/dev/docs/api/search).
+* **Internet Archive** (`archive.org`), for Internet Archive item links, `ia:` identifiers, and ARKs (an ARK is first matched to its item through the Archive's advanced search). When the item lists an Open Library edition, ISBN, or LCCN, Borges then looks that up in Open Library. [Terms of use](https://archive.org/about/terms.php), [developer documentation](https://archive.org/developers/).
+* **Google Books** (`www.googleapis.com`), for ISBNs Open Library has no record of or can't answer. Borges sends the ISBN, plus your site's own Google Books API key if you define the `BIBLIOGRAPHY_BUILDER_GOOGLE_BOOKS_API_KEY` constant in `wp-config.php`. The key goes only to Google Books and never to the browser. [Google APIs terms of service](https://developers.google.com/terms), [Google privacy policy](https://policies.google.com/privacy), [Google Books APIs](https://developers.google.com/books).
 
 == Changelog ==
 
